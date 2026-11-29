@@ -516,6 +516,13 @@ html[lang="en"] .rank-tabs .opt b { font-size: 13px; }
   border: 4px solid var(--ol); border-radius: 18px; box-shadow: 0 6px 0 var(--ol); min-width: 0; }
 .hub-d img, .hub-ic { width: calc(var(--dh, 100px) * 0.48); height: calc(var(--dh, 100px) * 0.48); display: block; object-fit: contain; }
 .hub-ic svg { width: 100%; height: 100%; display: block; }
+/* the profile button with the picked hero: in the plain mark's circle (its size and outline), the head as in the profile */
+.hub-ic { position: relative; }
+.hub-av { position: absolute; inset: 1.6%; box-sizing: border-box; border-radius: 50%; overflow: hidden; display: block;
+  padding: calc(var(--dh, 100px) * 0.044); background: var(--ol); }   /* (the outline as padding: a border's width is cut to whole pixels) */
+.hub-av[hidden] { display: none; }
+#btn-hub-prof .hub-av img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; object-position: 50% 6%;
+  background: radial-gradient(circle at 50% 35%, #fffbe9, #ffe7ad); }
 .hub-d b { font-family: var(--num); font-weight: 400; font-size: min(calc(var(--dh, 100px) * 0.19), 3.9vw); line-height: 1; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; white-space: nowrap; }
 html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw); -webkit-text-stroke: 4px var(--ol); letter-spacing: -0.01em; }
 /* a red mark: something to receive */
@@ -662,9 +669,25 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .hm-top .hm-back + .hm-shop { margin-left: auto; }
 /* the profile: me, my golden acorns and games, each game's best, the account */
 #profile { z-index: 45; }
+#avpick { z-index: 46; }   /* (over the profile it opens from) */
+#avpick .card { margin-top: 0; padding-top: 18px; }   /* (no title on it: the heroes from the top) */
 .prof-card { max-height: calc(100dvh - 60px); display: flex; flex-direction: column; }
 .prof-me { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
-.prof-av { flex: none; width: 46px; height: 46px; } .prof-av svg { width: 100%; height: 100%; display: block; }
+.prof-av { flex: none; position: relative; width: 56px; height: 56px; padding: 0; margin: 0; box-sizing: border-box; border: 3px solid var(--ol); border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fffbe9, #ffe7ad); appearance: none; cursor: pointer; }
+.prof-av.none { border: 0; background: none; }
+.prof-av-in { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: block; }
+.prof-av-in svg { width: 100%; height: 100%; display: block; }
+.prof-av-in img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 6%; }   /* the head and shoulders */
+.prof-av-ed { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; background: #ffd34d;
+  border: 2.5px solid var(--ol); display: grid; place-items: center; }
+.prof-av-ed svg { width: 13px; height: 13px; display: block; }
+.av-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 14px; }
+.av-grid button { appearance: none; margin: 0; padding: 4px 1px 3px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
+  background: #fffaf0; border: 2.5px solid var(--panel-line, #e2cfa8); border-radius: 14px; }
+.av-grid button img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; }
+.av-grid button small { max-width: 100%; font-family: 'Do Hyeon', sans-serif; font-size: 11px; line-height: 1.1; color: var(--bark); text-align: center; }   /* (a long English name on two lines) */
+.av-grid button.on { border-color: var(--ol); background: #e2f8c8; box-shadow: 0 0 0 2px #6ccf4f inset; }
 .prof-me b { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 22px; }
 #btn-prof-nick { flex: none; width: auto; padding: 8px 14px; font-size: 15px; }
 .prof-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
@@ -682,6 +705,8 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .prof-row span { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; }
 .prof-row small { font-family: 'Do Hyeon', sans-serif; font-size: 11px; letter-spacing: -0.01em; color: var(--bark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .prof-row b { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 15px; color: var(--ol); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prof-row i { font-style: normal; font-family: 'Do Hyeon', sans-serif; font-size: 11px; line-height: 1.25; color: var(--bark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prof-row i.pf-st { color: #3f7a2e; }
 .prof-acct { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .prof-acct #btn-logout { flex: none; width: auto; padding: 8px 14px; font-size: 15px; }
 .prof-acct .acct-del { align-self: center; margin: 0; }
@@ -922,6 +947,18 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
 .acct-del { align-self: flex-end; margin: -2px 0 0; padding: 4px 2px; background: none; border: 0; cursor: pointer;
   font-family: 'Do Hyeon', sans-serif; font-size: 14px; color: #a8452f; text-decoration: underline; text-underline-offset: 3px; }
 #delacct { z-index: 46; }
+#quitask { z-index: 55; }   /* (over the sign-in card too: the app's back button on the first screens) */
+/* a wood board (the HUD's and the signs' wood, a bolt in each corner), the two buttons side by side */
+#quitask .card { margin-top: 0; padding: 26px 20px 22px;
+  background: radial-gradient(circle at 13px 13px, #6b4426 0 3px, #f3cf9a 3.5px 4.5px, transparent 5px),
+    radial-gradient(circle at calc(100% - 13px) 13px, #6b4426 0 3px, #f3cf9a 3.5px 4.5px, transparent 5px),
+    radial-gradient(circle at 13px calc(100% - 13px), #6b4426 0 3px, #f3cf9a 3.5px 4.5px, transparent 5px),
+    radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #6b4426 0 3px, #f3cf9a 3.5px 4.5px, transparent 5px), var(--wood); }
+.quit-msg { margin: 0 0 18px; text-align: center; font-family: var(--num); font-size: 24px; line-height: 1.2; color: #fff;
+  -webkit-text-stroke: 7px var(--ol); paint-order: stroke fill; letter-spacing: 0.02em; }
+.quit-row { align-items: stretch; gap: 12px; }
+.quit-row .btn { margin: 0; padding: 12px 8px; }
+.quit-row .btn.plain { font-size: 19px; }
 /* an upgrade that reaches a new stage: the evolve card over the heroes screen. The picture turns slowly, speeds up into a
    fast spin glowing, with glitter swirling up round it, and comes out of it as the new stage in a burst of light (the
    turning, the glow and the glitter are set from the script: evolveSpin) */
@@ -1033,7 +1070,7 @@ html.tall-art .scr-box .ext { display: none; }
     <button class="hub-d" id="btn-hub-mis" type="button"><i class="hub-ic"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="6" width="26" height="31" rx="4" fill="#f3c27a" stroke="#2b1a0e" stroke-width="3"/><rect x="11" y="10" width="18" height="23" rx="2" fill="#fff6dc" stroke="#2b1a0e" stroke-width="2"/><rect x="14" y="3" width="12" height="7" rx="3" fill="#9aa4b0" stroke="#2b1a0e" stroke-width="2.5"/><path d="M14 17l2 2 3-3M14 25l2 2 3-3" fill="none" stroke="#4fb83f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 18h5M22 26h5" stroke="#2b1a0e" stroke-width="2.4" stroke-linecap="round"/></svg></i><b data-t="missions">미션</b><span class="hub-badge" id="hub-mis-b" hidden></span></button>
     <button class="hub-d" id="btn-hub-hero" type="button"><img src="rabbit-idle.webp" alt=""><b data-t="heroes">캐릭터</b></button>
     <button class="hub-d" id="btn-hub-shop" type="button"><img src="gold-40.webp" alt=""><b data-t="shop">상점</b></button>
-    <button class="hub-d" id="btn-hub-prof" type="button"><i class="hub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6ccf4f" stroke="#2b1a0e" stroke-width="2.2"/><circle cx="12" cy="9.6" r="3.6" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8"/><path d="M5.6 18.6c1.3-2.9 3.7-4.3 6.4-4.3s5.1 1.4 6.4 4.3" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8" stroke-linecap="round"/></svg></i><b data-t="profile">프로필</b></button>
+    <button class="hub-d" id="btn-hub-prof" type="button"><i class="hub-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6ccf4f" stroke="#2b1a0e" stroke-width="2.2"/><circle cx="12" cy="9.6" r="3.6" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8"/><path d="M5.6 18.6c1.3-2.9 3.7-4.3 6.4-4.3s5.1 1.4 6.4 4.3" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8" stroke-linecap="round"/></svg><span class="hub-av" id="hub-prof-av" hidden><img alt=""></span></i><b data-t="profile">프로필</b></button>
   </nav>
 </section>
 
@@ -1282,7 +1319,7 @@ html.tall-art .scr-box .ext { display: none; }
 <section id="profile" class="overlay" hidden aria-label="프로필" data-ta="profile">
   <div class="card prof-card">
     <div class="ribbon"><h2 data-t="profile">프로필</h2></div>
-    <div class="prof-me"><i class="prof-av"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6ccf4f" stroke="#2b1a0e" stroke-width="2.2"/><circle cx="12" cy="9.6" r="3.6" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8"/><path d="M5.6 18.6c1.3-2.9 3.7-4.3 6.4-4.3s5.1 1.4 6.4 4.3" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8" stroke-linecap="round"/></svg></i><b id="prof-name"></b><button class="btn plain" id="btn-prof-nick" type="button" data-t="nickChange">바꾸기</button></div>
+    <div class="prof-me"><button class="prof-av none" id="btn-prof-av" type="button" aria-label="프로필 캐릭터 고르기" data-ta="avPick"><span class="prof-av-in" id="prof-av-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6ccf4f" stroke="#2b1a0e" stroke-width="2.2"/><circle cx="12" cy="9.6" r="3.6" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8"/><path d="M5.6 18.6c1.3-2.9 3.7-4.3 6.4-4.3s5.1 1.4 6.4 4.3" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8" stroke-linecap="round"/></svg></span><i class="prof-av-ed" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 11.6 10.4 4.2l1.4 1.4L4.4 13H3z" fill="#fff" stroke="#2b1a0e" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.4 4.2l1.1-1.1a1 1 0 0 1 1.4 0l0 0a1 1 0 0 1 0 1.4l-1.1 1.1" fill="#ff8a65" stroke="#2b1a0e" stroke-width="1.4" stroke-linejoin="round"/></svg></i></button><b id="prof-name"></b><button class="btn plain" id="btn-prof-nick" type="button" data-t="nickChange">바꾸기</button></div>
     <div class="prof-stats">
       <div class="prof-st"><img src="gold-icon.webp" alt=""><span><small data-t="profGold">황금 도토리</small><b class="num" id="prof-gold">0</b></span></div>
       <div class="prof-st"><i class="prof-play" aria-hidden="true"></i><span><small data-t="profGames">한 판 수</small><b class="num" id="prof-games">0</b></span></div>
@@ -1292,6 +1329,23 @@ html.tall-art .scr-box .ext { display: none; }
     <p class="group-label" data-t="account">계정</p>
     <div class="prof-acct"><button class="btn plain" id="btn-logout" type="button" data-t="logout">로그아웃</button><button class="acct-del" id="btn-delacct" type="button" data-t="delAcct">계정 삭제</button></div>
     <button class="btn primary" id="btn-prof-close" type="button" data-t="close">닫기</button>
+  </div>
+</section>
+
+<section id="avpick" class="overlay" hidden aria-label="프로필 캐릭터" data-ta="avTitle">
+  <div class="card">
+    <div class="av-grid" id="av-grid"></div>
+    <button class="btn primary" id="btn-av-close" type="button" data-t="close">닫기</button>
+  </div>
+</section>
+
+<section id="quitask" class="overlay" hidden aria-label="게임 종료" data-ta="quitTitle">
+  <div class="card">
+    <p class="quit-msg" data-t="quitAsk">게임을 종료할까요?</p>
+    <div class="btn-row quit-row">
+      <button class="btn plain" id="btn-quit-no" type="button" data-t="cancel">취소</button>
+      <button class="btn primary" id="btn-quit-go" type="button" data-t="quitGo">종료</button>
+    </div>
   </div>
 </section>
 
@@ -1504,6 +1558,9 @@ const STR = {
     lineColor: (c, h, n) => `${c} 큐브 ${h}/${n}`, lineRows: (h, n) => `줄 깨기 ${h}/${n}`, lineCombo: (h, n) => `콤보 ${h}/${n}`, lineBig: (h, n) => `한 번에 ${h}/${n}개`,
     fireBomb: '폭탄!', fireBolt: '번개!', fireDrill: '드릴!', rows: n => `${n}줄`, next: '다음', combo: '콤보!',
     paused: '일시정지', resume: '이어서 하기', restart: '다시 시작', settings: '설정', toLobby: '목록으로',
+    avTitle: '프로필 캐릭터', avPick: '프로필 캐릭터 고르기', playsN: n => `${n}판`,
+    stBlock: '깬 블록', stAcorn: '받은 도토리', stStairs: '오른 계단', stMerge: '합친 횟수', stPebble: '깬 블록', stMushroom: '채운 바구니', stOwlpost: '배달한 물건',
+    stChameleon: '찾은 카멜레온', stBeaver: '건넌 다리', stHedgehog: '꽂은 가시', stCaterpillar: '먹은 잎', stCups: '맞힌 횟수',
     over: '게임 오버', contTitle: '이어하기', contFree: '이어하기', miniGames: '미니게임', hubSub: '게임 12개, 순위에 도전해 보세요', hubPlay: '게임 시작', profile: '프로필', profGold: '황금 도토리', profGames: '한 판 수', profBest: '최고 기록',
     nickChange: '바꾸기', nickNew: '새 닉네임을 정해 주세요', nickDone: '닉네임을 바꿨어요', back: '뒤로',
     coins: '코인', attend: '출석', missions: '미션', heroes: '캐릭터', rewards: '오늘의 보상', attTab: '출석', misTab: '일일 미션', invTab: '친구 초대', invHead: n => `친구를 초대하면 둘 다 ${n.toLocaleString()}코인!`,
@@ -1536,7 +1593,7 @@ const STR = {
     nickTitle: '닉네임', nickAsk: '랭킹에 보일 이름을 정해 주세요', nickRule: '2~10자 · 한글, 영문, 숫자, _', nickTaken: '이미 사용 중인 닉네임이에요',
     nickBad: '2~10자, 한글·영문·숫자·_만 쓸 수 있어요', ok: '확인',
     loading: '불러오는 중…', 
-    account: '계정', logout: '로그아웃', delAcct: '계정 삭제', delGo: '지우기', cancel: '취소',
+    account: '계정', logout: '로그아웃', delAcct: '계정 삭제', delGo: '지우기', cancel: '취소', quitTitle: '게임 종료', quitAsk: '게임을 종료할까요?', quitGo: '종료',
     delText: '닉네임과 모든 순위 기록이 지워지고 되돌릴 수 없어요. 산 아이템과 광고 제거는 그대로예요.',
     delAsk: '본인 확인을 위해 구글 계정을 한 번 더 골라 주세요', delWait: '지우는 중…', delDone: '계정을 지웠어요',
     delFail: '지우지 못했어요. 다시 해 주세요', delOff: '인터넷 연결을 확인하고 다시 해 주세요', privacy: '개인정보처리방침', terms: '이용약관',
@@ -1557,6 +1614,9 @@ const STR = {
     lineColor: (c, h, n) => `${c} ${h}/${n}`, lineRows: (h, n) => `Lines ${h}/${n}`, lineCombo: (h, n) => `Combo ${h}/${n}`, lineBig: (h, n) => `At once ${h}/${n}`,
     fireBomb: 'BOMB!', fireBolt: 'ZAP!', fireDrill: 'DRILL!', rows: n => (n === 1 ? '1 LINE' : `${n} LINES`), next: 'NEXT', combo: 'COMBO!',
     paused: 'Paused', resume: 'Resume', restart: 'Restart', settings: 'Settings', toLobby: 'Game list',
+    avTitle: 'Profile Character', avPick: 'Choose a profile character', playsN: n => `${n} ${n === '1' ? 'game' : 'games'}`,
+    stBlock: 'Blocks broken', stAcorn: 'Acorns caught', stStairs: 'Steps climbed', stMerge: 'Merges', stPebble: 'Blocks broken', stMushroom: 'Baskets filled', stOwlpost: 'Deliveries',
+    stChameleon: 'Chameleons found', stBeaver: 'Bridges crossed', stHedgehog: 'Quills stuck', stCaterpillar: 'Leaves eaten', stCups: 'Right guesses',
     over: 'Game Over', contTitle: 'Continue?', contFree: 'Continue', miniGames: 'Mini Games', hubSub: '12 games. Climb the rankings!', hubPlay: 'Play', profile: 'Profile', profGold: 'Golden acorns', profGames: 'Games played', profBest: 'Best scores',
     nickChange: 'Change', nickNew: 'Pick a new nickname', nickDone: 'Nickname changed', back: 'Back',
     coins: 'Coins', attend: 'Daily', missions: 'Quests', heroes: 'Heroes', rewards: "Today's Rewards", attTab: 'Check-in', misTab: 'Quests', invTab: 'Invite', invHead: n => `Invite a friend: ${n.toLocaleString()} coins each!`,
@@ -1589,7 +1649,7 @@ const STR = {
     nickTitle: 'Nickname', nickAsk: 'Pick the name others see in the rankings', nickRule: '2-10 letters, numbers or _', nickTaken: 'That nickname is taken',
     nickBad: 'Use 2-10 letters, numbers or _', ok: 'OK',
     loading: 'Loading…', 
-    account: 'Account', logout: 'Sign out', delAcct: 'Delete account', delGo: 'Delete', cancel: 'Cancel',
+    account: 'Account', logout: 'Sign out', delAcct: 'Delete account', delGo: 'Delete', cancel: 'Cancel', quitTitle: 'Quit', quitAsk: 'Quit the game?', quitGo: 'Quit',
     delText: 'Your nickname and all your ranking records will be deleted. This cannot be undone. Items and ad removal you bought stay.',
     delAsk: 'Choose your Google account once more to confirm it is you', delWait: 'Deleting…', delDone: 'Account deleted',
     delFail: 'Could not delete. Please try again', delOff: 'Check your connection and try again', privacy: 'Privacy policy', terms: 'Terms',
@@ -1974,7 +2034,7 @@ function startOff(uid) {
   const p = meKept(uid);
   if (!p || !NET || !NET.useCached || walOwner !== uid) return false;   // (the phone's coins must be this account's)
   try { NET.useCached(uid, p); } catch (e) { return false; }
-  ME = { uid, ...p }; meOff = true;
+  ME = { uid, ...p }; meOff = true; avUI();
   $('#login').hidden = true; $('#nick').hidden = true;
   openLobby(false, false); hideScreen('splash');
   lobbyInfo();
@@ -2001,7 +2061,7 @@ function signedIn(st) {
   openLobby(false, false); hideScreen('splash');   // the first screen (the games list from its Play)
   lobbyInfo();
 }
-function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); invN = null; setTimeout(invSync, 0); }
+function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); pstSend(); avSend(); avUI(); invN = null; setTimeout(invSync, 0); }
 function openNick() {
   $('#nick').hidden = false;
   const err = $('#nick-err'); err.textContent = tr('nickRule'); err.classList.remove('bad');
@@ -2207,6 +2267,7 @@ function breakNow(b, fired, spx, item) {
     chain++;
     dropBurst = true; G.combo++;   // each break is a combo, including the ones falling cubes set off
     const pts = scoreFor(b.marks.size, chain, G.combo) * (G.feverDrop ? 2 : 1);
+    pstAdd('block', b.marks.size);   // blocks broken
     G.lines = (G.lines || 0) + b.rows;
     addScore(pts);
     const label = fired.length ? fired.map(k => tr(FIRE_KEY[k])).join(' ') : b.rows ? tr('rows', b.rows) : '';
@@ -3007,8 +3068,8 @@ const ctx = cv.getContext('2d');
 
 function hud() {
   $('#mode-label').textContent = tr('lv', G.level || 1);
-  $('#score').textContent = Math.round(shownScore).toLocaleString(); fitNum($('#score'));
-  $('#best').textContent = Math.max(G.best, G.score).toLocaleString(); fitNum($('#best'));
+  $('#score').textContent = numTxt(Math.round(shownScore)); fitNum($('#score'));
+  $('#best').textContent = numTxt(Math.max(G.best, G.score)); fitNum($('#best'));
 }
 // a long score shrinks to fit beside its label instead of running under the size chip (checked again when the digits, language or width change)
 const numFit = new Map();
@@ -3282,8 +3343,8 @@ function miniResize() {
   dockTopPlace();
 }
 function miniHud() {
-  $('#mini-score').textContent = MG.score.toLocaleString(); fitNum($('#mini-score'));
-  $('#mini-best').textContent = Math.max(MG.best, MG.score).toLocaleString(); fitNum($('#mini-best'));
+  $('#mini-score').textContent = numTxt(MG.score); fitNum($('#mini-score'));
+  $('#mini-best').textContent = numTxt(Math.max(MG.best, MG.score)); fitNum($('#mini-best'));
 }
 function openMini() {
   const el = $('#mini');
@@ -3311,18 +3372,18 @@ function openMinis() {
   el.hidden = false; el.classList.add('out'); void el.offsetWidth; el.classList.remove('out');
 }
 function minisInfo() {
-  $('#mg-block-best').textContent = tr('mgBest', Math.max(bestFor(16), bestFor(32)).toLocaleString());
-  $('#mg-acorn-best').textContent = tr('mgBest', miniBest().toLocaleString());
-  $('#mg-stairs-best').textContent = tr('mgBest', stBest().toLocaleString());
-  $('#mg-merge-best').textContent = tr('mgBest', fmBest().toLocaleString());
-  $('#mg-pebble-best').textContent = tr('mgBest', pbBest().toLocaleString());
-  $('#mg-mushroom-best').textContent = tr('mgBest', msBest().toLocaleString());
-  $('#mg-owlpost-best').textContent = tr('mgBest', opBest().toLocaleString());
-  $('#mg-chameleon-best').textContent = tr('mgBest', cmBest().toLocaleString());
-  $('#mg-beaver-best').textContent = tr('mgBest', bvBest().toLocaleString());
-  $('#mg-hedgehog-best').textContent = tr('mgBest', hhBest().toLocaleString());
-  $('#mg-caterpillar-best').textContent = tr('mgBest', cpBest().toLocaleString());
-  $('#mg-cups-best').textContent = tr('mgBest', cuBest().toLocaleString());
+  $('#mg-block-best').textContent = tr('mgBest', numTxt(Math.max(bestFor(16), bestFor(32))));
+  $('#mg-acorn-best').textContent = tr('mgBest', numTxt(miniBest()));
+  $('#mg-stairs-best').textContent = tr('mgBest', numTxt(stBest()));
+  $('#mg-merge-best').textContent = tr('mgBest', numTxt(fmBest()));
+  $('#mg-pebble-best').textContent = tr('mgBest', numTxt(pbBest()));
+  $('#mg-mushroom-best').textContent = tr('mgBest', numTxt(msBest()));
+  $('#mg-owlpost-best').textContent = tr('mgBest', numTxt(opBest()));
+  $('#mg-chameleon-best').textContent = tr('mgBest', numTxt(cmBest()));
+  $('#mg-beaver-best').textContent = tr('mgBest', numTxt(bvBest()));
+  $('#mg-hedgehog-best').textContent = tr('mgBest', numTxt(hhBest()));
+  $('#mg-caterpillar-best').textContent = tr('mgBest', numTxt(cpBest()));
+  $('#mg-cups-best').textContent = tr('mgBest', numTxt(cuBest()));
 }
 function closeMini() {   // back to the mini games' screen
   cancelAnimationFrame(MG.raf); MG.st = 'off';
@@ -3457,6 +3518,7 @@ function miniCatch(it, g) {
     MG.sparks.push({ x: it.x, y: it.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.5 + Math.random() * 0.25, c: col[i % 2], s: 2.6 + Math.random() * 2.2, star: i % 2 === 0 });
   }
   MG.combo++;
+  if (it.k === 'acorn' || it.k === 'gold') pstAdd('acorn');   // acorns caught
   const pts = MINI_PTS[it.k] * miniMult();
   MG.score += pts; miniHud();
   if (it.k === 'gold') gsfx('acGold', 1, 'catchGold'); else if (it.k === 'cube') gsfx('acCube', 1, 'catchCube');
@@ -3580,7 +3642,8 @@ function openProfile() { profileUI(); $('#profile').hidden = false; $('#prof-bes
 function profileUI() {
   $('#prof-name').textContent = ME ? ME.name : '';
   $('#prof-gold').textContent = contN.toLocaleString();
-  $('#prof-games').textContent = gamesN.toLocaleString();
+  $('#prof-games').textContent = numTxt(HERO_LIST.reduce((t, g) => t + pstPlays(g), 0));
+  avUI();
   const list = $('#prof-best');
   list.textContent = '';
   for (const [g, best] of PROF_GAMES) {
@@ -3589,11 +3652,100 @@ function profileUI() {
     const ic = $('#mg-' + g + ' .mg-ic');
     if (ic) row.append(ic.cloneNode(true));
     const t = document.createElement('span'), nm = document.createElement('small'), sc = document.createElement('b');
-    nm.textContent = tr(g === 'block' ? 'blockGame' : g); sc.textContent = best().toLocaleString();
-    t.append(nm, sc); row.append(t); list.append(row);
+    nm.textContent = tr(g === 'block' ? 'blockGame' : g); sc.textContent = numTxt(best());
+    const pl = document.createElement('i'), st = document.createElement('i');
+    pl.className = 'pf-pl'; pl.textContent = tr('playsN', numTxt(pstPlays(g)));
+    st.className = 'pf-st'; st.textContent = tr(PST_STAT[g]) + ' ' + numTxt(pstStat(g));
+    t.append(nm, sc, pl, st); row.append(t); list.append(row);
   }
 }
 $('#btn-prof-close').addEventListener('click', () => { sfx('pick'); $('#profile').hidden = true; });
+/* ---------- each game's plays, and one count of what was done in it over every game played (kept with the account, so every
+   phone shows them): a play when a game starts (its heart spent); the count as it happens (blocks broken, acorns caught, ...),
+   handed on when the game ends or is left (or the app goes to the back). What the account does not have yet waits on the
+   phone (forest-pst:<uid>) and goes up as increments (two phones add, never overwrite each other): at a game's end, back
+   online, back in front, at sign-in ---------- */
+const PST_STAT = { block: 'stBlock', acorn: 'stAcorn', stairs: 'stStairs', merge: 'stMerge', pebble: 'stPebble', mushroom: 'stMushroom', owlpost: 'stOwlpost',
+  chameleon: 'stChameleon', beaver: 'stBeaver', hedgehog: 'stHedgehog', caterpillar: 'stCaterpillar', cups: 'stCups' };
+let pstRun = {}, pstBusy = false, pstAgain = false;
+function pstLoad() {
+  if (!ME) return { plays: {}, stats: {} };
+  try { const o = JSON.parse(localStorage.getItem('forest-pst:' + ME.uid) || 'null'); if (o) return { plays: o.plays || {}, stats: o.stats || {} }; } catch (e) { /* storage unavailable */ }
+  return { plays: {}, stats: {} };
+}
+function pstStore(o) { if (ME) { try { localStorage.setItem('forest-pst:' + ME.uid, JSON.stringify(o)); } catch (e) { /* storage unavailable */ } } }
+function pstPlay(game) { if (!ME) return; const g = heroOf(game), o = pstLoad(); o.plays[g] = (o.plays[g] || 0) + 1; pstStore(o); }   // a game starts
+function pstAdd(g, n = 1) { if (n > 0) pstRun[g] = (pstRun[g] || 0) + n; }   // done in a game (in memory while it runs)
+function pstEnd() {   // the game has ended or been left: its counts wait on the phone, and go up
+  const run = pstRun; pstRun = {};
+  if (ME && Object.keys(run).length) { const o = pstLoad(); for (const [g, n] of Object.entries(run)) o.stats[g] = (o.stats[g] || 0) + n; pstStore(o); }
+  pstSend();
+}
+async function pstSend() {
+  if (!ME || !NET || !NET.addCounts || meOff) return;
+  if (pstBusy) { pstAgain = true; return; }
+  const uid = ME.uid, o = pstLoad(), plays = { ...o.plays }, stats = { ...o.stats };
+  if (!Object.values(plays).some(n => n > 0) && !Object.values(stats).some(n => n > 0)) return;
+  pstBusy = true;
+  try {
+    await NET.addCounts(plays, stats);
+    if (ME && ME.uid === uid) {
+      const now = pstLoad();   // (more may have come while these went up)
+      for (const [k, m] of [['plays', plays], ['stats', stats]]) for (const [g, n] of Object.entries(m)) { now[k][g] = (now[k][g] || 0) - n; if (!(now[k][g] > 0)) delete now[k][g]; }
+      pstStore(now);
+      const st = NET.me(); if (st.profile) { ME.plays = { ...(st.profile.plays || {}) }; ME.stats = { ...(st.profile.stats || {}) }; meKeep(st); }
+    }
+  } catch (e) { /* offline or refused: it waits on the phone */ }
+  finally { pstBusy = false; if (pstAgain) { pstAgain = false; pstSend(); } }
+}
+const pstPlays = g => ((ME && ME.plays && ME.plays[g]) || 0) + (pstLoad().plays[g] || 0);
+const pstStat = g => ((ME && ME.stats && ME.stats[g]) || 0) + (pstLoad().stats[g] || 0);
+document.addEventListener('visibilitychange', () => { if (document.hidden) pstEnd(); });
+// the profile's picture: one of the 12 heroes, as far as it has evolved; picked on a phone, kept with the account (until it
+// is up there, the phone keeps it: forest-av:<uid>). None picked: the plain mark
+const avLocal = () => { try { return ME ? localStorage.getItem('forest-av:' + ME.uid) : null; } catch (e) { return null; } };
+const avNow = () => { const g = avLocal() || (ME && ME.av) || ''; return HERO_LIST.includes(g) ? g : ''; };
+const avPic = g => HERO_SKIN[g][heroStage(heroLv(g)) - 1];
+function avUI() {
+  const g = avNow(), b = $('#btn-prof-av'), box = $('#prof-av-in'), hub = $('#hub-prof-av'), hi = hub.querySelector('img');
+  hub.hidden = !g; $('#btn-hub-prof .hub-ic svg').style.display = g ? 'none' : '';   // the bottom bar's profile button
+  if (g && !hi.src.endsWith(avPic(g))) hi.src = avPic(g);
+  b.classList.toggle('none', !g);
+  const im = box.querySelector('img');
+  if (!g) { if (im) { im.remove(); box.querySelector('svg').style.display = ''; } return; }
+  box.querySelector('svg').style.display = 'none';
+  const src = avPic(g);
+  if (im) { if (!im.src.endsWith(src)) im.src = src; } else { const n = new Image(); n.alt = ''; n.decoding = 'async'; n.src = src; box.append(n); }
+}
+function avOpen() {
+  const grid = $('#av-grid'), cur = avNow();
+  grid.textContent = '';
+  for (const g of HERO_LIST) {
+    const b = document.createElement('button'), im = new Image(), nm = document.createElement('small');
+    b.type = 'button'; b.dataset.g = g; b.className = g === cur ? 'on' : ''; b.setAttribute('aria-pressed', String(g === cur));
+    im.alt = ''; im.src = avPic(g); nm.textContent = heroName(g);
+    b.append(im, nm); grid.append(b);
+  }
+  $('#avpick').hidden = false;
+}
+async function avSend() {
+  if (!ME || !NET || !NET.saveAvatar || meOff) return;
+  const uid = ME.uid, g = avLocal();
+  if (!g) return;
+  try {
+    await NET.saveAvatar(g);
+    if (ME && ME.uid === uid) { ME.av = g; if (avLocal() === g) { try { localStorage.removeItem('forest-av:' + uid); } catch (e) { /* storage unavailable */ } } meKeep(NET.me()); }
+  } catch (e) { /* offline or refused: it waits on the phone */ }
+}
+$('#btn-prof-av').addEventListener('click', () => { sfx('pick'); avOpen(); });
+$('#av-grid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-g]');
+  if (!b || !ME) return;
+  sfx('pick');
+  try { localStorage.setItem('forest-av:' + ME.uid, b.dataset.g); } catch (e2) { /* storage unavailable */ }
+  ME.av = b.dataset.g; avUI(); $('#avpick').hidden = true; avSend();
+});
+$('#btn-av-close').addEventListener('click', () => { sfx('back'); $('#avpick').hidden = true; });
 // a new nickname: the same card as the first time, with Cancel
 let nickChanging = false;
 $('#btn-prof-nick').addEventListener('click', () => {
@@ -3616,6 +3768,7 @@ function openBlockPick() {
 }
 function startBlock(size) {
   if (!heartUse()) { heartNoneOpen(); return; }
+  pstPlay('block');
   $('#bfpick').hidden = true;
   setMenu(menuMode, size);
   itemsBegin('block');
@@ -3688,6 +3841,7 @@ async function rkMe(game, period, list) {
 }
 // a game's final score (the game has already kept a new all-time best)
 function rkScore(game, score) {
+  pstEnd();   // (the game's counts: on the phone, and up)
   score = Math.floor(score);
   if (!(score > 0) || !RK_LOCAL[game]) return;
   const wk = rkLoad(RK_WEEK), w = rkWeek();
@@ -3757,7 +3911,7 @@ function rkGate(game, go) {
   $('#rki-name').textContent = tr(game);
   const ic = $('#mg-' + game + ' .mg-ic');
   $('#rki-pic').replaceChildren(...(ic ? [ic.cloneNode(true)] : []));
-  $('#rki-me').textContent = RK_LOCAL[game]().toLocaleString(); $('#rki-me-rank').textContent = '';
+  $('#rki-me').textContent = numTxt(RK_LOCAL[game]()); $('#rki-me-rank').textContent = '';
   for (const id of ['top', 'wk']) { $(`#rki-${id}-nm`).textContent = tr('loading'); $(`#rki-${id}`).textContent = ''; }
   rkUnwait(); scr.classList.add('rk-wait');
   itemPickUI(game);
@@ -3767,19 +3921,20 @@ function rkGate(game, go) {
 }
 async function rkIntroFill(game) {
   const n = ++rkN;
-  const put = (id, t) => { $(`#rki-${id}-nm`).textContent = t === undefined ? '-' : t ? t.name : tr('rkNone'); $(`#rki-${id}`).textContent = t ? t.score.toLocaleString() : ''; };
+  const put = (id, t) => { $(`#rki-${id}-nm`).textContent = t === undefined ? '-' : t ? t.name : tr('rkNone'); $(`#rki-${id}`).textContent = t ? numTxt(t.score) : ''; };
   if (!rkOnline()) { put('top', undefined); put('wk', undefined); return; }
   const [all, week] = await Promise.all([rkList(game, 'all').catch(() => undefined), rkList(game, 'w' + rkWeek()).catch(() => undefined)]);
   const me = all ? await rkMe(game, 'all', all).catch(() => null) : null;
   if (n !== rkN) return;
   put('top', all && (all[0] || null)); put('wk', week && (week[0] || null));
   const mine = RK_LOCAL[game]();
-  if (me && me.score >= mine) { $('#rki-me').textContent = me.score.toLocaleString(); $('#rki-me-rank').textContent = tr('rkPlace', me.rank); if (rkKeep(game, me.score)) { minisInfo(); if (!$('#profile').hidden) profileUI(); } }
+  if (me && me.score >= mine) { $('#rki-me').textContent = numTxt(me.score); $('#rki-me-rank').textContent = tr('rkPlace', me.rank); if (rkKeep(game, me.score)) { minisInfo(); if (!$('#profile').hidden) profileUI(); } }
   for (const id of ['top', 'wk', 'me']) fitEnd($('#rki-' + id));
 }
 function rkStart() {
   if (rkGo && !heartUse()) { heartNoneOpen(); return; }   // no heart: the start card stays
   $('#rkintro').hidden = true; rkUnwait(); const go = rkGo; rkGo = null;
+  if (go) pstPlay(rkGame);
   if (go) { itemsBegin(rkGame); go(); itemsAuto(rkGame); itemDock(rkGame, $('#' + RK_SCREEN[rkGame][0])); tutMaybe(rkGame); }
 }
 function rkLeave() { $('#rkintro').hidden = true; rkUnwait(); rkGo = null; if (rkGame && RK_SCREEN[rkGame]) RK_SCREEN[rkGame][1](); }
@@ -4165,7 +4320,7 @@ function rkBoard(game) {
 function rkRow(no, name, score, me) {
   const row = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'), c = document.createElement('span');
   row.className = 'rank-row' + (no <= 3 ? ' r' + no : '') + (me ? ' me' : '');
-  a.className = 'no'; a.textContent = no; b.className = 'nm'; b.textContent = name; c.className = 'sc'; c.textContent = score.toLocaleString();
+  a.className = 'no'; a.textContent = no; b.className = 'nm'; b.textContent = name; c.className = 'sc'; c.textContent = numTxt(score);
   row.append(a, b, c);
   return row;
 }
@@ -4280,7 +4435,7 @@ function gameEnd(game) {
   if (endUsed(game) >= CONT_PER_GAME) { showResult(game); return; }
   endGame = game;
   endPic($('#cont-pic'), game, false);
-  $('#cont-score').textContent = e.score().toLocaleString();
+  $('#cont-score').textContent = numTxt(e.score());
   heroPlus($('#cont-hero'), game);
   contUI();
   $('#cont').hidden = false;
@@ -4538,6 +4693,20 @@ function contStop() {
   $('#cont').hidden = true;
   showResult(game);
 }
+// a score or a count as shown: in full below 100 000 000; from there in English units, three figures, cut (never rounded
+// up, so it never shows more than there is): 100M, 1.23B, 12.3T, 999T, 1.00Qa (the caterpillar's has no top)
+function numTxt(n) {
+  n = Math.max(0, Number(n) || 0);
+  if (n < 1e8) return Math.floor(n).toLocaleString();
+  // cut from the number's own digits (no dividing, so no 1.5399999 for 1.54 and no 1000B for 999,999,999,999): all 16 of
+  // a whole number the phone holds exactly; past that (held only nearly: 1e33 is 999...945 underneath) 15, rounded
+  n = Math.floor(n);
+  const U = ['M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'], m = /^(\d)\.(\d+)e\+(\d+)$/.exec(n.toExponential(Number.isSafeInteger(n) ? 15 : 14));
+  if (!m) return '∞';
+  const dig = m[1] + m[2], ex = +m[3], i = Math.min(U.length - 1, Math.floor((ex - 6) / 3)), ip = ex - 5 - 3 * i;   // ip: figures before the point
+  if (ip > 3) return dig[0] + '.' + dig.slice(1, 3) + 'e' + ex;   // past the last unit (1e36 and up)
+  return dig.slice(0, ip) + (ip < 3 ? '.' + dig.slice(ip, 3) : '') + U[i];
+}
 // a number on an end card or the start card, smaller when it is long (the caterpillar's score has no end): the score
 // inside its plank (its padding, and room for the thick outline), one in a row inside it (with room left for the name)
 function fitEnd(el) {
@@ -4554,10 +4723,10 @@ function showResult(game) {
   endGame = game;
   $('#res-name').textContent = game.startsWith('block') ? tr('blockGame') : tr(game);
   endPic($('#res-pic'), game, isBest);
-  $('#res-score').textContent = score.toLocaleString();
+  $('#res-score').textContent = numTxt(score);
   heroPlus($('#res-hero'), game);
   $('#res-new').hidden = !isBest;
-  $('#res-best').textContent = Math.max(RK_LOCAL[game](), score).toLocaleString();
+  $('#res-best').textContent = numTxt(Math.max(RK_LOCAL[game](), score));
   $('#res-all').textContent = $('#res-wk').textContent = rkOnline() ? '…' : '-';
   $('#result').hidden = false;
   fitEnd($('#res-score')); fitEnd($('#res-best'));
@@ -4584,7 +4753,9 @@ function resClose() { $('#result').hidden = true; resN++; const g = endGame; end
 const WALLET_KEY = 'forest-wallet';
 const HERO_LIST = ['block', 'acorn', 'stairs', 'merge', 'pebble', 'mushroom', 'owlpost', 'chameleon', 'beaver', 'hedgehog', 'caterpillar', 'cups'];
 const HERO_MAX = 500, HERO_STEP = 100, HERO_PCT = 0.05;   // five stages of 100 upgrades; each upgrade +0.05% on that game's score
-const heroCost = L => 20 * heroStage(L);   // coins for the next upgrade: 20 a stage (20, 40 .. 100; a hero to the top 30 000 coins)
+// coins for the next upgrade: up a little each time, 20 at the first to 400 at the last (in tens: 100 at Lv 100, 170 at
+// 200, 250 at 300, 320 at 400; a hero to the top 105 000 coins). Was 20 a stage (20, 40 .. 100; 30 000 to the top)
+const heroCost = L => Math.round((20 + L * 380 / (HERO_MAX - 1)) / 10) * 10;
 // check-in a day; a mission; the day's missions (any 3 games, 2 games played, every game's score); all of them: golden acorns and coins
 const ATT_COINS = 1000, MIS_COINS = 100, MIS_N = 3 + HERO_LIST.length, MIS_ALL_GOLD = 3, MIS_ALL_COINS = 1000;
 const MIS_V = 2;   // the list's make-up (1: five missions, two scores; 2: every game's score)
@@ -4723,6 +4894,7 @@ async function mailTake() {
   mailBusy = false; mailBadge(); mailUI();
   if (g || c) sfx('mission');
   else if (off) toast(tr('delOff'));
+  if (!mailCount()) $('#mailbox').hidden = true;   // nothing left in it: no empty box to look at
 }
 $('#btn-hub-mail').addEventListener('click', () => { sfx('pick'); openMail(); });
 $('#btn-mail-all').addEventListener('click', mailTake);
@@ -4805,7 +4977,7 @@ function syncPending() {
   if (meOff) { meBack(); return; }   // started with no connection: the account is read first (its sign-in sends the rest)
   if (walDirty) walletSave();
   try { if (localStorage.getItem(CONT_DIRTY)) goldSave(); } catch (e) { /* storage unavailable */ }
-  bestsSync(); rkSync();
+  bestsSync(); rkSync(); pstSend(); avSend();
 }
 addEventListener('online', syncPending);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPending(); });
@@ -4923,6 +5095,7 @@ function heroUp(g) {
   if (!coinsOK(cost)) { sfx('back'); toast(tr('noCoins')); return; }
   walletPut(w => { if (!FREE_COINS) w.coins -= cost; w.heroes[g] = L + 1; });
   sfx('pick');
+  if (heroStage(L + 1) !== heroStage(L)) avUI();   // evolved: the profile picture too (when it is this hero)
   if ((L + 1) % HERO_STEP === 0 && L + 1 < HERO_MAX) evolveShow(g, heroStage(L + 1));
 }
 // the evolve card: the stage before turns slowly, speeds up into a fast spin glowing, with glitter swirling up round it,
@@ -4949,6 +5122,7 @@ function evolveShow(g, st) {
 // it starts to speed up and when the new picture is out (s)
 function evolveSpin(box) {
   const flip = box.querySelector('.ev-flip'), imgs = box.querySelectorAll('.ev-face img'), nw = box.querySelector('.ev-new');
+  const backOld = box.querySelector('.ev-back .ev-old');   // under the new one on the back: gone as the new one comes
   const glow = box.querySelector('.ev-glow'), stars = [...box.querySelectorAll('.ev-sw')];
   const T0 = 0.25, SLOW = 260, TOP = 1440, sm = x => x * x * (3 - 2 * x);
   const w = t => t < 0.25 ? SLOW * sm(t / 0.25) : t < 0.75 ? SLOW : t < 1.25 ? SLOW + (TOP - SLOW) * sm((t - 0.75) / 0.5)
@@ -4962,7 +5136,7 @@ function evolveSpin(box) {
   const tSwap = when(goal - 180), tOut = when(goal - 40);   // the new picture put on the back while the front faces us; out
   const at = T0 + tOut, opt = { delay: T0 * 1000, duration: END * 1000, fill: 'both' };
   if (REDUCE) {
-    flip.style.transform = 'rotateY(180deg)'; nw.style.opacity = 1;
+    flip.style.transform = 'rotateY(180deg)'; nw.style.opacity = 1; backOld.style.opacity = 0;
     box.insertAdjacentHTML('beforeend', '<div class="ev-rays" style="--d:0s"></div>');
     return { fast: 0.1, at: 0.15 };
   }
@@ -4977,6 +5151,7 @@ function evolveSpin(box) {
   imgs.forEach(im => im.animate(lit, opt));
   const sw = tSwap / END;
   nw.animate([{ opacity: 0 }, { opacity: 0, offset: sw }, { opacity: 1, offset: Math.min(1, sw + 0.001) }, { opacity: 1 }], opt);
+  backOld.animate([{ opacity: 1 }, { opacity: 1, offset: sw }, { opacity: 0, offset: Math.min(1, sw + 0.001) }, { opacity: 0 }], opt);
   // the glow behind: up with the speed, a burst as it comes out, then a soft light that stays
   const gl = [];
   for (let i = 0; i <= 40; i++) {
@@ -5728,8 +5903,8 @@ function stLook() {
   return (ST.pos.x + m / 8) / 2;
 }
 function stHud() {
-  $('#st-score').textContent = ST.score.toLocaleString(); fitNum($('#st-score'));
-  $('#st-best').textContent = Math.max(ST.best, ST.score).toLocaleString(); fitNum($('#st-best'));
+  $('#st-score').textContent = numTxt(ST.score); fitNum($('#st-score'));
+  $('#st-best').textContent = numTxt(Math.max(ST.best, ST.score)); fitNum($('#st-best'));
 }
 function openStairs() {
   const el = $('#stairs');
@@ -5843,7 +6018,7 @@ function stUpdate(dt) {
     let cur = h;
     while (cur && cur.k >= 1) {   // at full speed a hop is 3 frames: one frame can finish one and go on into the next
       if (cur.miss) { ST.hop = null; break; }   // in the air: it falls from here
-      ST.idx++; ST.score += ST_PTS; stHud();
+      ST.idx++; ST.score += ST_PTS; stHud(); pstAdd('stairs');   // steps climbed
       if (ST.idx % ST_THEME_LEN === 0 && stTheme(ST.idx) !== stTheme(ST.idx - 1)) gsfx('stTheme', 1, 'missionNew'); else gsfx('stHop', 1, 'move');   // a new stretch of stairs
       if (ST.st !== 'play') { ST.hop = null; break; }
       const left = cur.k - 1; stHop(0); cur = ST.hop; cur.k = left; cur.el = left * T;
@@ -6009,8 +6184,8 @@ function fmResize() {
   FM.img = null;
 }
 function fmHud() {
-  $('#fm-score').textContent = FM.score.toLocaleString(); fitNum($('#fm-score'));
-  $('#fm-best').textContent = Math.max(FM.best, FM.score).toLocaleString(); fitNum($('#fm-best'));
+  $('#fm-score').textContent = numTxt(FM.score); fitNum($('#fm-score'));
+  $('#fm-best').textContent = numTxt(Math.max(FM.best, FM.score)); fitNum($('#fm-best'));
 }
 function openMerge() {
   const el = $('#merge');
@@ -6047,17 +6222,23 @@ function fmAimAt(clientX) {
   FM.aim = Math.max(0, Math.min(1, (clientX - b.left - g.L) / g.bw));
 }
 // one small physics step (Verlet): move, then push apart, keep inside the box, and join pairs
-const FM_SHAKE = 1.0;   // s: the shake item's shake (3 times a second, side to side)
+// the shake item: SHAKE s of the box going side to side 3 times a second, each fruit pushed by A (a little differently,
+// so they move among each other), as fast as V a step sideways and UP upwards while it shakes; HOP: the hop as it starts.
+// 2026-11-29 harder (was 1 s, A 40, V 0.008 — the fruits' normal top speed): on the same 30 random piles 7.5 joins a
+// shake instead of 4.2, the fruits still inside the box. Tried and not kept: a hop at each swing (threw fruits far over
+// the top), less friction, slower or faster swings, longer (no more joins)
+const FM_SHAKE = 1.5, FM_SHAKE_A = 150, FM_SHAKE_V = 0.025, FM_SHAKE_UP = 0.004, FM_SHAKE_HOP = 0.004;
 function fmPhys(h) {
   const F = FM.fruits;
-  if (FM.shake > 0) {   // the box shaken: each fruit pushed side to side (a little differently, so they move among each other)
-    const ph = FM_SHAKE - FM.shake, A = 40 * Math.sin(ph * Math.PI * 6) * Math.min(1, FM.shake / 0.25);
+  if (FM.shake > 0) {   // the box shaken
+    const ph = FM_SHAKE - FM.shake, A = FM_SHAKE_A * Math.sin(ph * Math.PI * 6) * Math.min(1, FM.shake / 0.25);
     for (const f of F) f.x += A * (f.sh || 1) * h * h;
   }
+  const vm = FM.shake > 0 ? FM_SHAKE_V : 0.008, um = FM.shake > 0 ? FM_SHAKE_UP : 0.004;
   for (const f of F) {   // speed limits per step: a join deep in the pile may nudge fruits, never fling them out. Slow
     // drifting is damped hard, so a pile comes to rest quickly instead of creeping
     const dx = f.x - f.px, dy = f.y - f.py, damp = dx * dx + dy * dy < 3.6e-7 ? 0.95 : 0.998;
-    const vx = Math.max(-0.008, Math.min(0.008, dx * damp)), vy = Math.max(-0.004, Math.min(0.02, dy * damp));
+    const vx = Math.max(-vm, Math.min(vm, dx * damp)), vy = Math.max(-um, Math.min(0.02, dy * damp));
     f.px = f.x; f.py = f.y;
     f.x += vx; f.y += vy + FM_G * h * h;
     f.rot += vx / Math.max(f.r, 0.01) * 0.9;   // rolls as it moves
@@ -6089,6 +6270,7 @@ function fmPhys(h) {
         const o = f.y - (FM_HB - f.r), vy = f.y - f.py, vx = f.x - f.px, ab = Math.abs(vx);
         f.y = FM_HB - f.r; f.py = f.y + vy * 0.15;
         f.x -= ab <= 0.3 * o ? vx : vx * Math.min(1, 0.15 * o / ab);
+        f.x = Math.max(f.r, Math.min(1 - f.r, f.x));   // (that friction never takes it into a wall: a fast shake did, by a pixel)
       }
     }
   }
@@ -6100,7 +6282,7 @@ function fmPhys(h) {
 function fmJoin(a, b) {
   const ma = a.r * a.r, mb = b.r * b.r, x = (a.x * ma + b.x * mb) / (ma + mb), y = (a.y * ma + b.y * mb) / (ma + mb), k = a.k;
   const pts = FM_PTS(k);
-  FM.score += pts; fmHud();
+  FM.score += pts; fmHud(); pstAdd('merge');   // merges
   const g = fmGeo();
   FM.pops.push({ text: '+' + pts, x: fmX(g, x), y: fmY(g, y), t: 0, life: 0.8, size: Math.min(26, 14 + k * 1.4), look: k >= 9 ? GOLD_LOOK : SCORE_LOOK });
   fmBurst(fmX(g, x), fmY(g, y), (k + (k < FM_N ? 1 : 0)), k >= FM_N ? 26 : 8 + k);
@@ -6124,7 +6306,7 @@ function fmHammer(cx, cy) {
 // the shake: the fruits hop up a little, then the box goes side to side
 function fmShake() {
   FM.shake = FM_SHAKE;
-  for (const f of FM.fruits) { f.py = f.y + 0.004; f.sh = 0.6 + Math.random() * 0.8; }
+  for (const f of FM.fruits) { f.py = f.y + FM_SHAKE_HOP; f.sh = 0.6 + Math.random() * 0.8; }
   gsfx('fmDrop', 1, 'rot'); buzz([40, 30, 40, 30, 40]);
 }
 function fmBurst(x, y, k, n) {
@@ -6206,7 +6388,7 @@ function fmDraw(now) {
   const c = fmctx, g = fmGeo(), P = fmPics();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, FM.W, FM.H);
-  const shx = FM.shake > 0 ? Math.sin((FM_SHAKE - FM.shake) * Math.PI * 6) * 7 * Math.min(1, FM.shake / 0.25) : 0;   // the box shaking
+  const shx = FM.shake > 0 ? Math.sin((FM_SHAKE - FM.shake) * Math.PI * 6) * 14 * Math.min(1, FM.shake / 0.25) : 0;   // the box shaking (14 px: was 7)
   c.save(); c.translate(shx, 0);
   c.drawImage(P.box, g.L - g.wall - 2, g.T, g.bw + g.wall * 2 + 4, g.bh + g.wall + 8);
   c.restore();
@@ -6396,8 +6578,8 @@ function pbResize() {
   PB.img = null;
 }
 function pbHud() {
-  $('#pb-score').textContent = PB.score.toLocaleString(); fitNum($('#pb-score'));
-  $('#pb-best').textContent = Math.max(PB.best, PB.score).toLocaleString(); fitNum($('#pb-best'));
+  $('#pb-score').textContent = numTxt(PB.score); fitNum($('#pb-score'));
+  $('#pb-best').textContent = numTxt(Math.max(PB.best, PB.score)); fitNum($('#pb-best'));
 }
 function openPebble() {
   const el = $('#pebble');
@@ -6536,7 +6718,7 @@ function pbHit(k) {
   if (now - PB.lastHit > 40) { PB.lastHit = now; gsfx('pbHit', semi(PB_STEPS[k.hp % 5]), 'rot'); }
 }
 function pbBreak(k) {
-  k.dead = true; PB.grid[k.row * PB_C + k.c] = null;
+  k.dead = true; PB.grid[k.row * PB_C + k.c] = null; pstAdd('pebble');   // blocks broken
   const g = pbGeo(), x = pbX(g, k.c + 0.5), y = pbY(g, k.row + 0.5), col = rgb(pbCol(k)), now = performance.now();
   for (let i = 0; i < 12; i++) {
     const a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * 170;
@@ -6991,8 +7173,8 @@ function msResize() {
   MS.img = null;
 }
 function msHud() {
-  $('#ms-score').textContent = MS.score.toLocaleString(); fitNum($('#ms-score'));
-  $('#ms-best').textContent = Math.max(MS.best, MS.score).toLocaleString(); fitNum($('#ms-best'));
+  $('#ms-score').textContent = numTxt(MS.score); fitNum($('#ms-score'));
+  $('#ms-best').textContent = numTxt(Math.max(MS.best, MS.score)); fitNum($('#ms-best'));
 }
 function openMushroom() {
   const el = $('#mushroom');
@@ -7053,7 +7235,7 @@ function msTap(i) {
   gsfx('msDrop', semi(n - 1), 'land');
   const c = T[i][T[i].length - 1];
   if (msFull(T[i]) && !MS.done.has(c)) {   // a colour gathered: points once a round
-    MS.done.add(c); MS.score += MS_BASKET; msHud(); MS.joyT = 0.9;
+    MS.done.add(c); MS.score += MS_BASKET; msHud(); MS.joyT = 0.9; pstAdd('mushroom');   // baskets filled
     const g = msGeo(), sp = g.spots[i];
     msBurst(sp.x + sp.w / 2, sp.bottom - g.bh * 0.6, MS_SHROOM[c][0], 14);
     MS.pops.push({ text: '+' + MS_BASKET.toLocaleString(), x: sp.x + sp.w / 2, y: sp.top - g.sh * 0.2, t: 0, life: 0.8, size: 20, look: SCORE_LOOK });
@@ -7310,8 +7492,8 @@ function opResize() {
   dockTopPlace();
 }
 function opHud() {
-  $('#op-score').textContent = OP.score.toLocaleString(); fitNum($('#op-score'));
-  $('#op-best').textContent = Math.max(OP.best, OP.score).toLocaleString(); fitNum($('#op-best'));
+  $('#op-score').textContent = numTxt(OP.score); fitNum($('#op-score'));
+  $('#op-best').textContent = numTxt(Math.max(OP.best, OP.score)); fitNum($('#op-best'));
 }
 function openOwlPost() {
   const el = $('#owlpost');
@@ -7343,7 +7525,7 @@ function opSend(place) {
   gsfx('opSend', 1, 'rot');
   if (ok) {
     OP.streak++; OP.done++;
-    OP.score += OP_PTS; opHud();
+    OP.score += OP_PTS; opHud(); pstAdd('owlpost');   // deliveries
     OP.pops.push({ text: '+' + OP_PTS.toLocaleString(), x: g.slots[place], y: g.badgeY, t: 0, life: 0.55, size: 20, look: SCORE_LOOK });
     if (OP.streak % 10 === 0) { opSidePop(g, tr('comboN', OP.streak), 26, GOLD_LOOK, g.frontY - g.sp * 1.6, 1); OP.owl = 'joy'; OP.owlT = 0.4; }
     gsfx('opRight', semi(Math.min(12, Math.floor(OP.streak / 5) * 2)), 'catch');
@@ -7659,8 +7841,8 @@ function cmResize() {
   dockTopPlace();
 }
 function cmHud() {
-  $('#cm-score').textContent = CM.score.toLocaleString(); fitNum($('#cm-score'));
-  $('#cm-best').textContent = Math.max(CM.best, CM.score).toLocaleString(); fitNum($('#cm-best'));
+  $('#cm-score').textContent = numTxt(CM.score); fitNum($('#cm-score'));
+  $('#cm-best').textContent = numTxt(Math.max(CM.best, CM.score)); fitNum($('#cm-best'));
 }
 function openChameleon() {
   const el = $('#chameleon');
@@ -7697,7 +7879,7 @@ function cmTap(i) {
   if (CM.st !== 'play' || CM.found > 0 || i < 0 || i >= CM.cols * CM.rows) return;
   const g = cmGeo(), { cx, cy } = cmCell(g, i);
   if (i === CM.odd) {
-    CM.score += CM_PTS; cmHud();
+    CM.score += CM_PTS; cmHud(); pstAdd('chameleon');   // chameleons found
     CM.found = CM_REVEAL; CM.foundAt = i;
     CM.pops.push({ text: '+' + CM_PTS.toLocaleString(), x: cx, y: cy - g.cell * 0.6, t: 0, life: 0.6, size: 22, look: SCORE_LOOK });
     for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; CM.sparks.push({ x: cx, y: cy, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170 - 50, t: 0, life: 0.5, c: k % 2 ? '#fff6c8' : '#9be15d', s: 3 }); }
@@ -7973,8 +8155,8 @@ function bvResize() {
   bvcv.width = Math.round(BV.W * dpr); bvcv.height = Math.round(BV.H * dpr);
 }
 function bvHud() {
-  $('#bv-score').textContent = BV.score.toLocaleString(); fitNum($('#bv-score'));
-  $('#bv-best').textContent = Math.max(BV.best, BV.score).toLocaleString(); fitNum($('#bv-best'));
+  $('#bv-score').textContent = numTxt(BV.score); fitNum($('#bv-score'));
+  $('#bv-best').textContent = numTxt(Math.max(BV.best, BV.score)); fitNum($('#bv-best'));
 }
 // the next stump: narrower and the gaps wider-ranging as crossings add up; it always fits on the screen
 function bvNext() {
@@ -8024,7 +8206,7 @@ function bvJudge() {
 function bvCrossed() {
   const g = bvGeo(), b = BV.stumps[BV.cur + 1];
   const pts = BV.perfect ? BV_PTS * 2 : BV_PTS;
-  BV.score += pts; BV.n++; bvHud();
+  BV.score += pts; BV.n++; bvHud(); pstAdd('beaver');   // bridges crossed
   const x = b.x + b.w / 2 - BV.cam;
   BV.pops.push({ text: '+' + pts.toLocaleString(), x, y: g.top - g.bh - 30 * g.s, t: 0, life: 0.8, size: BV.perfect ? 24 : 20, look: BV.perfect ? GOLD_LOOK : SCORE_LOOK });
   BV.logs.push({ x: BV.stumps[BV.cur].x + BV.stumps[BV.cur].w, L: BV.log });   // the bridge stays where it lies
@@ -8333,8 +8515,8 @@ function hhPics() {
   return (HH.img = { key, log: hhLogPic(g.R) });
 }
 function hhHud() {
-  $('#hh-score').textContent = HH.score.toLocaleString(); fitNum($('#hh-score'));
-  $('#hh-best').textContent = Math.max(HH.best, HH.score).toLocaleString(); fitNum($('#hh-best'));
+  $('#hh-score').textContent = numTxt(HH.score); fitNum($('#hh-score'));
+  $('#hh-best').textContent = numTxt(Math.max(HH.best, HH.score)); fitNum($('#hh-best'));
 }
 // a round: how many quills, a few already in, a berry, and how the log turns
 function hhRound(r) {
@@ -8393,7 +8575,7 @@ function hhHit() {
     for (let k = 0; k < 10; k++) { const t = k * HH_TAU / 10; HH.sparks.push({ x: bx, y: by, vx: Math.cos(t) * 190, vy: Math.sin(t) * 190 - 40, t: 0, life: 0.5, c: k % 2 ? '#ffd0d8' : '#ff4d6a', s: 3 }); }
     HH.pops.push({ text: '+' + (HH_PTS + HH_BERRY).toLocaleString(), x: bx + g.R * 0.7, y: by + 6, t: 0, life: 0.7, size: 22, look: GOLD_LOOK });
   }
-  HH.score += pts; hhHud();
+  HH.score += pts; hhHud(); pstAdd('hedgehog');   // quills stuck
   if (HH.left === 0) hhClear();
   gsfx(HH.left === 0 ? 'hhClear' : berry ? 'hhBerry' : 'hhStick', 1, HH.left === 0 ? 'stage' : berry ? 'pick' : 'land');   // last: the state is already moved on
 }
@@ -8669,8 +8851,8 @@ function cpResize() {
   cpcv.width = Math.round(CP.W * CP.k); cpcv.height = Math.round(CP.H * CP.k);
 }
 function cpHud() {
-  $('#cp-score').textContent = CP.score.toLocaleString(); fitNum($('#cp-score'));
-  $('#cp-best').textContent = Math.max(CP.best, CP.score).toLocaleString(); fitNum($('#cp-best'));
+  $('#cp-score').textContent = numTxt(CP.score); fitNum($('#cp-score'));
+  $('#cp-best').textContent = numTxt(Math.max(CP.best, CP.score)); fitNum($('#cp-best'));
 }
 // a caterpillar of n segments with its head at (x, y) going a; stacked (it uncurls as it goes) or laid out straight back
 function cpWormNew(x, y, a, n, col, me, straight) {
@@ -8823,7 +9005,7 @@ function cpEatLeaves() {
       if (Math.abs(l.x - h.x) > reach || Math.abs(l.y - h.y) > reach || Math.hypot(l.x - h.x, l.y - h.y) > reach) continue;
       CP.leaves.splice(i, 1); cpFeed(w, 1);
       if (w.me) {
-        CP.score += CP_PTS; cpHud();
+        CP.score += CP_PTS; cpHud(); pstAdd('caterpillar');   // leaves eaten
         CP.pops.push({ text: '+' + CP_PTS, x: l.x, y: l.y - 22, t: 0, life: 0.55, size: 17, look: SCORE_LOOK });
         cpBurst(l.x, l.y, 6, 110, '#d8ffb0', '#6fdc4a', 2.4);
         gsfx('cpEat', semi((CP.score / CP_PTS) % 8), 'pick');
@@ -8859,7 +9041,7 @@ function cpGulp(eater, food) {
   cpBurst(e.x, e.y, 8, 140, pal[1], '#fff6c8', 3.4);
   if (eater.me) {
     CP.score += gain * CP_PTS; cpHud();
-    CP.pops.push({ text: '+' + (gain * CP_PTS).toLocaleString(), x: h.x, y: h.y - 34, t: 0, life: 0.9, size: 24, look: GOLD_LOOK });
+    CP.pops.push({ text: '+' + numTxt((gain * CP_PTS)), x: h.x, y: h.y - 34, t: 0, life: 0.9, size: 24, look: GOLD_LOOK });
     gsfx('cpGulp', 1, 'rot'); buzz(25);
   }
   if (food.me) cpDie();
@@ -9049,7 +9231,7 @@ function cpTag(c, me, cam, z, W, H, sx, dpr, now) {
   if (!p) { const a = me.a; p = { x: sg[0].x - Math.cos(a) * want, y: sg[0].y - Math.sin(a) * want }; }
   CP.tag = { x: (p.x - cam.x) * z + W / 2 + sx, y: (p.y - cam.y) * z + H / 2 };
   c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  miniText(c, Math.round(CP.score / CP_PTS).toLocaleString(), CP.tag.x, CP.tag.y, 17, SUB_LOOK, now);
+  miniText(c, numTxt(Math.round(CP.score / CP_PTS)), CP.tag.x, CP.tag.y, 17, SUB_LOOK, now);
   c.restore();
 }
 function cpDraw(now) {
@@ -9241,8 +9423,8 @@ function cuPics() {
   return (CU.img = { key, acorn: acornPic(g.ar, false), heart: heartPic(15, false), heartOff: heartPic(15, true) });
 }
 function cuHud() {
-  $('#cu-score').textContent = CU.score.toLocaleString(); fitNum($('#cu-score'));
-  $('#cu-best').textContent = Math.max(CU.best, CU.score).toLocaleString(); fitNum($('#cu-best'));
+  $('#cu-score').textContent = numTxt(CU.score); fitNum($('#cu-score'));
+  $('#cu-best').textContent = numTxt(Math.max(CU.best, CU.score)); fitNum($('#cu-best'));
 }
 // a round: how many cups, where the acorn is, the swaps (more, faster, sometimes two pairs at once later on). After an
 // answer (keep), the cups stay where the last round left them and the acorn under the cup it was under (a new cup, at rounds 5
@@ -9301,7 +9483,7 @@ function cuPick(k) {
   CU.picked = k; CU.right = k === CU.ac; CU.ph = 'reveal'; CU.t = 0;
   if (CU.right) {
     const pts = CU_PTS + 100 * (CU.round - 1);
-    CU.score += pts; cuHud();
+    CU.score += pts; cuHud(); pstAdd('cups');   // right guesses
     CU.pops.push({ text: '+' + pts.toLocaleString(), x, y: g.y - g.ch * 1.9, t: 0, life: 0.8, size: 24, look: SCORE_LOOK });
     for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; CU.sparks.push({ x, y: g.y - g.ar, vx: Math.cos(a) * 180, vy: Math.sin(a) * 180 - 60, t: 0, life: 0.5, c: i % 2 ? '#fff6c8' : '#ffd84a', s: 3 }); }
     gsfx('cuRight', semi(Math.min(7, (CU.round - 1) % 8)), 'pick');
@@ -9513,7 +9695,7 @@ $('#nick-in').addEventListener('input', () => { const err = $('#nick-err'); err.
 $('#btn-logout').addEventListener('click', async () => {
   sfx('pick');
   try { if (NET) await NET.signOut(); } catch (e) { /* signed out here anyway */ }
-  ME = null; meOff = false;
+  ME = null; meOff = false; avUI();
   try { localStorage.removeItem(ME_KEY); } catch (e) { /* storage unavailable */ }   // no start without a connection as this account
   closeSettings(); $('#profile').hidden = true; closeDaily(); $('#heroes').hidden = true;
   $('#minis').hidden = true; $('#hub').hidden = true;
@@ -9546,7 +9728,7 @@ $('#btn-del-go').addEventListener('click', async () => {
   sfx('pick'); delUI('auth');
   try { await loadNet(); await NET.deleteAccount(() => delUI('wait')); }
   catch (e) { delUI(e.code === 'closed' ? 'ask' : e.code === 'offline' ? 'off' : 'fail'); return; }
-  wipeLocal(); ME = null; meOff = false;
+  wipeLocal(); ME = null; meOff = false; avUI();
   $('#delacct').hidden = true;
   closeSettings(); $('#profile').hidden = true; closeDaily(); $('#heroes').hidden = true;
   $('#minis').hidden = true; $('#hub').hidden = true;
@@ -10640,7 +10822,7 @@ function frame(t) {
   }
   if (shownScore < G.score && t >= (fx.scoreGate || 0)) {
     shownScore = Math.min(G.score, shownScore + Math.max(1, Math.ceil((G.score - shownScore) * Math.min(1, dt * 6))));
-    $('#score').textContent = Math.round(shownScore).toLocaleString(); fitNum($('#score'));
+    $('#score').textContent = numTxt(Math.round(shownScore)); fitNum($('#score'));
   }
   if (drag) updateGhost();
   if (W && H && !covered) draw(t);
@@ -10697,8 +10879,8 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
 /* ---------- the phone's back button. Chrome's back leaves the page unless the page has history entries of its own, so
    the game keeps some: one for each layer on screen (lobby 1, a game or the games list 2, a mini game 3, a card or menu
    over any of them 1 more) and, past the lobby, 2 spare. A back press takes one entry and does one step back in the game:
-   closes a card, pauses a game (a paused one goes on), leaves a finished game or the list. In the lobby it says "press
-   again to leave" and drops the page's entries, so the next press leaves. Chrome skips entries a page adds without a tap
+   closes a card, pauses a game (a paused one goes on), leaves a finished game or the list. In the lobby it drops the
+   page's entries, so the next press leaves (the app: the quit card, see forestBack). Chrome skips entries a page adds without a tap
    since the last back press (they would let a page trap the back button), so entries are only ever added after a tap;
    spares cover the back presses in between (pause, go on, pause...). ---------- */
 const BK = { act: false, ignore: 0 };
@@ -10711,7 +10893,7 @@ function bkWant() {
   const end = bkVis('cont') || bkVis('result');   // a game's end (any game)
   for (const [scr, k] of BK_MINI) if (bkVis(scr)) return (bkVis(k + '-menu') || end || bkVis('rkintro') || bkVis('tut')) ? 5 + (bkVis('rkb') || bkVis('heartnone') ? 1 : 0) : 4;   // over the list
   if (bkVis('minis')) return (bkVis('settings') || bkVis('bfpick') || bkVis('rkb') || bkVis('shop')) ? 3 + (bkVis('bfpick') && (bkVis('rkb') || bkVis('heartnone')) ? 1 : 0) : 2;
-  if (bkVis('hub')) return (bkVis('settings') || bkVis('shop') || bkVis('profile') || bkVis('daily') || bkVis('heroes') || bkVis('mailbox')) ? 2 + (bkVis('delacct') || bkVis('nick') || bkVis('evolve') ? 1 : 0) : 1;   // the first screen
+  if (bkVis('hub')) return (bkVis('settings') || bkVis('shop') || bkVis('profile') || bkVis('daily') || bkVis('heroes') || bkVis('mailbox')) ? 2 + (bkVis('delacct') || bkVis('nick') || bkVis('evolve') || bkVis('avpick') ? 1 : 0) : 1;   // the first screen
   return 3 + ((bkVis('menu') || end || bkVis('tut')) ? 1 : 0) + (bkVis('settings') || (end && bkVis('rkb')) ? 1 : 0);
 }
 function bkSync() {
@@ -10721,10 +10903,13 @@ function bkSync() {
 }
 function bkBack() {
   const press = id => { const b = $('#' + id); if (b && !b.hidden) b.click(); };
+  const quitAsk = () => { $('#quitask').hidden = false; };   // (the app: on the first screens)
+  if (bkVis('quitask')) return press('btn-quit-no');
   if (bkVis('delacct')) return press('btn-del-no');
   if (bkVis('evolve')) return press('btn-evolve-ok');
   if (bkVis('mailbox')) return press('btn-mail-close');
   if (bkVis('nick') && nickChanging) return press('btn-nick-no');
+  if (bkVis('avpick')) return press('btn-av-close');
   if (bkVis('profile')) return press('btn-prof-close');
   if (bkVis('settings')) return press('btn-settings-close');
   if (bkVis('rkb')) return press('btn-rkb-close');
@@ -10742,9 +10927,10 @@ function bkBack() {
     return press(`btn-${k}-pause`);
   }
   if (bkVis('bfpick')) return press('btn-bf-close');
-  if (bkVis('splash')) return;
+  if (bkVis('splash')) { if (NATIVE()) quitAsk(); return; }
   if (bkVis('minis')) return press('btn-minis-back');
   if (bkVis('hub')) {
+    if (NATIVE()) return quitAsk();
     const h = bkHave();
     if (h > 0) { BK.ignore++; history.go(-h); }   // back to the page's first entry: the next press leaves
     return;
@@ -10752,6 +10938,11 @@ function bkBack() {
   if (bkVis('menu')) return press('btn-unpause');
   press('btn-pause');
 }
+// the app's back button: native.js hands it here (not to Android's history), so the same steps; on the first screens the
+// quit card ("quit": the app closes). Chrome cannot close the page: there the first screen's next press leaves, as before
+window.forestBack = () => bkBack();
+$('#btn-quit-go').addEventListener('click', () => { sfx('pick'); const n = NATIVE(); if (n && n.app && n.app.exit) n.app.exit(); else $('#quitask').hidden = true; });
+$('#btn-quit-no').addEventListener('click', () => { sfx('back'); $('#quitask').hidden = true; });
 addEventListener('popstate', () => {
   BK.act = false;   // Chrome only lets a page add entries again after a new tap
   if (BK.ignore) { BK.ignore--; return; }
@@ -10768,7 +10959,7 @@ if (location.hostname === '127.0.0.1') window.__rise = { shieldArm: () => { if (
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
                   sound: { SND, sfx, gsfx, scoreFor, wireAudio, MUSIC, SFXB, SFX_AT, musicStart, musicStop, musicTempo, musicPos },
-                  merge: { FM, geo: fmGeo, drop: fmDrop, add: fmAddFruit, R: fmR, HB: FM_HB, pts: FM_PTS, phys: fmPhys, open: openMerge },
+                  merge: { FM, geo: fmGeo, drop: fmDrop, add: fmAddFruit, R: fmR, HB: FM_HB, pts: FM_PTS, phys: fmPhys, open: openMerge, update: fmUpdate, shake: fmShake },
                   owlpost: { OP, geo: opGeo, open: openOwlPost, send: opSend, PALS: OP_PALS, GIFTS: OP_GIFTS, T0: OP_T0, LOSE: OP_LOSE, SWAP_AT: OP_SWAP_AT },
                   mushroom: { MS, geo: msGeo, start: msStart, open: openMushroom, tap: msTap, undo: msUndo, solve: msSolve, deal: msDeal, round: msRound, K: MS_K, can: msCan, full: msFull },
                   pebble: { PB, geo: pbGeo, open: openPebble, shoot: pbShoot, aimAt: pbAimAt, step: pbStep, grid: pbGrid, newRow: pbNewRow, fly: pbFly, end: pbEndTurn, col: pbCol, BR: PB_BR, C: PB_C, R: PB_R },
@@ -10781,7 +10972,8 @@ if (location.hostname === '127.0.0.1') window.__rise = { shieldArm: () => { if (
                   caterpillar: { CP, art: cpArt, tints: cpTints, tintCanvases: cpTintCanvases, open: openCaterpillar, spawn: cpSpawnBot, worm: cpWormNew, gulp: cpGulp, len: cpLen, meet: cpMeet },
                   cups: { CU, geo: cuGeo, open: openCups, pick: cuPick, round: cuRound, pos: cuPos, art: cuArt },
                   chameleon: { CM, geo: cmGeo, open: openChameleon, tap: cmTap, round: cmRound, sizes: cmSizes, SIZE: CM_SIZE, EDGES: CM_EDGES, T0: CM_T0, LOSE: CM_LOSE },
-                  stairs: { ST, bg: stBg, theme: stTheme, turn: d => stTurn(d), geo: stGeo, more: stMore, open: openStairs, speed: stSpeed, look: stLook } };
+                  stairs: { ST, bg: stBg, theme: stTheme, turn: d => stTurn(d), geo: stGeo, more: stMore, open: openStairs, speed: stSpeed, look: stLook },
+                  pst: { run: () => ({ ...pstRun }), pend: () => pstLoad(), plays: pstPlays, stat: pstStat, end: pstEnd }, numTxt };
 })();
 </script>
 </body>
