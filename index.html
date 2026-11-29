@@ -4476,7 +4476,14 @@ function setNoAds(v) {
   if (!$('#heartnone').hidden) heartNoneUI();
 }
 // fetch the ads ahead, so none keeps the player waiting (in the app; the native part keeps one of each)
-function adsAhead() { const nat = NATIVE(); if (nat && !noAds) { try { nat.ads.preloadRewarded(); } catch (e) { /* no ad */ } } }
+function adsAhead() {
+  const nat = NATIVE();
+  if (!nat || noAds) return;
+  try { nat.ads.preloadRewarded(); } catch (e) { /* no ad */ }
+  // the interstitial for the end of this game, fetched as it starts (fetched at its result it was not there yet when the
+  // result was left a few seconds later, and was skipped)
+  if ((gamesN + 1) % INTER_EVERY === 0 || interOwe) { try { nat.ads.preloadInterstitial(); } catch (e) { /* no ad */ } }
+}
 // the dark cover over the game while an ad is up (and its stand-in: a count from 3)
 function adCover(on, n) {
   const el = $('#adfake');
@@ -4658,20 +4665,22 @@ $('#tut').addEventListener('click', () => { if (tutOn && performance.now() - tut
 addEventListener('resize', () => { if (tutOn) tutPlace(); });
 
 // an interstitial every 3rd game, when its result is left (again, or back to the list). In the app only one fetched
-// already shows: leaving the result never waits for an ad.
+// already shows: leaving the result never waits for an ad. It is fetched as that game starts (adsAhead); one that did not
+// show (not there yet, none to show) is owed: the next result tries again
 const GAMES_KEY = 'forest-games', INTER_EVERY = 3;
-let gamesN = (() => { try { return parseInt(localStorage.getItem(GAMES_KEY), 10) || 0; } catch (e) { return 0; } })(), interDue = false;
+let gamesN = (() => { try { return parseInt(localStorage.getItem(GAMES_KEY), 10) || 0; } catch (e) { return 0; } })(), interDue = false, interOwe = false;
 function gameCounted() {
   gamesN++;
   try { localStorage.setItem(GAMES_KEY, String(gamesN)); } catch (e) { /* storage unavailable */ }
-  interDue = !noAds && gamesN % INTER_EVERY === 0;
-  if (gamesN >= REVIEW_AT && reviewAsk()) interDue = false;   // the rating card this time, not an ad as well
+  interDue = !noAds && (gamesN % INTER_EVERY === 0 || interOwe);
+  if (!interDue && gamesN >= REVIEW_AT) reviewAsk();   // the rating card (once) on a game without an ad
   const nat = NATIVE();
   if (interDue && nat) { try { nat.ads.preloadInterstitial(); } catch (e) { /* no ad */ } }
 }
-// after the 3rd game (any games), once: Google Play's own rating card, over the result (in the app only). Google decides
-// whether it shows (it limits how often), and asking anything first is not allowed.
-const REVIEW_KEY = 'forest-review', REVIEW_AT = 3;
+// after the 4th game (any games), once: Google Play's own rating card, over the result (in the app only). Google decides
+// whether it shows (it limits how often), and asking anything first is not allowed. Never on an ad's game (it was the 3rd,
+// and took the place of the first ad, often with no card shown either)
+const REVIEW_KEY = 'forest-review', REVIEW_AT = 4;
 function reviewAsk() {
   const nat = NATIVE();
   if (!nat || typeof nat.review !== 'function') return false;
@@ -4685,7 +4694,7 @@ function afterResult(go) {
   const nat = NATIVE();
   if (!nat) { adStandIn(go); return; }
   adCover(true);
-  Promise.resolve().then(() => nat.ads.interstitial()).catch(() => {}).then(() => { adCover(false); go(); });
+  Promise.resolve().then(() => nat.ads.interstitial()).catch(() => null).then(r => { interOwe = !(r && r.ok); adCover(false); go(); });
 }
 function contStop() {
   const game = endGame;
