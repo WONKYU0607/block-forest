@@ -5097,13 +5097,13 @@ function heroScore(game, X, key = 'score') {
   const had = HERO_ADD[game] || 0, raw = X[key] - had, add = Math.floor(raw * heroPct(heroOf(game)) / 100);
   X[key] = raw + add; HERO_ADD[game] = add;
 }
-function heroUp(g) {
+function heroUp(g, quiet = false) {   // quiet: no click sound (a fast hold sounds at most every HOLD_SND ms)
   const L = heroLv(g);
   if (L >= HERO_MAX) return;
   const cost = heroCost(L);
   if (!coinsOK(cost)) { sfx('back'); toast(tr('noCoins')); return; }
   walletPut(w => { if (!FREE_COINS) w.coins -= cost; w.heroes[g] = L + 1; });
-  sfx('pick');
+  if (!quiet) sfx('pick');
   if (heroStage(L + 1) !== heroStage(L)) avUI();   // evolved: the profile picture too (when it is this hero)
   if ((L + 1) % HERO_STEP === 0 && L + 1 < HERO_MAX) evolveShow(g, heroStage(L + 1));
 }
@@ -5386,26 +5386,38 @@ function heroGo(d) {
 $('#btn-hub-hero').addEventListener('click', () => { sfx('pick'); openHeroes(); });
 $('#hero-prev').addEventListener('click', () => heroGo(-1));
 $('#hero-next').addEventListener('click', () => heroGo(1));
-// the upgrade button: pressed, one upgrade at once; held, more and more (after 0.4 s, one every 160 ms speeding up to
-// 60 ms) until let go, out of coins, at the top, or a stage's 100th (the evolve card shows and the hold ends there)
-const HOLD = { t: 0, n: 0, eat: false };
+// the upgrade button: pressed, one upgrade at once; held, more and more, faster the longer it is held (after 0.4 s:
+// 6 a second, twice as fast every second after that, up to 60 a second) until let go, out of coins, at the top, or a
+// stage's 100th (the evolve card shows and the hold ends there). Counted by the clock (a late timer catches up), the
+// click sounding at most every 60 ms (one a step would buzz past 16 a second)
+const HOLD_RATE0 = 6, HOLD_DOUBLE = 1, HOLD_RATE_MAX = 60, HOLD_SND = 60;
+const HOLD = { t: 0, t0: 0, last: 0, acc: 0, snd: 0, eat: false };
 function heroHoldStop() { clearTimeout(HOLD.t); HOLD.t = 0; }
+function heroHoldOk(g) { const L = heroLv(g); return !$('#heroes').hidden && $('#evolve').hidden && L < HERO_MAX && coinsOK(heroCost(L)); }
+const heroHoldRate = held => Math.min(HOLD_RATE_MAX, HOLD_RATE0 * 2 ** (held / 1000 / HOLD_DOUBLE));   // a second, at held ms
 function heroHoldStep() {
   HOLD.t = 0;
-  const g = HERO_LIST[heroI], L = heroLv(g);
-  if ($('#heroes').hidden || !$('#evolve').hidden || L >= HERO_MAX || !coinsOK(heroCost(L))) return;
-  heroUp(g); HOLD.n++;
-  if (!$('#evolve').hidden) return;
-  HOLD.t = setTimeout(heroHoldStep, Math.max(60, 160 - HOLD.n * 10));
+  const g = HERO_LIST[heroI], now = performance.now(), rate = heroHoldRate(now - HOLD.t0);
+  HOLD.acc += rate * (now - HOLD.last) / 1000; HOLD.last = now;
+  let n = Math.max(1, Math.floor(HOLD.acc));
+  HOLD.acc = Math.max(0, HOLD.acc - n);
+  while (n-- > 0) {
+    if (!heroHoldOk(g)) return;
+    const quiet = now - HOLD.snd < HOLD_SND;
+    if (!quiet) HOLD.snd = now;
+    heroUp(g, quiet);
+  }
+  if (heroHoldOk(g)) HOLD.t = setTimeout(heroHoldStep, Math.max(16, 1000 / rate));
 }
 {
   const b = $('#btn-hero-up');
   b.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    heroHoldStop(); HOLD.n = 0;
+    heroHoldStop();
     try { b.setPointerCapture(e.pointerId); } catch (err) { /* not this pointer */ }
+    HOLD.snd = performance.now();
     heroUp(HERO_LIST[heroI]);
-    if ($('#evolve').hidden) HOLD.t = setTimeout(heroHoldStep, 400);
+    if ($('#evolve').hidden) HOLD.t = setTimeout(() => { HOLD.t0 = HOLD.last = performance.now(); HOLD.acc = 1; heroHoldStep(); }, 400);
   });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, heroHoldStop);
   // the evolve card came up under the finger: the click of letting go is not a tap on it (its OK sits where this button is)
