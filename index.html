@@ -477,7 +477,7 @@ html[lang="en"] #st-turn b { font-size: 15px; }
 .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .toast { position: fixed; left: 50%; top: 38%; z-index: 60; transform: translateX(-50%); padding: 10px 18px; width: max-content; max-width: calc(100vw - 48px); box-sizing: border-box; text-align: center;
   background: var(--ol); color: var(--cream); border: 3px solid var(--cream); border-radius: 14px; box-shadow: 0 4px 0 rgba(43, 26, 14, 0.5);
-  font-family: 'Do Hyeon', sans-serif; font-size: 16px; pointer-events: none; animation: toastIn 0.3s cubic-bezier(.3, 1.5, .5, 1); }
+  font-family: 'Do Hyeon', sans-serif; font-size: 16px; line-height: 1.35; word-break: keep-all; text-wrap: balance; pointer-events: none; animation: toastIn 0.3s cubic-bezier(.3, 1.5, .5, 1); }
 .toast[hidden] { display: none; }
 @keyframes toastIn { 0% { transform: translate(-50%, 10px) scale(0.9); opacity: 0; } 100% { transform: translate(-50%, 0); opacity: 1; } }
 #settings { z-index: 45; }
@@ -686,7 +686,7 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .fr-add .btn { flex: none; width: auto; margin: 0 0 3px; padding: 6px 14px; font-size: 18px; box-shadow: 0 3px 0 var(--ol); }
 .fr-list { flex: 1 1 auto; min-height: 140px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 7px; padding: 2px 2px 6px; margin: 0 -2px 10px; }
 .fr-list .group-label { margin: 4px 2px 0; }
-.fr-list .pick-note { margin: 6px 0; font-size: 14px; word-break: keep-all; }
+.fr-list .pick-note { margin: 6px 0; font-size: 14px; word-break: keep-all; text-wrap: balance; }
 .fr-row { flex: none; display: flex; align-items: center; gap: 7px; padding: 5px 6px; background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; box-shadow: 0 3px 0 var(--ol); }
 .fr-who { flex: 1 1 0; width: 0; min-width: 0; display: flex; align-items: center; gap: 8px; appearance: none; margin: 0; padding: 0; background: none; border: 0; text-align: left; color: var(--ol); cursor: pointer; }
 div.fr-who { cursor: default; }
@@ -1681,7 +1681,7 @@ const STR = {
     frHeart: '하트 보내기', frHeartSent: n => `${n}님에게 하트를 보냈어요`, frHeartDone: '오늘 보냄',
     frSeen: (k, n) => ({ now: '방금 접속', m: `${n}분 전 접속`, h: `${n}시간 전 접속`, d: `${n}일 전 접속` })[k],
     frDrop: '친구 끊기', frDropAsk: '한 번 더 누르면 끊어요', frDropped: n => `${n}님과 친구를 끊었어요`,
-    mailHearts: '친구가 보낸 하트', mailHeartsN: (a, n) => (n > 1 ? `${a} 외 ${n - 1}명` : a), mailAsk: '친구 신청', rkFr: '친구',
+    mailHearts: '친구가 보낸 하트', mailHeartsN: (a, n) => (n > 1 ? `${a} 외 ${n - 1}명` : a), mailAsk: '친구 신청', rkFr: '친구', heartFull: n => `친구 하트는 ${n}개까지 쌓여요. 하트를 쓰고 다시 받아 주세요`,
     webOnlyText: '미니게임 포레스트는 안드로이드 앱으로 즐길 수 있어요.', webOnlyGo: 'Google Play에서 받기',
      rank: '순위표', myName: '내 닉네임', rankEmpty: '아직 기록이 없어요',
     merge: '과일 합치기', mergeShort: '과일', pebble: '조약돌 깨기', pebbleShort: '조약돌', mushroom: '버섯 정리', mushroomShort: '버섯', owlpost: '부엉이 우체국', owlpostShort: '우체국', chameleon: '카멜레온 찾기', chameleonShort: '카멜레온', beaver: '비버 다리 놓기', beaverShort: '비버', hedgehog: '가시 꽂기', hedgehogShort: '가시', caterpillar: '애벌레 잎 먹기', caterpillarShort: '애벌레', cups: '도토리 컵 찾기', cupsShort: '컵 찾기', opLose: n => `-${n}초`, msUndo: '되돌리기', msLevel: n => `${n}판`, msBonus: n => `+${n}초`, stairs: '토끼 계단', stairsShort: '계단', stTurn: '방향 바꾸기', acorn: '도토리 받기', acornShort: '도토리', blockGame: '블록 포레스트', rkTop: '1위', rkAllTop: '전체 1위', rkWeekTop: '주간 1위', rkMine: '내 최고', rkPlace: n => `${n}위`, mail: '우편함', mailRank: '주간 랭킹', mailInv: '친구 초대 보상', mailInvN: n => `친구 ${n}명이 왔어요`, rkAll: '전체', rkWeek: '주간', rkNone: '아직 없어요', rkTopOf: (nm, sc) => `1위 ${nm} ${sc}`, rkMineOf: sc => `내 최고 ${sc}`, minis: '미니게임', toList: '목록으로', mgBest: n => `최고 ${n}`, go: '시작!', comboN: n => `콤보 ${n}`,
@@ -1745,7 +1745,7 @@ const STR = {
     frHeart: 'Send a heart', frHeartSent: n => `Heart sent to ${n}`, frHeartDone: 'Sent today',
     frSeen: (k, n) => ({ now: 'Online just now', m: `Online ${n} min ago`, h: `Online ${n} h ago`, d: `Online ${n} d ago` })[k],
     frDrop: 'Unfriend', frDropAsk: 'Tap again to unfriend', frDropped: n => `You unfriended ${n}`,
-    mailHearts: 'Hearts from friends', mailHeartsN: (a, n) => (n > 1 ? `${a} and ${n - 1} more` : a), mailAsk: 'Friend request', rkFr: 'Friends',
+    mailHearts: 'Hearts from friends', mailHeartsN: (a, n) => (n > 1 ? `${a} and ${n - 1} more` : a), mailAsk: 'Friend request', rkFr: 'Friends', heartFull: n => `Friends' hearts stack up to ${n}. Use some, then take the rest`,
     webOnlyText: 'Mini Game Forest is played in the Android app.', webOnlyGo: 'Get it on Google Play',
      rank: 'Ranking', myName: 'My nickname', rankEmpty: 'No records yet',
     merge: 'Fruit Merge', mergeShort: 'Fruit', pebble: 'Pebble Break', pebbleShort: 'Pebbles', mushroom: 'Mushroom Sort', mushroomShort: 'Sort', owlpost: 'Owl Post', owlpostShort: 'Post', chameleon: 'Chameleon', chameleonShort: 'Hunt', beaver: 'Beaver Bridge', beaverShort: 'Bridge', hedgehog: 'Quill Toss', hedgehogShort: 'Quills', caterpillar: 'Leaf Munch', caterpillarShort: 'Munch', cups: 'Acorn Cups', cupsShort: 'Cups', opLose: n => `-${n}s`, msUndo: 'Undo', msLevel: n => `Round ${n}`, msBonus: n => `+${n}s`, stairs: 'Bunny Stairs', stairsShort: 'Stairs', stTurn: 'Turn', acorn: 'Acorn Catch', acornShort: 'Acorns', blockGame: 'Block Forest', rkTop: '1st', rkAllTop: 'Overall 1st', rkWeekTop: 'Weekly 1st', rkMine: 'My best', rkPlace: n => `#${n}`, mail: 'Mailbox', mailRank: 'Weekly ranking', mailInv: 'Invite reward', mailInvN: n => `${n} friend${n > 1 ? 's' : ''} joined`, rkAll: 'Overall', rkWeek: 'Weekly', rkNone: 'None yet', rkTopOf: (nm, sc) => `1st ${nm} ${sc}`, rkMineOf: sc => `My best ${sc}`, minis: 'Mini Games', toList: 'Game list', mgBest: n => `Best ${n}`, go: 'GO!', comboN: n => `COMBO ${n}`,
@@ -5000,11 +5000,12 @@ async function mailTake() {
   if (mailBusy || !mailTakes()) return;
   mailBusy = true; mailUI();
   let g = 0, c = 0, off = false, hn = 0;
-  const hs = frHearts();
-  if (hs.length) {
-    try { await NET.heartsTake(hs); hn = hs.length; heartGift(hn); FRS.mine.hearts = FRS.mine.hearts.filter(h => !hs.includes(h)); }
+  const hs = frHearts(), room = Math.max(0, HEART_GIFT_MAX - heartsNow(srvNow()).n), take = hs.slice(0, room);   // the rest wait in the box
+  if (take.length) {
+    try { await NET.heartsTake(take); hn = take.length; heartGift(hn); FRS.mine.hearts = FRS.mine.hearts.filter(h => !take.includes(h)); }
     catch (e) { if (e && e.code === 'offline') off = true; }
   }
+  if (hs.length > take.length && !off) toast(tr('heartFull', HEART_GIFT_MAX));
   const rk = mailRank;
   if (mailMine(rk)) {
     let rc = 0;
@@ -5045,8 +5046,9 @@ function heartAdd(k) {
   const now = srvNow(), h = heartsNow(now), n = Math.min(HEART_MAX, h.n + k);
   walletPut(w => { w.hearts = { n, t: n >= HEART_MAX ? 0 : h.t || now || 0 }; });
 }
+const HEART_GIFT_MAX = 20;   // friends' hearts stack up to this (past the full five)
 function heartGift(k) {
-  const now = srvNow(), h = heartsNow(now), n = Math.min(99, h.n + k);
+  const now = srvNow(), h = heartsNow(now), n = Math.max(h.n, Math.min(HEART_GIFT_MAX, h.n + k));
   walletPut(w => { w.hearts = { n, t: n >= HEART_MAX ? 0 : h.t || now || 0 }; });
 }
 function heartWait() { const now = srvNow(), h = heartsNow(now); return h.n >= HEART_MAX ? 0 : now == null || !h.t ? null : Math.max(0, h.t + HEART_MS - now); }   // null: not known yet
@@ -11296,7 +11298,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
