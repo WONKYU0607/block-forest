@@ -669,6 +669,58 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .hm-top .hm-back + .hm-shop { margin-left: auto; }
 /* the profile: me, my golden acorns and games, each game's best, the account */
 #profile { z-index: 45; }
+/* friends: the profile's button, the friends screen (over the profile) and a friend's card (over that) */
+#friends { z-index: 46; }
+#frcard { z-index: 47; }
+.prof-fr { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 0; padding: 6px 10px; box-sizing: border-box; appearance: none; cursor: pointer;
+  background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; box-shadow: 0 3px 0 var(--ol); color: var(--ol); }
+.prof-fr:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
+.prof-fr-ic { flex: none; width: 32px; height: 32px; } .prof-fr-ic svg { width: 100%; height: 100%; display: block; }
+.prof-fr-t { flex: 1 1 auto; text-align: left; font-family: 'Do Hyeon', sans-serif; font-size: 17px; }
+.prof-fr-n { flex: none; font-family: var(--num); font-weight: 400; font-size: 18px; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; }
+.prof-fr-go { flex: none; width: 18px; height: 18px; display: block; }
+.fr-card { width: min(100%, 380px); max-height: calc(100dvh - 60px); display: flex; flex-direction: column; }
+.fr-add { display: flex; gap: 8px; margin: 0 0 10px; }
+.fr-add .nick-in { flex: 1 1 0; width: 0; min-width: 0; padding: 8px 10px; font-size: 17px; text-align: left; }
+.fr-add .nick-in::placeholder { color: #b39a78; }
+.fr-add .btn { flex: none; width: auto; margin: 0 0 3px; padding: 6px 14px; font-size: 18px; box-shadow: 0 3px 0 var(--ol); }
+.fr-list { flex: 1 1 auto; min-height: 140px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 7px; padding: 2px 2px 6px; margin: 0 -2px 10px; }
+.fr-list .group-label { margin: 4px 2px 0; }
+.fr-list .pick-note { margin: 6px 0; font-size: 14px; word-break: keep-all; }
+.fr-row { flex: none; display: flex; align-items: center; gap: 7px; padding: 5px 6px; background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; box-shadow: 0 3px 0 var(--ol); }
+.fr-who { flex: 1 1 0; width: 0; min-width: 0; display: flex; align-items: center; gap: 8px; appearance: none; margin: 0; padding: 0; background: none; border: 0; text-align: left; color: var(--ol); cursor: pointer; }
+div.fr-who { cursor: default; }
+.fr-av { flex: none; position: relative; width: 40px; height: 40px; box-sizing: border-box; border: 2.5px solid var(--ol); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, #fffbe9, #ffe7ad); }
+.fr-av.big { width: 56px; height: 56px; border-width: 3px; }
+.fr-av img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 6%; }
+.fr-av svg { width: 100%; height: 100%; display: block; }
+.fr-av.none { border: 0; background: none; }
+.fr-tx { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; }
+.fr-tx b { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 17px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-tx small { font-family: 'Do Hyeon', sans-serif; font-size: 12px; color: var(--bark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fr-btn { flex: none; appearance: none; margin: 0; padding: 0 10px; height: 36px; box-sizing: border-box; cursor: pointer; white-space: nowrap;
+  background: #fffaf0; border: 3px solid var(--ol); border-radius: 12px; box-shadow: 0 3px 0 var(--ol); font-family: 'Do Hyeon', sans-serif; font-size: 15px; color: var(--ol); }
+.fr-btn.yes { background: linear-gradient(#8fe063, #4fb83f); color: #fff; font-family: var(--num); -webkit-text-stroke: 4px var(--ol); paint-order: stroke fill; }
+.fr-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
+.fr-btn[disabled] { pointer-events: none; }
+.fr-heart { width: 46px; padding: 0; display: grid; place-items: center; background: #ffe1e6; }
+.fr-hic { position: relative; display: block; width: 26px; height: 26px; }
+.fr-hic svg { width: 100%; height: 100%; display: block; }
+.sent .fr-hic svg path { fill: #d8cbb0; }
+.sent .fr-hic::after { content: ''; position: absolute; right: -6px; bottom: -5px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; background: #5fc247 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat; border: 2px solid var(--ol); }
+.fr-heart.sent { background: #efe6d2; box-shadow: none; transform: translateY(2px); }
+.frc-who { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; }
+.prof-me .frc-who b { flex: none; width: auto; font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* (not .prof-me b's width 0) */
+.prof-me .frc-who small { font-family: 'Do Hyeon', sans-serif; font-size: 13px; color: var(--bark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.frc-heart { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 6px 8px; appearance: none; cursor: pointer;
+  background: #ffe1e6; border: 3px solid var(--ol); border-radius: 14px; box-shadow: 0 3px 0 var(--ol); font-family: 'Do Hyeon', sans-serif; font-size: 16px; color: var(--ol); }
+.frc-heart span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frc-heart:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
+.frc-heart.sent { background: #efe6d2; box-shadow: none; transform: translateY(2px); pointer-events: none; }
+.frc-card .prof-acct { margin-top: 8px; }
+.ms-yn { flex: none; display: flex; gap: 5px; }
+.ms-yn .fr-btn { padding: 0 8px; }
+#rkb #rkb-periods { grid-template-columns: repeat(3, 1fr); }
 #avpick { z-index: 46; }   /* (over the profile it opens from) */
 #avpick .card { margin-top: 0; padding-top: 18px; }   /* (no title on it: the heroes from the top) */
 .prof-card { max-height: calc(100dvh - 60px); display: flex; flex-direction: column; }
@@ -1324,6 +1376,7 @@ html.tall-art .scr-box .ext { display: none; }
       <div class="prof-st"><img src="gold-icon.webp" alt=""><span><small data-t="profGold">황금 도토리</small><b class="num" id="prof-gold">0</b></span></div>
       <div class="prof-st"><i class="prof-play" aria-hidden="true"></i><span><small data-t="profGames">한 판 수</small><b class="num" id="prof-games">0</b></span></div>
     </div>
+    <button class="prof-fr" id="btn-prof-fr" type="button"><span class="prof-fr-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.6" fill="#ffc0cc" stroke="#2b1a0e" stroke-width="2.4"/><circle cx="20.6" cy="11.8" r="3.5" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8"/><path d="M14.6 22.4c0.9-3 3.1-4.6 6-4.6s5 1.6 5.9 4.6" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="13.4" r="4" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.9"/><path d="M5.3 25.4c1-3.4 3.5-5.2 6.7-5.2s5.7 1.8 6.7 5.2" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="prof-fr-t" data-t="friends">친구</span><b class="prof-fr-n" id="prof-fr-n"></b><i class="hub-badge" id="prof-fr-b" hidden></i><svg class="prof-fr-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5" fill="none" stroke="#2b1a0e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <p class="group-label" data-t="profBest">최고 기록</p>
     <div class="prof-best" id="prof-best"></div>
     <p class="group-label" data-t="account">계정</p>
@@ -1336,6 +1389,30 @@ html.tall-art .scr-box .ext { display: none; }
   <div class="card">
     <div class="av-grid" id="av-grid"></div>
     <button class="btn primary" id="btn-av-close" type="button" data-t="close">닫기</button>
+  </div>
+</section>
+
+<section id="friends" class="overlay" hidden aria-label="친구" data-ta="friends">
+  <div class="card fr-card">
+    <div class="ribbon"><h2 data-t="friends">친구</h2></div>
+    <form class="fr-add" id="fr-add" autocomplete="off"><input id="fr-in" class="nick-in" type="text" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="친구 닉네임" data-tph="frAddPh" aria-label="친구 닉네임" data-ta="frAddPh"><button class="btn primary" id="btn-fr-ask" type="submit" data-t="frAsk">신청</button></form>
+    <div class="fr-list" id="fr-list"></div>
+    <button class="btn plain" id="btn-fr-close" type="button" data-t="close">닫기</button>
+  </div>
+</section>
+
+<section id="frcard" class="overlay" hidden aria-label="친구" data-ta="friends">
+  <div class="card prof-card frc-card">
+    <div class="ribbon"><h2 data-t="friends">친구</h2></div>
+    <div class="prof-me"><span class="fr-av big" id="frc-av"></span><span class="frc-who"><b id="frc-name"></b><small id="frc-seen"></small></span></div>
+    <div class="prof-stats">
+      <div class="prof-st"><i class="prof-play" aria-hidden="true"></i><span><small data-t="profGames">한 판 수</small><b class="num" id="frc-games">0</b></span></div>
+      <button class="frc-heart" id="btn-frc-heart" type="button"><span class="fr-hic" id="frc-hic"></span><span id="frc-heart-t"></span></button>
+    </div>
+    <p class="group-label" data-t="profBest">최고 기록</p>
+    <div class="prof-best" id="frc-best"></div>
+    <div class="prof-acct"><span></span><button class="acct-del" id="btn-frc-drop" type="button" data-t="frDrop">친구 끊기</button></div>
+    <button class="btn primary" id="btn-frc-close" type="button" data-t="close">닫기</button>
   </div>
 </section>
 
@@ -1407,7 +1484,7 @@ html.tall-art .scr-box .ext { display: none; }
     <div class="ribbon"><h2 data-t="rank">순위표</h2></div>
     <p class="rkb-game" id="rkb-game"></p>
     <div class="opts rank-tabs" id="rkb-sizes"><button class="opt" id="rkb-32" type="button"><b>32칸</b></button><button class="opt" id="rkb-16" type="button"><b>16칸</b></button></div>
-    <div class="opts rank-tabs"><button class="opt" id="rkb-all" type="button"><b data-t="rkAll">전체</b></button><button class="opt" id="rkb-week" type="button"><b data-t="rkWeek">주간</b></button></div>
+    <div class="opts rank-tabs" id="rkb-periods"><button class="opt" id="rkb-all" type="button"><b data-t="rkAll">전체</b></button><button class="opt" id="rkb-week" type="button"><b data-t="rkWeek">주간</b></button><button class="opt" id="rkb-fr" type="button"><b data-t="rkFr">친구</b></button></div>
     <div id="rkb-list" class="pick-list rank-list"></div>
     <button class="btn plain" id="btn-rkb-close" type="button" data-t="close">닫기</button>
   </div>
@@ -1594,9 +1671,17 @@ const STR = {
     nickBad: '2~10자, 한글·영문·숫자·_만 쓸 수 있어요', ok: '확인',
     loading: '불러오는 중…', 
     account: '계정', logout: '로그아웃', delAcct: '계정 삭제', delGo: '지우기', cancel: '취소', quitTitle: '게임 종료', quitAsk: '게임을 종료할까요?', quitGo: '종료',
-    delText: '닉네임과 모든 순위 기록이 지워지고 되돌릴 수 없어요. 산 아이템과 광고 제거는 그대로예요.',
+    delText: '닉네임, 친구와 모든 순위 기록이 지워지고 되돌릴 수 없어요. 산 아이템과 광고 제거는 그대로예요.',
     delAsk: '본인 확인을 위해 구글 계정을 한 번 더 골라 주세요', delWait: '지우는 중…', delDone: '계정을 지웠어요',
     delFail: '지우지 못했어요. 다시 해 주세요', delOff: '인터넷 연결을 확인하고 다시 해 주세요', privacy: '개인정보처리방침', terms: '이용약관',
+    friends: '친구', frAddPh: '친구 닉네임', frAsk: '신청', frAsks: n => `받은 신청 ${n}`, frList: (n, m) => `친구 ${n}/${m}`, frWaiting: n => `보낸 신청 ${n}`,
+    frAccept: '수락', frDecline: '거절', frCancel: '취소', frWait: '수락을 기다리는 중', frNone: '아직 친구가 없어요. 닉네임으로 친구 신청을 보내 보세요',
+    frSent: n => `${n}님에게 친구 신청을 보냈어요`, frNow: n => `${n}님과 친구가 됐어요`, frNoName: '그런 닉네임은 없어요', frSelf: '내 닉네임이에요',
+    frAlready: n => `${n}님과는 이미 친구예요`, frAsked: n => `${n}님에게 이미 신청했어요`, frFull: n => `친구는 ${n}명까지예요`, frFail: '잠시 뒤에 다시 해 주세요',
+    frHeart: '하트 보내기', frHeartSent: n => `${n}님에게 하트를 보냈어요`, frHeartDone: '오늘 보냄',
+    frSeen: (k, n) => ({ now: '방금 접속', m: `${n}분 전 접속`, h: `${n}시간 전 접속`, d: `${n}일 전 접속` })[k],
+    frDrop: '친구 끊기', frDropAsk: '한 번 더 누르면 끊어요', frDropped: n => `${n}님과 친구를 끊었어요`,
+    mailHearts: '친구가 보낸 하트', mailHeartsN: (a, n) => (n > 1 ? `${a} 외 ${n - 1}명` : a), mailAsk: '친구 신청', rkFr: '친구',
     webOnlyText: '미니게임 포레스트는 안드로이드 앱으로 즐길 수 있어요.', webOnlyGo: 'Google Play에서 받기',
      rank: '순위표', myName: '내 닉네임', rankEmpty: '아직 기록이 없어요',
     merge: '과일 합치기', mergeShort: '과일', pebble: '조약돌 깨기', pebbleShort: '조약돌', mushroom: '버섯 정리', mushroomShort: '버섯', owlpost: '부엉이 우체국', owlpostShort: '우체국', chameleon: '카멜레온 찾기', chameleonShort: '카멜레온', beaver: '비버 다리 놓기', beaverShort: '비버', hedgehog: '가시 꽂기', hedgehogShort: '가시', caterpillar: '애벌레 잎 먹기', caterpillarShort: '애벌레', cups: '도토리 컵 찾기', cupsShort: '컵 찾기', opLose: n => `-${n}초`, msUndo: '되돌리기', msLevel: n => `${n}판`, msBonus: n => `+${n}초`, stairs: '토끼 계단', stairsShort: '계단', stTurn: '방향 바꾸기', acorn: '도토리 받기', acornShort: '도토리', blockGame: '블록 포레스트', rkTop: '1위', rkAllTop: '전체 1위', rkWeekTop: '주간 1위', rkMine: '내 최고', rkPlace: n => `${n}위`, mail: '우편함', mailRank: '주간 랭킹', mailInv: '친구 초대 보상', mailInvN: n => `친구 ${n}명이 왔어요`, rkAll: '전체', rkWeek: '주간', rkNone: '아직 없어요', rkTopOf: (nm, sc) => `1위 ${nm} ${sc}`, rkMineOf: sc => `내 최고 ${sc}`, minis: '미니게임', toList: '목록으로', mgBest: n => `최고 ${n}`, go: '시작!', comboN: n => `콤보 ${n}`,
@@ -1650,9 +1735,17 @@ const STR = {
     nickBad: 'Use 2-10 letters, numbers or _', ok: 'OK',
     loading: 'Loading…', 
     account: 'Account', logout: 'Sign out', delAcct: 'Delete account', delGo: 'Delete', cancel: 'Cancel', quitTitle: 'Quit', quitAsk: 'Quit the game?', quitGo: 'Quit',
-    delText: 'Your nickname and all your ranking records will be deleted. This cannot be undone. Items and ad removal you bought stay.',
+    delText: 'Your nickname, friends and all your ranking records will be deleted. This cannot be undone. Items and ad removal you bought stay.',
     delAsk: 'Choose your Google account once more to confirm it is you', delWait: 'Deleting…', delDone: 'Account deleted',
     delFail: 'Could not delete. Please try again', delOff: 'Check your connection and try again', privacy: 'Privacy policy', terms: 'Terms',
+    friends: 'Friends', frAddPh: "Friend's nickname", frAsk: 'Add', frAsks: n => `Requests ${n}`, frList: (n, m) => `Friends ${n}/${m}`, frWaiting: n => `Sent ${n}`,
+    frAccept: 'Accept', frDecline: 'Decline', frCancel: 'Cancel', frWait: 'Waiting for an answer', frNone: 'No friends yet. Send a request by nickname',
+    frSent: n => `Friend request sent to ${n}`, frNow: n => `You and ${n} are friends now`, frNoName: 'No player has that nickname', frSelf: "That's your nickname",
+    frAlready: n => `You and ${n} are friends already`, frAsked: n => `You already asked ${n}`, frFull: n => `Up to ${n} friends`, frFail: 'Please try again in a moment',
+    frHeart: 'Send a heart', frHeartSent: n => `Heart sent to ${n}`, frHeartDone: 'Sent today',
+    frSeen: (k, n) => ({ now: 'Online just now', m: `Online ${n} min ago`, h: `Online ${n} h ago`, d: `Online ${n} d ago` })[k],
+    frDrop: 'Unfriend', frDropAsk: 'Tap again to unfriend', frDropped: n => `You unfriended ${n}`,
+    mailHearts: 'Hearts from friends', mailHeartsN: (a, n) => (n > 1 ? `${a} and ${n - 1} more` : a), mailAsk: 'Friend request', rkFr: 'Friends',
     webOnlyText: 'Mini Game Forest is played in the Android app.', webOnlyGo: 'Get it on Google Play',
      rank: 'Ranking', myName: 'My nickname', rankEmpty: 'No records yet',
     merge: 'Fruit Merge', mergeShort: 'Fruit', pebble: 'Pebble Break', pebbleShort: 'Pebbles', mushroom: 'Mushroom Sort', mushroomShort: 'Sort', owlpost: 'Owl Post', owlpostShort: 'Post', chameleon: 'Chameleon', chameleonShort: 'Hunt', beaver: 'Beaver Bridge', beaverShort: 'Bridge', hedgehog: 'Quill Toss', hedgehogShort: 'Quills', caterpillar: 'Leaf Munch', caterpillarShort: 'Munch', cups: 'Acorn Cups', cupsShort: 'Cups', opLose: n => `-${n}s`, msUndo: 'Undo', msLevel: n => `Round ${n}`, msBonus: n => `+${n}s`, stairs: 'Bunny Stairs', stairsShort: 'Stairs', stTurn: 'Turn', acorn: 'Acorn Catch', acornShort: 'Acorns', blockGame: 'Block Forest', rkTop: '1st', rkAllTop: 'Overall 1st', rkWeekTop: 'Weekly 1st', rkMine: 'My best', rkPlace: n => `#${n}`, mail: 'Mailbox', mailRank: 'Weekly ranking', mailInv: 'Invite reward', mailInvN: n => `${n} friend${n > 1 ? 's' : ''} joined`, rkAll: 'Overall', rkWeek: 'Weekly', rkNone: 'None yet', rkTopOf: (nm, sc) => `1st ${nm} ${sc}`, rkMineOf: sc => `My best ${sc}`, minis: 'Mini Games', toList: 'Game list', mgBest: n => `Best ${n}`, go: 'GO!', comboN: n => `COMBO ${n}`,
@@ -2061,7 +2154,7 @@ function signedIn(st) {
   openLobby(false, false); hideScreen('splash');   // the first screen (the games list from its Play)
   lobbyInfo();
 }
-function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); pstSend(); avSend(); avUI(); invN = null; setTimeout(invSync, 0); }
+function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); pstSend(); avSend(); avUI(); invN = null; setTimeout(invSync, 0); setTimeout(() => frLoad(true), 0); }
 function openNick() {
   $('#nick').hidden = false;
   const err = $('#nick-err'); err.textContent = tr('nickRule'); err.classList.remove('bad');
@@ -3135,6 +3228,7 @@ function setLang(l, save = true) {
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = tr(e.dataset.t);
   for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', tr(e.dataset.ta));
   for (const e of document.querySelectorAll('[data-talt]')) e.alt = tr(e.dataset.talt);
+  for (const e of document.querySelectorAll('[data-tph]')) e.placeholder = tr(e.dataset.tph);
   for (const n of [16, 32]) { $(`#bf-${n} b`).textContent = tr('size', n); $(`#rkb-${n} b`).textContent = tr('size', n); }   // the board sizes
   if (typeof shopUI === 'function') { shopUI(); contUI(); }
   const src = artFor(l);
@@ -3638,7 +3732,7 @@ $('#btn-minis-back').addEventListener('click', () => { sfx('back'); hideScreen('
 const PROF_GAMES = [['block', () => Math.max(bestFor(16), bestFor(32))], ['acorn', () => miniBest()], ['stairs', () => stBest()], ['merge', () => fmBest()],
   ['pebble', () => pbBest()], ['mushroom', () => msBest()], ['owlpost', () => opBest()], ['chameleon', () => cmBest()], ['beaver', () => bvBest()],
   ['hedgehog', () => hhBest()], ['caterpillar', () => cpBest()], ['cups', () => cuBest()]];
-function openProfile() { profileUI(); $('#profile').hidden = false; $('#prof-best').scrollTop = 0; }
+function openProfile() { profileUI(); profFrUI(); $('#profile').hidden = false; $('#prof-best').scrollTop = 0; frLoad(); }
 function profileUI() {
   $('#prof-name').textContent = ME ? ME.name : '';
   $('#prof-gold').textContent = contN.toLocaleString();
@@ -4310,9 +4404,9 @@ ITEM_USE.merge = {
 };
 // the ranking card: a board's top 20, and me below if I am further down
 function pickNote(text) { const p = document.createElement('p'); p.className = 'pick-note'; p.textContent = text; return p; }
-let rkbGame = 'acorn', rkbAll = true, rkbN = 0;
+let rkbGame = 'acorn', rkbAll = true, rkbFr = false, rkbN = 0;
 function rkBoard(game) {
-  rkbGame = game; rkbAll = true;
+  rkbGame = game; rkbAll = true; rkbFr = false;
   $('#rkb-sizes').hidden = !game.startsWith('block');
   $('#rkb').hidden = false;
   rkbFill();
@@ -4328,8 +4422,10 @@ async function rkbFill() {
   const n = ++rkbN, game = rkbGame, period = rkbAll ? 'all' : 'w' + rkWeek(), list = $('#rkb-list');
   $('#rkb-game').textContent = game.startsWith('block') ? tr('blockGame') : tr(game);
   for (const k of ['32', '16']) $('#rkb-' + k).setAttribute('aria-pressed', String(game === 'block' + k));
-  $('#rkb-all').setAttribute('aria-pressed', String(rkbAll)); $('#rkb-week').setAttribute('aria-pressed', String(!rkbAll));
+  $('#rkb-all').setAttribute('aria-pressed', String(rkbAll && !rkbFr)); $('#rkb-week').setAttribute('aria-pressed', String(!rkbAll && !rkbFr));
+  $('#rkb-fr').setAttribute('aria-pressed', String(rkbFr));
   list.replaceChildren(pickNote(tr('loading')));
+  if (rkbFr) { await rkbFriends(n, game, list); return; }
   if (!rkOnline()) { list.replaceChildren(pickNote(tr('loginErr'))); return; }
   let top, me;
   try { top = await rkList(game, period); me = await rkMe(game, period, top); } catch (e) { if (n === rkbN) list.replaceChildren(pickNote(tr('loginErr'))); return; }
@@ -4355,8 +4451,24 @@ function rkFit(list) {
   }
 }
 for (const k of ['32', '16']) $('#rkb-' + k).addEventListener('click', () => { if (rkbGame !== 'block' + k) { sfx('pick'); rkbGame = 'block' + k; rkbFill(); } });
-$('#rkb-all').addEventListener('click', () => { if (!rkbAll) { sfx('pick'); rkbAll = true; rkbFill(); } });
-$('#rkb-week').addEventListener('click', () => { if (rkbAll) { sfx('pick'); rkbAll = false; rkbFill(); } });
+$('#rkb-all').addEventListener('click', () => { if (!rkbAll || rkbFr) { sfx('pick'); rkbAll = true; rkbFr = false; rkbFill(); } });
+$('#rkb-week').addEventListener('click', () => { if (rkbAll || rkbFr) { sfx('pick'); rkbAll = false; rkbFr = false; rkbFill(); } });
+$('#rkb-fr').addEventListener('click', () => { if (!rkbFr) { sfx('pick'); rkbFr = true; rkbFill(); } });
+// the Friends tab: my friends' bests in this game and mine, highest first (from their profiles: no extra read)
+async function rkbFriends(n, game, list) {
+  const m = await frLoad();
+  if (n !== rkbN) return;
+  if (!m) { list.replaceChildren(pickNote(tr('loginErr'))); return; }
+  const of = p => (game === 'block16' ? p.best16 : game === 'block32' ? p.best32 : (p.bests && p.bests[game]) || 0);
+  const rows = m.friends.map(f => frProf(f.uid)).filter(Boolean).map(p => ({ name: p.name, score: of(p), me: false }));
+  rows.push({ name: ME.name, score: myBestOf(game), me: true });
+  rows.sort((a, b) => b.score - a.score || (a.me ? -1 : b.me ? 1 : 0));
+  list.replaceChildren();
+  rows.forEach((r, i) => list.append(rkRow(i + 1, r.name, r.score, r.me)));
+  if (!m.friends.length) list.append(pickNote(tr('frNone')));
+  rkFit(list);
+}
+const myBestOf = game => (game === 'block16' ? bestFor(16) : game === 'block32' ? bestFor(32) : (PROF_GAMES.find(([g]) => g === game) || [, () => 0])[1]());
 $('#btn-rkb-close').addEventListener('click', () => { sfx('pick'); $('#rkb').hidden = true; });
 /* ---------- a game's end. First the continue card: go on after a rewarded ad, or with a continue item (3 to begin with,
    kept on the phone), once a game; or stop. Then the result: the score, the best, my places on the
@@ -4835,6 +4947,7 @@ addEventListener('online', () => srvSync());
    none). And the friends who came by the player's invite (invSync), 3,000 coins each, up to 10 in all ---------- */
 const RK_PRIZE = [{ g: 3, c: 1000 }, { g: 1, c: 500 }, { g: 0, c: 500 }, ...Array(7).fill({ g: 0, c: 300 })];
 let rpBusy = false, mailRank = null, mailInv = null, mailBusy = false;   // mailRank: { uid, wk, rows: [{ game, place }] }; mailInv: { uid, ids }
+const FRS = { uid: null, mine: null, profs: {}, at: 0, busy: null };   // the friends (frLoad): my mail as lists, the players' profiles
 async function rkPrizeCheck() {
   if (rpBusy || mailRank || !rkOnline() || !NET.GAMES || srvNow() == null) return;
   const uid = ME.uid, last = rkWeek() - 1, done = WAL.daily.wk;
@@ -4853,9 +4966,10 @@ async function rkPrizeCheck() {
   } catch (e) { /* offline: next time */ } finally { rpBusy = false; mailBadge(); mailUI(); }
 }
 const mailMine = m => !!(m && ME && ME.uid === m.uid);
-const mailCount = () => (mailMine(mailRank) ? mailRank.rows.length : 0) + (mailMine(mailInv) && mailInv.ids.length ? 1 : 0);
+const mailTakes = () => (mailMine(mailRank) ? mailRank.rows.length : 0) + (mailMine(mailInv) && mailInv.ids.length ? 1 : 0) + (frHearts().length ? 1 : 0);
+const mailCount = () => mailTakes() + frAsksSeen().length;
 function mailBadge() { const n = mailCount(), b = $('#hub-mail-b'); b.hidden = !n; b.textContent = n; }
-function openMail() { $('#mailbox').hidden = false; mailUI(); rkPrizeCheck(); invSync(); }
+function openMail() { $('#mailbox').hidden = false; mailUI(); rkPrizeCheck(); invSync(); frLoad(); }
 function mailUI() {
   if ($('#mailbox').hidden) return;
   const name = g => (g.startsWith('block') ? heroName('block') + ' ' + tr('size', +g.slice(5)) : heroName(g));
@@ -4868,18 +4982,29 @@ function mailUI() {
     const friends = '<span class="trio"><img class="t1" src="hub-owl.webp" alt=""><img class="t2" src="hub-raccoon.webp" alt=""><img class="t3" src="hub-rabbit.webp" alt=""></span>';
     h += row(friends, tr('mailInv'), `<span>${tr('mailInvN', mailInv.ids.length)}</span>`, coins(mailInv.ids.length * INV_COINS));
   }
+  const hs = frHearts();
+  if (hs.length) h += row(FR_HEART, tr('mailHearts'), `<span>${esc(tr('mailHeartsN', frName(hs[0].uid), hs.length))}</span>`, `<img src="${HEART_URL}" alt=""><b>${hs.length}</b>`);
+  for (const a of frAsksSeen()) {
+    h += `<div class="ms-row"><div class="ic">${frAvEl(frProf(a.uid)).outerHTML}</div><div class="tx"><p>${esc(frName(a.uid))}</p><div class="ml-k"><span>${tr('mailAsk')}</span></div></div>`
+      + `<span class="ms-yn"><button class="fr-btn yes" type="button" data-fr-yes="${esc(a.uid)}">${tr('frAccept')}</button><button class="fr-btn" type="button" data-fr-no="${esc(a.uid)}">${tr('frDecline')}</button></span></div>`;
+  }
   $('#ml-list').innerHTML = h; $('#ml-list').hidden = !h;
   const gs = [...$('#ml-list').querySelectorAll('.ms-get')];   // the prizes' boxes one width: the widest one's
   for (const g of gs) g.style.width = '';
   const gw = Math.max(66, ...gs.map(g => g.offsetWidth));
   for (const g of gs) g.style.width = gw + 'px';
-  $('#btn-mail-all').disabled = !h || mailBusy;
+  $('#btn-mail-all').disabled = !mailTakes() || mailBusy;
 }
 // all at once: the prizes kept with the account; each friend marked paid on the server first (offline: those wait)
 async function mailTake() {
-  if (mailBusy || !mailCount()) return;
+  if (mailBusy || !mailTakes()) return;
   mailBusy = true; mailUI();
-  let g = 0, c = 0, off = false;
+  let g = 0, c = 0, off = false, hn = 0;
+  const hs = frHearts();
+  if (hs.length) {
+    try { await NET.heartsTake(hs); hn = hs.length; heartGift(hn); FRS.mine.hearts = FRS.mine.hearts.filter(h => !hs.includes(h)); }
+    catch (e) { if (e && e.code === 'offline') off = true; }
+  }
   const rk = mailRank;
   if (mailMine(rk)) {
     let rc = 0;
@@ -4901,7 +5026,7 @@ async function mailTake() {
     if (!iv.ids.length) mailInv = null;
   }
   mailBusy = false; mailBadge(); mailUI();
-  if (g || c) sfx('mission');
+  if (g || c || hn) sfx('mission');
   else if (off) toast(tr('delOff'));
   if (!mailCount()) $('#mailbox').hidden = true;   // nothing left in it: no empty box to look at
 }
@@ -4918,6 +5043,10 @@ function heartUse() {   // a game starts: one heart (false: none)
 }
 function heartAdd(k) {
   const now = srvNow(), h = heartsNow(now), n = Math.min(HEART_MAX, h.n + k);
+  walletPut(w => { w.hearts = { n, t: n >= HEART_MAX ? 0 : h.t || now || 0 }; });
+}
+function heartGift(k) {
+  const now = srvNow(), h = heartsNow(now), n = Math.min(99, h.n + k);
   walletPut(w => { w.hearts = { n, t: n >= HEART_MAX ? 0 : h.t || now || 0 }; });
 }
 function heartWait() { const now = srvNow(), h = heartsNow(now); return h.n >= HEART_MAX ? 0 : now == null || !h.t ? null : Math.max(0, h.t + HEART_MS - now); }   // null: not known yet
@@ -5313,7 +5442,7 @@ async function invTry() {
   try {
     const ok = await NET.inviteMake(by);
     invEnd();
-    if (ok) { walletPut(w => { w.coins += INV_COINS; }); sfx('mission'); toast(tr('invGot', INV_COINS)); }
+    if (ok) { walletPut(w => { w.coins += INV_COINS; }); sfx('mission'); toast(tr('invGot', INV_COINS)); NET.friendByInvite(by).then(() => frLoad(true)).catch(() => {}); }
   } catch (e) {
     if (!e || e.code !== 'offline') invEnd();   // refused (not a new account, counted before): not again
   } finally { invBusy = false; }
@@ -5354,6 +5483,198 @@ async function invShare() {
   } catch (e) { if (!e || e.name !== 'AbortError') await copy(); }
 }
 $('#btn-inv-go').addEventListener('click', invShare);
+
+/* ---------- friends (net.js: each player's mail document). From the profile: ask by nickname, answer the asks, the
+   friends (each one's card: their records and games played; a heart a day to each), the asks still waiting. In the mailbox
+   too (the asks, and the hearts to take with the rest) and in the rankings (the Friends tab: their bests and mine). Read at
+   sign-in, when the friends screen, the profile or the mailbox opens and back in front (at most every 30 s); the friends'
+   profiles kept 10 minutes. A friend's heart goes on top of the hearts (past the full five too, up to 99) ---------- */
+const FR_FRESH = 30000, FR_PROF_TTL = 600000;
+const FR_HEART = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35C6 26 2 18 4 11C6 4 15 3 20 10C25 3 34 4 36 11C38 18 34 26 20 35Z" fill="#ff5a6e" stroke="#2b1a0e" stroke-width="3.2" stroke-linejoin="round"/></svg>';
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const frMine = () => (FRS.mine && ME && FRS.uid === ME.uid ? FRS.mine : null);
+const frProf = uid => (FRS.profs[uid] && !FRS.profs[uid].gone ? FRS.profs[uid] : null);   // (a deleted account: none)
+const frName = uid => (frProf(uid) || {}).name || '';
+const frAsksSeen = () => (frMine() ? frMine().asks.filter(a => frProf(a.uid)) : []);
+const frHearts = () => (frMine() ? frMine().hearts.filter(h => frProf(h.uid)) : []);
+const frToday = () => { const t = srvNow(); return t == null || !NET || !NET.dayOf ? null : NET.dayOf(t); };
+function frLoad(force) {
+  if (!ME || !NET || !NET.friendsMine || meOff) return Promise.resolve(frMine());
+  if (FRS.busy) return FRS.busy;
+  if (!force && frMine() && Date.now() - FRS.at < FR_FRESH) return Promise.resolve(FRS.mine);
+  const uid = ME.uid;
+  FRS.busy = (async () => {
+    try {
+      const m = await NET.friendsMine(), t = Date.now();
+      if (!ME || ME.uid !== uid) return null;
+      if (FRS.uid !== uid) FRS.profs = {};
+      const need = [...new Set([...m.friends, ...m.asks.slice(0, 20), ...m.waiting.slice(0, 20), ...m.hearts].map(o => o.uid))]
+        .filter(u => !FRS.profs[u] || t - FRS.profs[u].at > FR_PROF_TTL);
+      if (need.length) { const ps = await NET.profilesOf(need); for (const u of need) FRS.profs[u] = ps[u] ? { ...ps[u], at: t } : { gone: true, at: t }; }
+      if (!ME || ME.uid !== uid) return null;
+      FRS.uid = uid; FRS.mine = m; FRS.at = Date.now();
+      return m;
+    } catch (e) { return frMine(); }   // offline: as it was
+    finally { FRS.busy = null; frShow(); }
+  })();
+  return FRS.busy;
+}
+function frShow() { mailBadge(); mailUI(); frUI(); frCardUI(); profFrUI(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) frLoad(); });
+// a player's picture: their profile hero as far as it has evolved (theirs), or the plain mark
+function frAvEl(p, big) {
+  const s = document.createElement('span');
+  s.className = 'fr-av' + (big ? ' big' : '');
+  if (p && p.av && HERO_SKIN[p.av]) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = HERO_SKIN[p.av][heroStage((p.heroes && p.heroes[p.av]) || 0) - 1]; s.append(im); }
+  else { s.classList.add('none'); s.innerHTML = $('#prof-av-in svg').outerHTML; s.firstChild.style.display = ''; }
+  return s;
+}
+function frSeen(t) {
+  if (!t) return '';
+  const m = Math.max(0, Math.floor(((srvNow() || Date.now()) - t) / 60000));
+  return m < 10 ? tr('frSeen', 'now') : m < 60 ? tr('frSeen', 'm', m) : m < 1440 ? tr('frSeen', 'h', Math.floor(m / 60)) : tr('frSeen', 'd', Math.floor(m / 1440));
+}
+function profFrUI() {
+  const m = frMine(), k = frAsksSeen().length;
+  $('#prof-fr-n').textContent = m ? m.friends.filter(f => frProf(f.uid)).length : '';
+  $('#prof-fr-b').hidden = !k; $('#prof-fr-b').textContent = k;
+}
+// ---- the friends screen
+function frOpen() { $('#friends').hidden = false; frUI(); $('#fr-list').scrollTop = 0; frLoad(true); }
+function frRow(uid, sub, btns, open) {
+  const p = frProf(uid) || {}, row = document.createElement('div'), who = document.createElement(open ? 'button' : 'div');
+  const tx = document.createElement('span'), b = document.createElement('b'), s = document.createElement('small');
+  row.className = 'fr-row'; row.dataset.uid = uid;
+  who.className = 'fr-who'; if (open) { who.type = 'button'; who.addEventListener('click', open); }
+  tx.className = 'fr-tx'; b.textContent = p.name || ''; s.textContent = sub || '';
+  tx.append(b, s); who.append(frAvEl(p), tx); row.append(who, ...btns);
+  return row;
+}
+function frBtn(text, cls, fn) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'fr-btn' + (cls ? ' ' + cls : ''); b.textContent = text; b.addEventListener('click', fn);
+  return b;
+}
+const frSentToday = f => { const d = frToday(); return d != null && (f.sent | 0) >= d; };
+function frHeartBtn(f) {
+  const b = document.createElement('button'), sent = frSentToday(f);
+  b.type = 'button'; b.className = 'fr-btn fr-heart' + (sent ? ' sent' : ''); b.disabled = sent;
+  b.innerHTML = `<span class="fr-hic">${FR_HEART}</span>`; b.setAttribute('aria-label', tr(sent ? 'frHeartDone' : 'frHeart'));
+  b.addEventListener('click', () => frHeartSend(f.uid));
+  return b;
+}
+function frLabel(t) { const p = document.createElement('p'); p.className = 'group-label'; p.textContent = t; return p; }
+function frUI() {
+  if ($('#friends').hidden) return;
+  const list = $('#fr-list'), m = frMine(), top = list.scrollTop;
+  if (!m) { list.replaceChildren(pickNote(tr(FRS.busy ? 'loading' : 'loginErr'))); return; }
+  const asks = frAsksSeen(), friends = m.friends.filter(f => frProf(f.uid)), waiting = m.waiting.filter(w => frProf(w.uid));
+  friends.sort((a, b) => (frProf(b.uid).seen || 0) - (frProf(a.uid).seen || 0));
+  const out = [];
+  if (asks.length) {
+    out.push(frLabel(tr('frAsks', asks.length)));
+    for (const a of asks) out.push(frRow(a.uid, tr('mailAsk'), [frBtn(tr('frAccept'), 'yes', () => frAccept(a.uid)), frBtn(tr('frDecline'), '', () => frDrop(a.uid))]));
+  }
+  out.push(frLabel(tr('frList', friends.length, NET.FR_MAX)));
+  if (!friends.length) out.push(pickNote(tr('frNone')));
+  for (const f of friends) out.push(frRow(f.uid, frSeen(frProf(f.uid).seen), [frHeartBtn(f)], () => frCardOpen(f.uid)));
+  if (waiting.length) {
+    out.push(frLabel(tr('frWaiting', waiting.length)));
+    for (const w of waiting) out.push(frRow(w.uid, tr('frWait'), [frBtn(tr('frCancel'), '', () => frDrop(w.uid))]));
+  }
+  list.replaceChildren(...out); list.scrollTop = top;
+}
+// one change at a time; what went wrong said in a line
+let frActing = false;
+async function frAct(fn) {
+  if (frActing) return;
+  frActing = true;
+  try { await fn(); } catch (e) { sfx('back'); toast(tr(e && e.code === 'offline' ? 'delOff' : e && e.code === 'full' ? 'frFull' : 'frFail', NET.FR_MAX)); }
+  finally { frActing = false; }
+}
+function frAskName() {
+  const inp = $('#fr-in'), name = inp.value.trim().normalize('NFC');
+  if (!name || frActing) return;
+  if (!NET || !NET.findName) { toast(tr('delOff')); return; }
+  if (!NET.NAME_RE.test(name)) { sfx('back'); toast(tr('frNoName')); return; }
+  if (ME && name.toLowerCase() === String(ME.name).toLowerCase()) { sfx('back'); toast(tr('frSelf')); return; }
+  frAct(async () => {
+    const m = await frLoad(true);
+    if (!m) throw { code: 'offline' };
+    const who = await NET.findName(name);
+    if (!who) { sfx('back'); toast(tr('frNoName')); return; }
+    if (m.friends.some(f => f.uid === who.uid)) { toast(tr('frAlready', who.name)); return; }
+    if (m.waiting.some(w => w.uid === who.uid)) { toast(tr('frAsked', who.name)); return; }
+    const r = await NET.friendAsk(who.uid, m);
+    inp.value = ''; inp.blur();
+    sfx(r === 'friends' ? 'mission' : 'pick'); toast(tr(r === 'friends' ? 'frNow' : 'frSent', who.name));
+    await frLoad(true);
+  });
+}
+function frAccept(uid) {
+  const name = frName(uid);
+  return frAct(async () => { await NET.friendAccept(uid, frMine()); sfx('mission'); toast(tr('frNow', name)); await frLoad(true); });
+}
+// no to an ask, an ask taken back, or friends no more (said: the last)
+function frDrop(uid, said) {
+  const name = frName(uid);
+  return frAct(async () => { await NET.friendDrop(uid); sfx('back'); if (said) toast(tr('frDropped', name)); await frLoad(true); });
+}
+function frHeartSend(uid) {
+  const day = frToday(), f = frMine() && frMine().friends.find(x => x.uid === uid);
+  if (!f || frSentToday(f)) return;
+  if (day == null) { sfx('back'); toast(tr('delOff')); return; }   // (today needs the server's clock)
+  frAct(async () => {
+    await NET.heartSend(uid, day);
+    f.sent = day; sfx('pick'); toast(tr('frHeartSent', frName(uid)));
+    frUI(); frCardUI();
+  });
+}
+$('#btn-prof-fr').addEventListener('click', () => { sfx('pick'); frOpen(); });
+$('#fr-add').addEventListener('submit', e => { e.preventDefault(); frAskName(); });
+$('#btn-fr-close').addEventListener('click', () => { sfx('back'); $('#friends').hidden = true; });
+$('#ml-list').addEventListener('click', e => {
+  const y = e.target.closest('[data-fr-yes]'), n = e.target.closest('[data-fr-no]');
+  if (!y && !n) return;
+  (y ? frAccept(y.dataset.frYes) : frDrop(n.dataset.frNo)).then(() => { if (!mailCount()) $('#mailbox').hidden = true; });   // answered the last: no empty box
+});
+// ---- a friend's card: their picture, games played, today's heart, each game's best (as the profile shows mine), unfriend
+let frCardUid = null, frDropArm = 0, frDropT = 0;
+function frCardOpen(uid) { sfx('pick'); frCardUid = uid; frDropArm = 0; $('#frcard').hidden = false; frCardUI(); $('#frc-best').scrollTop = 0; }
+function frCardUI() {
+  if ($('#frcard').hidden) return;
+  const p = frProf(frCardUid), f = frMine() && frMine().friends.find(x => x.uid === frCardUid);
+  if (!p || !f) { $('#frcard').hidden = true; return; }
+  $('#frc-av').replaceWith(Object.assign(frAvEl(p, true), { id: 'frc-av' }));
+  $('#frc-name').textContent = p.name; $('#frc-seen').textContent = frSeen(p.seen);
+  $('#frc-games').textContent = numTxt(Object.values(p.plays || {}).reduce((t, n) => t + n, 0));
+  const sent = frSentToday(f), hb = $('#btn-frc-heart');
+  hb.classList.toggle('sent', sent); hb.disabled = sent;
+  $('#frc-hic').innerHTML = FR_HEART; $('#frc-heart-t').textContent = tr(sent ? 'frHeartDone' : 'frHeart');
+  const list = $('#frc-best');
+  list.textContent = '';
+  for (const [g] of PROF_GAMES) {
+    const row = document.createElement('div'), ic = $('#mg-' + g + ' .mg-ic');
+    row.className = 'prof-row';
+    if (ic) row.append(ic.cloneNode(true));
+    const t = document.createElement('span'), nm = document.createElement('small'), sc = document.createElement('b'), pl = document.createElement('i'), st = document.createElement('i');
+    nm.textContent = tr(g === 'block' ? 'blockGame' : g);
+    sc.textContent = numTxt(g === 'block' ? Math.max(p.best16 || 0, p.best32 || 0) : (p.bests && p.bests[g]) || 0);
+    pl.className = 'pf-pl'; pl.textContent = tr('playsN', numTxt((p.plays && p.plays[g]) || 0));
+    st.className = 'pf-st'; st.textContent = tr(PST_STAT[g]) + ' ' + numTxt((p.stats && p.stats[g]) || 0);
+    t.append(nm, sc, pl, st); row.append(t); list.append(row);
+  }
+  $('#btn-frc-drop').textContent = tr(frDropArm ? 'frDropAsk' : 'frDrop');
+}
+$('#btn-frc-heart').addEventListener('click', () => { if (frCardUid) frHeartSend(frCardUid); });
+$('#btn-frc-drop').addEventListener('click', async () => {   // twice to unfriend (the first asks)
+  clearTimeout(frDropT);
+  if (!frDropArm) { sfx('pick'); frDropArm = 1; frCardUI(); frDropT = setTimeout(() => { frDropArm = 0; frCardUI(); }, 3000); return; }
+  frDropArm = 0;
+  await frDrop(frCardUid, true);
+  $('#frcard').hidden = true;
+});
+$('#btn-frc-close').addEventListener('click', () => { sfx('back'); clearTimeout(frDropT); $('#frcard').hidden = true; });
 
 // ---- the heroes: one at a time (arrows or a swipe), its five stages, its upgrade
 let heroI = 0;
@@ -10975,7 +11296,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
