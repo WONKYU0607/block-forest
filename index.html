@@ -1111,7 +1111,7 @@ html.tall-art .scr-box .ext { display: none; }
   <div class="hub-hero" id="hub-hero">
     <div class="hub-chars" aria-hidden="true"><img class="hc-mid" src="hub-rabbit.webp" alt=""><img class="hc-l" src="hub-raccoon.webp" alt=""><img class="hc-r" src="hub-owl.webp" alt=""></div>
     <h2 class="hub-title" data-t="miniGames">미니게임</h2>
-    <p class="hub-sub" data-t="hubSub">게임 12개, 순위에 도전해 보세요</p>
+    <p class="hub-sub" data-t="hubSub">순위에 도전해 보세요</p>
     <button class="hub-go" id="btn-hub-play" type="button" data-t="hubPlay">게임 시작</button>
   </div>
   <div class="hub-chips"><div class="hub-chip" aria-label="코인" data-ta="coins"><img src="coin-1.webp" alt=""><b class="js-coin">0</b></div><div class="hub-chip" aria-label="황금 도토리" data-ta="profGold"><img src="gold-icon.webp" alt=""><b class="js-gold">0</b></div><div class="hub-chip heart-chip" aria-label="하트" data-ta="hearts"><svg class="hc-heart" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35C6 26 2 18 4 11C6 4 15 3 20 10C25 3 34 4 36 11C38 18 34 26 20 35Z" fill="#ff5a6e" stroke="#2b1a0e" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="12" cy="12" rx="3.4" ry="2.4" transform="rotate(-34 12 12)" fill="#fff" fill-opacity=".75"/></svg><span class="hc-num"><b class="js-heart">5</b><small class="js-heart-t"></small></span></div></div>
@@ -1638,7 +1638,7 @@ const STR = {
     avTitle: '프로필 캐릭터', avPick: '프로필 캐릭터 고르기', playsN: n => `${n}판`,
     stBlock: '깬 블록', stAcorn: '받은 도토리', stStairs: '오른 계단', stMerge: '합친 횟수', stPebble: '깬 블록', stMushroom: '채운 바구니', stOwlpost: '배달한 물건',
     stChameleon: '찾은 카멜레온', stBeaver: '건넌 다리', stHedgehog: '꽂은 가시', stCaterpillar: '먹은 잎', stCups: '맞힌 횟수',
-    over: '게임 오버', contTitle: '이어하기', contFree: '이어하기', miniGames: '미니게임', hubSub: '게임 12개, 순위에 도전해 보세요', hubPlay: '게임 시작', profile: '프로필', profGold: '황금 도토리', profGames: '한 판 수', profBest: '최고 기록',
+    over: '게임 오버', contTitle: '이어하기', contFree: '이어하기', miniGames: '미니게임', hubSub: '순위에 도전해 보세요', hubPlay: '게임 시작', profile: '프로필', profGold: '황금 도토리', profGames: '한 판 수', profBest: '최고 기록',
     nickChange: '바꾸기', nickNew: '새 닉네임을 정해 주세요', nickDone: '닉네임을 바꿨어요', back: '뒤로',
     coins: '코인', attend: '출석', missions: '미션', heroes: '캐릭터', rewards: '오늘의 보상', attTab: '출석', misTab: '일일 미션', invTab: '친구 초대', invHead: n => `친구를 초대하면 둘 다 ${n.toLocaleString()}코인!`,
     invSteps: ['초대 링크를 보내요', '친구가 앱을 깔고 1판 해요', '친구도 나도 3,000코인!'], invCount: '초대한 친구', invGo: '친구 초대하기', invFull: n => `${n}명 모두 초대했어요`,
@@ -1702,7 +1702,7 @@ const STR = {
     avTitle: 'Profile Character', avPick: 'Choose a profile character', playsN: n => `${n} ${n === '1' ? 'game' : 'games'}`,
     stBlock: 'Blocks broken', stAcorn: 'Acorns caught', stStairs: 'Steps climbed', stMerge: 'Merges', stPebble: 'Blocks broken', stMushroom: 'Baskets filled', stOwlpost: 'Deliveries',
     stChameleon: 'Chameleons found', stBeaver: 'Bridges crossed', stHedgehog: 'Quills stuck', stCaterpillar: 'Leaves eaten', stCups: 'Right guesses',
-    over: 'Game Over', contTitle: 'Continue?', contFree: 'Continue', miniGames: 'Mini Games', hubSub: '12 games. Climb the rankings!', hubPlay: 'Play', profile: 'Profile', profGold: 'Golden acorns', profGames: 'Games played', profBest: 'Best scores',
+    over: 'Game Over', contTitle: 'Continue?', contFree: 'Continue', miniGames: 'Mini Games', hubSub: 'Climb the rankings!', hubPlay: 'Play', profile: 'Profile', profGold: 'Golden acorns', profGames: 'Games played', profBest: 'Best scores',
     nickChange: 'Change', nickNew: 'Pick a new nickname', nickDone: 'Nickname changed', back: 'Back',
     coins: 'Coins', attend: 'Daily', missions: 'Quests', heroes: 'Heroes', rewards: "Today's Rewards", attTab: 'Check-in', misTab: 'Quests', invTab: 'Invite', invHead: n => `Invite a friend: ${n.toLocaleString()} coins each!`,
     invSteps: ['Send your invite link', 'Your friend installs and plays a game', 'You both get 3,000 coins!'], invCount: 'Friends invited', invGo: 'Invite friends', invFull: n => `All ${n} invited`,
