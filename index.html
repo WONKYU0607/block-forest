@@ -370,7 +370,10 @@ body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 #pebble { z-index: 32; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; }
 #pebble[hidden] { display: none; }
 #pebble .mini-hud { flex: none; margin: max(10px, env(safe-area-inset-top, 0px)) 10px 0; }
-#pb-cv { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; }
+/* the field (water, frame, bank) on its own canvas under the one drawn every frame: it is drawn once, not 60 times a second */
+#pb-stage { flex: 1; min-height: 0; width: 100%; position: relative; touch-action: none; }
+#pb-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#pb-bg { pointer-events: none; }
 #pebble .overlay { z-index: 3; }
 /* 버섯 바구니 정리: the canvas under the top bar, the undo button under it */
 #mushroom { z-index: 32; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -1220,7 +1223,7 @@ html.tall-art .scr-box .ext { display: none; }
     <button id="btn-pb-pause" class="chip" type="button" aria-label="멈추고 메뉴 열기" data-ta="pause"><i class="pz" aria-hidden="true"></i><span data-t="pebbleShort">조약돌</span></button>
     <div class="stat best"><span class="label" data-t="best">최고</span><span id="pb-best" class="num">0</span></div>
   </header>
-  <canvas id="pb-cv"></canvas>
+  <div id="pb-stage"><canvas id="pb-bg" aria-hidden="true"></canvas><canvas id="pb-cv"></canvas></div>
   <section id="pb-menu" class="overlay" hidden>
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
@@ -6844,8 +6847,9 @@ function loadPebbleArt() {
 }
 const PB = { st: 'off', W: 0, H: 0, phase: 'aim', turn: 1, count: 1, gained: 0, x0: 3.5, nextX: null, blocks: [], items: [], grid: [],
   balls: [], drops: [], launched: 0, launchT: 0, flyT: 0, shiftT: 0, aim: null, keyAim: false, th: Math.PI / 2, face: 1, ox: 3.5,
-  throwT: 0, idleT: 0, ff: 1, score: 0, best: 0, sparks: [], hudDirty: false, lastHit: 0, lastBreak: 0, lastThrow: 0, raf: 0, last: 0, img: null };
-const pcv = $('#pb-cv'), pbctx = pcv.getContext('2d');
+  throwT: 0, idleT: 0, ff: 1, score: 0, best: 0, sparks: [], hudDirty: false, lastHit: 0, lastBreak: 0, lastThrow: 0, raf: 0, last: 0, img: null,
+  bgKey: null, gen: 0 };   // bgKey: the pictures the field canvas was drawn from; gen: goes up when the numbers' font comes in
+const pcv = $('#pb-cv'), pbctx = pcv.getContext('2d'), pbg = $('#pb-bg'), pbgctx = pbg.getContext('2d');
 function pbBest() { try { return parseInt(localStorage.getItem(PB_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
 // sizes on screen: the cell (s), the field (left L, top T, right R, bank B), the frame, the otter's scale (k)
 function pbGeo() {
@@ -6877,6 +6881,7 @@ function pbPics() {
   for (const n of Object.keys(PB_ART)) if (pbArt[n]) P.ot[n] = artPic(pbArt[n], pbArt[n].naturalWidth * g.k, pbArt[n].naturalHeight * g.k);
   P.peb = pbStonePic(PB_BR * g.s);
   P.plus = pbStonePic(PB_BR * g.s * 1.3);
+  P.flame = pbFlamePic(g.s * 0.47);
   const { s, L, T, R, B, fw, fh, frame: f } = g;
   P.field = miniPic(PB.W, PB.H, x => {
     // the bank: sand with a few embedded stones, across the whole width
@@ -6918,8 +6923,8 @@ function pbPics() {
 function pbResize() {
   const r = pcv.getBoundingClientRect();
   PB.W = Math.max(1, Math.round(r.width)); PB.H = Math.max(1, Math.round(r.height));
-  pcv.width = Math.round(PB.W * dpr); pcv.height = Math.round(PB.H * dpr);
-  PB.img = null;
+  pcv.width = pbg.width = Math.round(PB.W * dpr); pcv.height = pbg.height = Math.round(PB.H * dpr);
+  PB.img = null; PB.bgKey = null;   // (sizing a canvas clears it: the field goes on again at the next frame)
 }
 function pbHud() {
   $('#pb-score').textContent = numTxt(PB.score); fitNum($('#pb-score'));
@@ -6930,7 +6935,7 @@ function openPebble() {
   el.hidden = false; el.classList.add('out'); void el.offsetWidth; el.classList.remove('out');
   const go = () => { pbStart(); musicRate(1); musicStart(true); };
   // the lettering's letters may sit in a part of the font not loaded yet: load it, then draw the lettering again
-  try { document.fonts.load(`20px ${SUB_LOOK.font}`, '×0123456789').then(() => textCache.clear()).catch(() => {}); } catch (e) { /* old browsers */ }
+  try { document.fonts.load(`20px ${SUB_LOOK.font}`, '×0123456789').then(() => { textCache.clear(); pbNums.clear(); PB.gen++; }).catch(() => {}); } catch (e) { /* old browsers */ }
   if (Object.keys(PB_ART).every(k => pbArt[k])) return rkGate('pebble', go);
   Promise.race([loadPebbleArt(), new Promise(res => setTimeout(res, 3000))]).then(() => { if (!el.hidden && PB.st === 'off') rkGate('pebble', go); });
 }
@@ -7136,7 +7141,7 @@ function pbFrame(now) {
   PB.raf = requestAnimationFrame(pbFrame);
   const dt = Math.min(0.05, Math.max(0, (now - PB.last) / 1000)); PB.last = now;
   if (PB.st === 'play' || PB.st === 'over') pbUpdate(dt);
-  pbDraw(now);
+  if (PB.st !== 'pause') pbDraw(now);   // paused: the last picture stays under the menu
 }
 function pbUpdate(dt) {
   if (PB.st === 'play') {
@@ -7158,28 +7163,67 @@ function pbCol(k) {
   const [ta, ca] = PB_PAL[i - 1], [tb, cb] = PB_PAL[i];
   return mix(ca, cb, (t - ta) / (tb - ta));
 }
+// a block, drawn from two pictures made only when they change (its body, by colour and size; its number): drawing every
+// block's gradient and outlined number each frame took most of a frame late in a run. The flash goes between the two.
+function pbBodyPic(k, s, col) {
+  const w = s * (1 - 2 * PB_GAP), rad = s * 0.16, lw = Math.max(2, s * 0.05), m = Math.ceil(lw / 2) + 1, key = col.join() + '|' + s + '|' + dpr;
+  if (k.body && k.bodyKey === key) return k.body;
+  const cw = Math.ceil((w + 2 * m) * dpr), ch = Math.ceil((w + 2 * m + 3) * dpr);
+  let pic = k.body;
+  if (!pic || pic.width !== cw || pic.height !== ch) { pic = document.createElement('canvas'); pic.width = cw; pic.height = ch; }
+  const x = pic.getContext('2d');
+  x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w + 2 * m, w + 2 * m + 3);
+  rr(x, m, m + 3, w, w, rad); x.fillStyle = 'rgba(0,0,0,0.28)'; x.fill();
+  rr(x, m, m, w, w, rad);
+  const gr = x.createLinearGradient(0, m, 0, m + w);
+  gr.addColorStop(0, rgb(lighten(col, 0.28))); gr.addColorStop(0.55, rgb(col)); gr.addColorStop(1, rgb(darken(col, 0.18)));
+  x.fillStyle = gr; x.fill();
+  x.lineWidth = lw; x.strokeStyle = MOL; x.stroke();
+  rr(x, m + w * 0.12, m + w * 0.09, w * 0.5, w * 0.14, w * 0.07); x.fillStyle = 'rgba(255,255,255,0.42)'; x.fill();
+  k.body = pic; k.bodyKey = key; k.bodyM = m;
+  return pic;
+}
+const pbNums = new Map();   // a number's picture, by number and size (shared by the blocks; the oldest go past 400)
+function pbNumPic(str, fs) {
+  const key = str + '|' + fs + '|' + dpr + '|' + PB.gen;
+  let n = pbNums.get(key);
+  if (n) return n;
+  const lw = Math.max(3, fs * 0.3), font = `${fs}px ${PB_NUM}`;
+  pbctx.font = font;
+  const tw = pbctx.measureText(str).width, w = tw + lw + 4, h = fs * 1.4 + lw + 4;
+  const c = document.createElement('canvas'); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr);
+  const x = c.getContext('2d');
+  x.scale(dpr, dpr); x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  x.lineWidth = lw; x.strokeStyle = MOL; x.strokeText(str, w / 2, h / 2);
+  x.fillStyle = '#fff'; x.fillText(str, w / 2, h / 2);
+  n = { c, w, h };
+  pbNums.set(key, n);
+  while (pbNums.size > 400) pbNums.delete(pbNums.keys().next().value);
+  return n;
+}
+// a picture put down on whole screen pixels, at its own size (so it stays as sharp as drawn)
+function pbPut(c, pic, x, y) { c.drawImage(pic, Math.round(x * dpr) / dpr, Math.round(y * dpr) / dpr, pic.width / dpr, pic.height / dpr); }
 function pbDrawBlock(c, g, k, y, alpha) {
   const s = g.s, x0 = pbX(g, k.c + PB_GAP), y0 = pbY(g, y + PB_GAP), w = s * (1 - 2 * PB_GAP), col = pbCol(k), rad = s * 0.16;
-  c.save(); c.globalAlpha = alpha;
-  rr(c, x0, y0 + 3, w, w, rad); c.fillStyle = 'rgba(0,0,0,0.28)'; c.fill();
-  rr(c, x0, y0, w, w, rad);
-  const gr = c.createLinearGradient(0, y0, 0, y0 + w);
-  gr.addColorStop(0, rgb(lighten(col, 0.28))); gr.addColorStop(0.55, rgb(col)); gr.addColorStop(1, rgb(darken(col, 0.18)));
-  c.fillStyle = gr; c.fill();
-  c.lineWidth = Math.max(2, s * 0.05); c.strokeStyle = MOL; c.stroke();
-  rr(c, x0 + w * 0.12, y0 + w * 0.09, w * 0.5, w * 0.14, w * 0.07); c.fillStyle = 'rgba(255,255,255,0.42)'; c.fill();
+  const body = pbBodyPic(k, s, col), m = k.bodyM;
+  c.globalAlpha = alpha;
+  pbPut(c, body, x0 - m, y0 - m);
   if (k.flash > 0) { rr(c, x0, y0, w, w, rad); c.fillStyle = `rgba(255,255,255,${Math.min(0.6, k.flash * 5)})`; c.fill(); }
-  const str = String(k.hp), fs = s * (str.length <= 2 ? 0.42 : str.length === 3 ? 0.34 : 0.28);
-  c.font = `${fs}px ${PB_NUM}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  c.lineWidth = Math.max(3, fs * 0.3); c.strokeStyle = MOL; c.strokeText(str, x0 + w / 2, y0 + w / 2 + fs * 0.04);
-  c.fillStyle = '#fff'; c.fillText(str, x0 + w / 2, y0 + w / 2 + fs * 0.04);
-  c.restore();
+  const str = String(k.hp), fs = s * (str.length <= 2 ? 0.42 : str.length === 3 ? 0.34 : 0.28), n = pbNumPic(str, fs);
+  pbPut(c, n.c, x0 + w / 2 - n.w / 2, y0 + w / 2 + fs * 0.04 - n.h / 2);
+  c.globalAlpha = 1;
 }
-// a fire pebble's glow, under it (the item's turn)
+// a fire pebble's glow, under it (the item's turn): one picture, at its largest (r), drawn a little smaller or larger
+function pbFlamePic(r) {
+  return miniPic(r * 2, r * 2, x => {
+    const gr = x.createRadialGradient(r, r, r * 0.2, r, r, r);
+    gr.addColorStop(0, 'rgba(255,240,120,0.95)'); gr.addColorStop(0.5, 'rgba(255,140,30,0.7)'); gr.addColorStop(1, 'rgba(255,80,20,0)');
+    x.fillStyle = gr; x.beginPath(); x.arc(r, r, r, 0, Math.PI * 2); x.fill();
+  });
+}
 function pbFlame(c, x, y, s, now) {
-  const r = s * (0.42 + 0.05 * Math.sin(now / 60 + x)), gr = c.createRadialGradient(x, y, r * 0.2, x, y, r);
-  gr.addColorStop(0, 'rgba(255,240,120,0.95)'); gr.addColorStop(0.5, 'rgba(255,140,30,0.7)'); gr.addColorStop(1, 'rgba(255,80,20,0)');
-  c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  const r = s * (0.42 + 0.05 * Math.sin(now / 60 + x));
+  c.drawImage((PB.img || pbPics()).flame, x - r, y - r, r * 2, r * 2);
 }
 // the item's 3 rows: the three lowest rows that have blocks break (no points)
 function pbRows3() {
@@ -7239,9 +7283,12 @@ function pbAimLine(c, g, P) {
 }
 function pbDraw(now) {
   const c = pbctx, g = pbGeo(), P = pbPics(), s = g.s;
+  if (PB.bgKey !== P.key && P.field) {
+    pbgctx.setTransform(1, 0, 0, 1, 0, 0); pbgctx.clearRect(0, 0, pbg.width, pbg.height); pbgctx.drawImage(P.field, 0, 0);
+    PB.bgKey = P.key; P.field = null;   // (on the field canvas now; its memory goes)
+  }
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, PB.W, PB.H);
-  c.drawImage(P.field, 0, 0, PB.W, PB.H);
   // the bottom row glows red when blocks sit right over it (the next turn brings them down onto the bank)
   if (PB.st === 'play' && PB.blocks.some(b => !b.dead && b.row >= PB_R - 2)) {
     const a = 0.26 + 0.14 * Math.sin(now / 160);
@@ -7314,7 +7361,14 @@ addEventListener('keydown', e => {
     PB.keyAim = true; pbFace(Math.cos(PB.th) >= 0 ? 1 : -1); e.preventDefault();
   } else if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') && !e.repeat) { pbShoot(); e.preventDefault(); }
 });
-addEventListener('resize', () => { if (PB.st !== 'off') pbResize(); });
+addEventListener('resize', () => { if (PB.st !== 'off') { pbResize(); if (PB.st === 'pause') pbDraw(performance.now()); } });
+// a canvas's picture can be lost while the app is away (the phone takes the memory back) and comes back blank: the field,
+// drawn only once, and the blocks' pictures are made again
+for (const cv of [pcv, pbg]) cv.addEventListener('contextrestored', () => {
+  PB.img = null; PB.bgKey = null; pbNums.clear();
+  for (const b of PB.blocks) b.body = null;
+  if (PB.st === 'pause') pbDraw(performance.now());
+});
 document.addEventListener('visibilitychange', () => { if (document.hidden && PB.st === 'play') pbPause(); });
 $('#mg-pebble').addEventListener('click', () => { sfx('pick'); openPebble(); });
 $('#btn-pb-pause').addEventListener('click', () => { sfx('pick'); pbPause(); });
@@ -10411,8 +10465,8 @@ function fancyText(str, x, y, size, look, t, align = 'center', thin = false) {
 function textImg(str, size, look, thin) {
   const sz = Math.round(size * 2) / 2, key = str + '|' + sz + '|' + look.stops.join() + (look.font || '') + (thin ? 't' : '');
   let img = textCache.get(key);
-  if (img) return img;
-  if (textCache.size > 160) textCache.clear();
+  if (img) { textCache.delete(key); textCache.set(key, img); return img; }   // (the back of the line: the last to go)
+  while (textCache.size > 160) textCache.delete(textCache.keys().next().value);   // the longest unused go, one at a time
   ctx.font = `${Math.round(sz)}px ${look.font || FANCY}`;
   const w = ctx.measureText(str).width, pad = Math.ceil(sz * 0.75), h = Math.ceil(sz * 1.7 + pad);
   const c = document.createElement('canvas');
