@@ -675,6 +675,50 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 /* friends: the profile's button, the friends screen (over the profile) and a friend's card (over that) */
 #friends { z-index: 46; }
 #frcard { z-index: 47; }
+/* titles: the worn one over the name (a tag coloured by its tier: 1-10, 11-20, ... 41-50), the titles screen (over the profile) */
+#titles { z-index: 46; }
+.ttl-tag { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 0 8px; border: 2px solid var(--ol); border-radius: 999px; font-family: 'Do Hyeon', sans-serif; font-style: normal;
+  font-size: 13px; line-height: 18px; color: var(--ol); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; background: #fffaf0; }
+.ttl-tag[hidden] { display: none; }   /* (the class's display would show a hidden one) */
+.ttl-tag.t1 { background: #c9f2a6; } .ttl-tag.t2 { background: #bfe1ff; } .ttl-tag.t3 { background: #e6d4ff; } .ttl-tag.t4 { background: #ffd3a6; } .ttl-tag.t5 { background: linear-gradient(#fff3ad, #ffc93c); }
+.ttl-tag.none { background: #efe6d2; color: var(--bark); }
+.ttl-tag.sm { flex: 0 1 auto; min-width: 0; padding: 0 6px; border-width: 1.5px; font-size: 11px; line-height: 15px; }
+.prof-who { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.prof-me .prof-who b { flex: none; width: 100%; }
+.frc-who .ttl-tag { align-self: flex-start; margin-bottom: 2px; }
+.prof-ttl + .prof-fr { margin-top: 8px; }
+.fr-nm { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.fr-nm b { flex: 0 1 auto; min-width: 0; }
+.ttl-card { width: min(100%, 380px); max-height: calc(100dvh - 60px); display: flex; flex-direction: column; }
+.ttl-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; }
+.ttl-head .ttl-tag { flex: 0 1 auto; min-width: 0; font-size: 16px; line-height: 24px; padding: 0 12px; }
+.ttl-sum { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-family: 'Do Hyeon', sans-serif; }
+.ttl-sum small { font-size: 13px; color: var(--bark); }
+.ttl-sum b { font-family: var(--num); font-weight: 400; font-size: 18px; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; }
+.ttl-note { flex: none; margin: 8px 2px; font-size: 13px; word-break: keep-all; text-wrap: balance; }
+.ttl-list { flex: 1 1 auto; min-height: 140px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 7px; padding: 2px 2px 6px; margin: 0 -2px 10px; }
+.ttl-row { flex: none; display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 6px 8px; box-sizing: border-box; appearance: none; text-align: left; color: var(--ol); cursor: pointer;
+  background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; box-shadow: 0 3px 0 var(--ol); font: inherit; }
+.ttl-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
+.ttl-row.on { background: #fff1c2; }
+.ttl-row.lock { background: #efe6d2; box-shadow: none; cursor: default; }
+.ttl-row.lock:active { transform: none; }
+.ttl-no { flex: none; width: 30px; height: 30px; box-sizing: border-box; display: grid; place-items: center; border: 2.5px solid var(--ol); border-radius: 50%;
+  font-family: var(--num); font-size: 14px; color: #fff; -webkit-text-stroke: 3.5px var(--ol); paint-order: stroke fill; }
+.ttl-no.t1 { background: #6ccf4f; } .ttl-no.t2 { background: #4f9df0; } .ttl-no.t3 { background: #a070e8; } .ttl-no.t4 { background: #ff9a3c; } .ttl-no.t5 { background: #ffc21a; }
+.ttl-row.lock .ttl-no { background: #cdbfa3; }
+.ttl-tx { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ttl-tx b { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 17px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttl-tx small { font-family: 'Do Hyeon', sans-serif; font-size: 12px; line-height: 1.25; color: var(--bark); word-break: keep-all; }
+.ttl-row.lock .ttl-tx b { color: #6d5a43; }
+.ttl-bar { display: flex; align-items: center; gap: 6px; }
+.ttl-bar > i { flex: 1 1 0; height: 8px; box-sizing: border-box; border: 2px solid var(--ol); border-radius: 6px; background: #fff; overflow: hidden; }
+.ttl-bar > i > i { display: block; height: 100%; background: #8fe063; }
+.ttl-bar em { flex: none; font-style: normal; font-family: var(--num); font-size: 12px; color: var(--bark); }
+.ttl-end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.ttl-pct { font-family: var(--num); font-size: 16px; color: #2f7d1f; }
+.ttl-row.lock .ttl-pct { color: #a8957a; }
+.ttl-worn { font-family: 'Do Hyeon', sans-serif; font-style: normal; font-size: 12px; line-height: 16px; padding: 0 7px; border: 2px solid var(--ol); border-radius: 999px; background: #8fe063; }
 .prof-fr { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 0; padding: 6px 10px; box-sizing: border-box; appearance: none; cursor: pointer;
   background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; box-shadow: 0 3px 0 var(--ol); color: var(--ol); }
 .prof-fr:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
@@ -1374,11 +1418,12 @@ html.tall-art .scr-box .ext { display: none; }
 <section id="profile" class="overlay" hidden aria-label="프로필" data-ta="profile">
   <div class="card prof-card">
     <div class="ribbon"><h2 data-t="profile">프로필</h2></div>
-    <div class="prof-me"><button class="prof-av none" id="btn-prof-av" type="button" aria-label="프로필 캐릭터 고르기" data-ta="avPick"><span class="prof-av-in" id="prof-av-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6ccf4f" stroke="#2b1a0e" stroke-width="2.2"/><circle cx="12" cy="9.6" r="3.6" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8"/><path d="M5.6 18.6c1.3-2.9 3.7-4.3 6.4-4.3s5.1 1.4 6.4 4.3" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8" stroke-linecap="round"/></svg></span><i class="prof-av-ed" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 11.6 10.4 4.2l1.4 1.4L4.4 13H3z" fill="#fff" stroke="#2b1a0e" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.4 4.2l1.1-1.1a1 1 0 0 1 1.4 0l0 0a1 1 0 0 1 0 1.4l-1.1 1.1" fill="#ff8a65" stroke="#2b1a0e" stroke-width="1.4" stroke-linejoin="round"/></svg></i></button><b id="prof-name"></b><button class="btn plain" id="btn-prof-nick" type="button" data-t="nickChange">바꾸기</button></div>
+    <div class="prof-me"><button class="prof-av none" id="btn-prof-av" type="button" aria-label="프로필 캐릭터 고르기" data-ta="avPick"><span class="prof-av-in" id="prof-av-in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#6ccf4f" stroke="#2b1a0e" stroke-width="2.2"/><circle cx="12" cy="9.6" r="3.6" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8"/><path d="M5.6 18.6c1.3-2.9 3.7-4.3 6.4-4.3s5.1 1.4 6.4 4.3" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8" stroke-linecap="round"/></svg></span><i class="prof-av-ed" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 11.6 10.4 4.2l1.4 1.4L4.4 13H3z" fill="#fff" stroke="#2b1a0e" stroke-width="1.4" stroke-linejoin="round"/><path d="M10.4 4.2l1.1-1.1a1 1 0 0 1 1.4 0l0 0a1 1 0 0 1 0 1.4l-1.1 1.1" fill="#ff8a65" stroke="#2b1a0e" stroke-width="1.4" stroke-linejoin="round"/></svg></i></button><span class="prof-who"><i class="ttl-tag" id="prof-ttl" hidden></i><b id="prof-name"></b></span><button class="btn plain" id="btn-prof-nick" type="button" data-t="nickChange">바꾸기</button></div>
     <div class="prof-stats">
       <div class="prof-st"><img src="gold-icon.webp" alt=""><span><small data-t="profGold">황금 도토리</small><b class="num" id="prof-gold">0</b></span></div>
       <div class="prof-st"><i class="prof-play" aria-hidden="true"></i><span><small data-t="profGames">한 판 수</small><b class="num" id="prof-games">0</b></span></div>
     </div>
+    <button class="prof-fr prof-ttl" id="btn-prof-ttl" type="button"><span class="prof-fr-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.6" fill="#ffe08a" stroke="#2b1a0e" stroke-width="2.4"/><path d="M10.6 5.4h4.2l2.6 7.4h-4.2z" fill="#4f9df0" stroke="#2b1a0e" stroke-width="1.8" stroke-linejoin="round"/><path d="M21.4 5.4h-4.2l-2.6 7.4h4.2z" fill="#ff6b6b" stroke="#2b1a0e" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="19.4" r="6.6" fill="#ffc21a" stroke="#2b1a0e" stroke-width="2"/><path d="M16 15.6l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.1" stroke-linejoin="round"/></svg></span><span class="prof-fr-t" data-t="titles">칭호</span><span class="prof-fr-n" id="prof-ttl-n"></span><svg class="prof-fr-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5" fill="none" stroke="#2b1a0e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="prof-fr" id="btn-prof-fr" type="button"><span class="prof-fr-ic"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.6" fill="#ffc0cc" stroke="#2b1a0e" stroke-width="2.4"/><circle cx="20.6" cy="11.8" r="3.5" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8"/><path d="M14.6 22.4c0.9-3 3.1-4.6 6-4.6s5 1.6 5.9 4.6" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="13.4" r="4" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.9"/><path d="M5.3 25.4c1-3.4 3.5-5.2 6.7-5.2s5.7 1.8 6.7 5.2" fill="#fff6dc" stroke="#2b1a0e" stroke-width="1.9" stroke-linecap="round"/></svg></span><span class="prof-fr-t" data-t="friends">친구</span><b class="prof-fr-n" id="prof-fr-n"></b><i class="hub-badge" id="prof-fr-b" hidden></i><svg class="prof-fr-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 16.5 12 9 19.5" fill="none" stroke="#2b1a0e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <p class="group-label" data-t="profBest">최고 기록</p>
     <div class="prof-best" id="prof-best"></div>
@@ -1404,10 +1449,20 @@ html.tall-art .scr-box .ext { display: none; }
   </div>
 </section>
 
+<section id="titles" class="overlay" hidden aria-label="칭호" data-ta="titles">
+  <div class="card ttl-card">
+    <div class="ribbon"><h2 data-t="titles">칭호</h2></div>
+    <div class="ttl-head"><i class="ttl-tag" id="ttl-on"></i><span class="ttl-sum"><small id="ttl-score"></small><span><small data-t="ttlHave">얻은 칭호</small> <b id="ttl-n"></b></span></span></div>
+    <p class="pick-note ttl-note" data-t="ttlNote">칭호를 달면 그 퍼센트만큼 모든 게임 점수가 올라요</p>
+    <div class="ttl-list" id="ttl-list"></div>
+    <button class="btn primary" id="btn-ttl-close" type="button" data-t="close">닫기</button>
+  </div>
+</section>
+
 <section id="frcard" class="overlay" hidden aria-label="친구" data-ta="friends">
   <div class="card prof-card frc-card">
     <div class="ribbon"><h2 data-t="friends">친구</h2></div>
-    <div class="prof-me"><span class="fr-av big" id="frc-av"></span><span class="frc-who"><b id="frc-name"></b><small id="frc-seen"></small></span></div>
+    <div class="prof-me"><span class="fr-av big" id="frc-av"></span><span class="frc-who"><i class="ttl-tag" id="frc-ttl" hidden></i><b id="frc-name"></b><small id="frc-seen"></small></span></div>
     <div class="prof-stats">
       <div class="prof-st"><i class="prof-play" aria-hidden="true"></i><span><small data-t="profGames">한 판 수</small><b class="num" id="frc-games">0</b></span></div>
       <button class="frc-heart" id="btn-frc-heart" type="button"><span class="fr-hic" id="frc-hic"></span><span id="frc-heart-t"></span></button>
@@ -1677,6 +1732,9 @@ const STR = {
     delText: '닉네임, 친구와 모든 순위 기록이 지워지고 되돌릴 수 없어요. 산 아이템과 광고 제거는 그대로예요.',
     delAsk: '본인 확인을 위해 구글 계정을 한 번 더 골라 주세요', delWait: '지우는 중…', delDone: '계정을 지웠어요',
     delFail: '지우지 못했어요. 다시 해 주세요', delOff: '인터넷 연결을 확인하고 다시 해 주세요', privacy: '개인정보처리방침', terms: '이용약관',
+    titles: '칭호', ttlNone: '칭호 없음', ttlGotN: n => `${n}/50`, ttlNote: '칭호를 달면 그 퍼센트만큼 모든 게임 점수가 올라요',
+    ttlGot: t => `칭호를 얻었어요: ${t}`, ttlGotMany: n => `칭호 ${n}개를 얻었어요`, ttlBonus: p => `칭호 보너스 +${p}%`, bonusBoth: (h, t) => `캐릭터 +${h}% · 칭호 +${t}%`,
+    ttlWorn: '다는 중', ttlScore: p => `점수 +${p}%`, ttlHave: '얻은 칭호',
     friends: '친구', frAddPh: '친구 닉네임', frAsk: '신청', frAsks: n => `받은 신청 ${n}`, frList: (n, m) => `친구 ${n}/${m}`, frWaiting: n => `보낸 신청 ${n}`,
     frAccept: '수락', frDecline: '거절', frCancel: '취소', frWait: '수락을 기다리는 중', frNone: '아직 친구가 없어요. 닉네임으로 친구 신청을 보내 보세요',
     frSent: n => `${n}님에게 친구 신청을 보냈어요`, frNow: n => `${n}님과 친구가 됐어요`, frNoName: '그런 닉네임은 없어요', frSelf: '내 닉네임이에요',
@@ -1741,6 +1799,9 @@ const STR = {
     delText: 'Your nickname, friends and all your ranking records will be deleted. This cannot be undone. Items and ad removal you bought stay.',
     delAsk: 'Choose your Google account once more to confirm it is you', delWait: 'Deleting…', delDone: 'Account deleted',
     delFail: 'Could not delete. Please try again', delOff: 'Check your connection and try again', privacy: 'Privacy policy', terms: 'Terms',
+    titles: 'Titles', ttlNone: 'No title', ttlGotN: n => `${n}/50`, ttlNote: 'Wear a title you have earned, and every game score goes up by its percent',
+    ttlGot: t => `New title: ${t}`, ttlGotMany: n => `${n} new titles`, ttlBonus: p => `Title bonus +${p}%`, bonusBoth: (h, t) => `Hero +${h}% · Title +${t}%`,
+    ttlWorn: 'Wearing', ttlScore: p => `Score +${p}%`, ttlHave: 'Earned',
     friends: 'Friends', frAddPh: "Friend's nickname", frAsk: 'Add', frAsks: n => `Requests ${n}`, frList: (n, m) => `Friends ${n}/${m}`, frWaiting: n => `Sent ${n}`,
     frAccept: 'Accept', frDecline: 'Decline', frCancel: 'Cancel', frWait: 'Waiting for an answer', frNone: 'No friends yet. Send a request by nickname',
     frSent: n => `Friend request sent to ${n}`, frNow: n => `You and ${n} are friends now`, frNoName: 'No player has that nickname', frSelf: "That's your nickname",
@@ -2157,7 +2218,7 @@ function signedIn(st) {
   openLobby(false, false); hideScreen('splash');   // the first screen (the games list from its Play)
   lobbyInfo();
 }
-function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); pstSend(); avSend(); avUI(); invN = null; setTimeout(invSync, 0); setTimeout(() => frLoad(true), 0); }
+function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); pstSend(); avSend(); avUI(); invN = null; setTimeout(invSync, 0); setTimeout(() => frLoad(true), 0); setTimeout(ttlCheck, 0); }
 function openNick() {
   $('#nick').hidden = false;
   const err = $('#nick-err'); err.textContent = tr('nickRule'); err.classList.remove('bad');
@@ -3240,6 +3301,7 @@ function setLang(l, save = true) {
   $('#opt-en').setAttribute('aria-pressed', String(l === 'en'));
   feverShown = '';
   hud(); feverUI(); missionUI(); soundButtons(); lobbyInfo();
+  if (!$('#titles').hidden) ttlUI();
 }
 function hideScreen(id) {
   const el = $('#' + id);
@@ -3735,9 +3797,10 @@ $('#btn-minis-back').addEventListener('click', () => { sfx('back'); hideScreen('
 const PROF_GAMES = [['block', () => Math.max(bestFor(16), bestFor(32))], ['acorn', () => miniBest()], ['stairs', () => stBest()], ['merge', () => fmBest()],
   ['pebble', () => pbBest()], ['mushroom', () => msBest()], ['owlpost', () => opBest()], ['chameleon', () => cmBest()], ['beaver', () => bvBest()],
   ['hedgehog', () => hhBest()], ['caterpillar', () => cpBest()], ['cups', () => cuBest()]];
-function openProfile() { profileUI(); profFrUI(); $('#profile').hidden = false; $('#prof-best').scrollTop = 0; frLoad(); }
+function openProfile() { profileUI(); profFrUI(); $('#profile').hidden = false; $('#prof-best').scrollTop = 0; frLoad(); ttlCheck(); }
 function profileUI() {
   $('#prof-name').textContent = ME ? ME.name : '';
+  profTtlUI();
   $('#prof-gold').textContent = contN.toLocaleString();
   $('#prof-games').textContent = numTxt(HERO_LIST.reduce((t, g) => t + pstPlays(g), 0));
   avUI();
@@ -3776,7 +3839,7 @@ function pstAdd(g, n = 1) { if (n > 0) pstRun[g] = (pstRun[g] || 0) + n; }   // 
 function pstEnd() {   // the game has ended or been left: its counts wait on the phone, and go up
   const run = pstRun; pstRun = {};
   if (ME && Object.keys(run).length) { const o = pstLoad(); for (const [g, n] of Object.entries(run)) o.stats[g] = (o.stats[g] || 0) + n; pstStore(o); }
-  pstSend();
+  pstSend(); ttlCheck();
 }
 async function pstSend() {
   if (!ME || !NET || !NET.addCounts || meOff) return;
@@ -4556,7 +4619,11 @@ function gameEnd(game) {
   $('#cont').hidden = false;
   fitEnd($('#cont-score'));
 }
-function heroPlus(el, game) { const g = heroOf(game); el.hidden = !(heroLv(g) > 0); el.textContent = tr('heroBonus', heroPctTxt(g)); }
+function heroPlus(el, game) {   // the bonus line: the hero's, the worn title's, or both
+  const g = heroOf(game), h = heroLv(g) > 0, t = ttlOn();
+  el.hidden = !h && !t;
+  el.textContent = h && t ? tr('bonusBoth', heroPctTxt(g), ttlPctOf(t)) : t ? tr('ttlBonus', ttlPctOf(t)) : tr('heroBonus', heroPctTxt(g));
+}
 function contUI() {
   $('#cont-n').textContent = contN; $('#btn-cont-item').disabled = contN <= 0;
   $('#hm-gold').textContent = contN;   // on the home's shop button
@@ -5013,9 +5080,10 @@ async function mailTake() {
   if (mailMine(rk)) {
     let rc = 0;
     for (const r of rk.rows) { g += RK_PRIZE[r.place - 1].g; rc += RK_PRIZE[r.place - 1].c; }
-    walletPut(w => { w.coins += rc; w.daily.wk = rk.wk; });
+    const best = Math.min(...rk.rows.map(r => r.place)), firsts = rk.rows.filter(r => r.place === 1).length;   // for the titles
+    walletPut(w => { w.coins += rc; w.daily.wk = rk.wk; const t = ttlData(w); w.ttl = { ...t, rk: t.rk ? Math.min(t.rk, best) : best, w1: t.w1 + firsts }; });
     if (g) contPut(contN + g);
-    c += rc; mailRank = null;
+    c += rc; mailRank = null; ttlCheck();
   }
   const iv = mailInv;
   if (mailMine(iv)) {
@@ -5105,7 +5173,7 @@ function walletOnSignIn() {
   if (!ME) return;
   const has = Number.isInteger(ME.coins) || !!ME.daily || !!ME.heroes;
   if (has && !(walOwner === ME.uid && walDirty)) {
-    WAL = { coins: Math.max(0, ME.coins | 0), daily: ME.daily || {}, heroes: ME.heroes || {}, ...(ME.hearts ? { hearts: ME.hearts } : {}) }; walDirty = false;
+    WAL = { coins: Math.max(0, ME.coins | 0), daily: ME.daily || {}, heroes: ME.heroes || {}, ...(ME.hearts ? { hearts: ME.hearts } : {}), ...(ME.ttl ? { ttl: ME.ttl } : {}) }; walDirty = false;
   } else {
     if (!has && walOwner && walOwner !== ME.uid) WAL = { coins: 0, daily: {}, heroes: {} };   // another account's copy: this one starts empty
     walDirty = true; walletSave();
@@ -5226,9 +5294,9 @@ const heroPctTxt = g => (Math.round(heroPct(g) * 100) / 100).toFixed(2);
 // the chameleon's too, its surprised face as on stages 2 to 5)
 const HERO_SKIN = Object.fromEntries(['block', 'acorn', 'stairs', 'merge', 'pebble', 'mushroom', 'owlpost', 'chameleon', 'beaver', 'hedgehog', 'caterpillar', 'cups'].map(g => [g, [1, 2, 3, 4, 5].map(k => `skin-${g}-${k}.webp`)]));
 const HERO_ADD = {};   // what the hero has added to the score of the game being played (again on top after going on)
-// a game ends: its hero's share added to its score (to the points since the last time, after going on)
+// a game ends: its hero's share and the worn title's added to its score (to the points since the last time, after going on)
 function heroScore(game, X, key = 'score') {
-  const had = HERO_ADD[game] || 0, raw = X[key] - had, add = Math.floor(raw * heroPct(heroOf(game)) / 100);
+  const had = HERO_ADD[game] || 0, raw = X[key] - had, add = Math.floor(raw * (heroPct(heroOf(game)) + ttlPct()) / 100);
   X[key] = raw + add; HERO_ADD[game] = add;
 }
 function heroUp(g, quiet = false) {   // quiet: no click sound (a fast hold sounds at most every HOLD_SND ms)
@@ -5239,6 +5307,7 @@ function heroUp(g, quiet = false) {   // quiet: no click sound (a fast hold soun
   walletPut(w => { if (!FREE_COINS) w.coins -= cost; w.heroes[g] = L + 1; });
   if (!quiet) sfx('pick');
   if (heroStage(L + 1) !== heroStage(L)) avUI();   // evolved: the profile picture too (when it is this hero)
+  if ((L + 1) % HERO_STEP === 0) ttlCheck();   // a stage reached (the titles' marks are stages)
   if ((L + 1) % HERO_STEP === 0 && L + 1 < HERO_MAX) evolveShow(g, heroStage(L + 1));
 }
 // the evolve card: the stage before turns slowly, speeds up into a fast spin glowing, with glitter swirling up round it,
@@ -5461,7 +5530,7 @@ async function invSync() {
     const r = await NET.invitesMine(), paid = r.n - r.open.length, ids = r.open.slice(0, Math.max(0, INV_MAX - paid));
     if (ME && ME.uid === uid && !mailBusy) { mailInv = ids.length ? { uid, ids } : null; invN = Math.min(INV_MAX, paid + ids.length); }
   } catch (e) { /* offline: next time */ }
-  invSyncing = false;
+  invSyncing = false; ttlCheck();
   mailBadge(); mailUI();
   if (!$('#daily').hidden) invUI();
 }
@@ -5524,7 +5593,7 @@ function frLoad(force) {
   })();
   return FRS.busy;
 }
-function frShow() { mailBadge(); mailUI(); frUI(); frCardUI(); profFrUI(); }
+function frShow() { mailBadge(); mailUI(); frUI(); frCardUI(); profFrUI(); ttlCheck(); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) frLoad(); });
 // a player's picture: their profile hero as far as it has evolved (theirs), or the plain mark
 function frAvEl(p, big) {
@@ -5552,7 +5621,9 @@ function frRow(uid, sub, btns, open) {
   row.className = 'fr-row'; row.dataset.uid = uid;
   who.className = 'fr-who'; if (open) { who.type = 'button'; who.addEventListener('click', open); }
   tx.className = 'fr-tx'; b.textContent = p.name || ''; s.textContent = sub || '';
-  tx.append(b, s); who.append(frAvEl(p), tx); row.append(who, ...btns);
+  const nm = document.createElement('span'); nm.className = 'fr-nm'; nm.append(b);
+  if (p.title) { const tg = document.createElement('i'); tg.className = 'ttl-tag sm'; ttlTag(tg, p.title); nm.append(tg); }   // the title they wear
+  tx.append(nm, s); who.append(frAvEl(p), tx); row.append(who, ...btns);
   return row;
 }
 function frBtn(text, cls, fn) {
@@ -5651,7 +5722,7 @@ function frCardUI() {
   const p = frProf(frCardUid), f = frMine() && frMine().friends.find(x => x.uid === frCardUid);
   if (!p || !f) { $('#frcard').hidden = true; return; }
   $('#frc-av').replaceWith(Object.assign(frAvEl(p, true), { id: 'frc-av' }));
-  $('#frc-name').textContent = p.name; $('#frc-seen').textContent = frSeen(p.seen);
+  $('#frc-name').textContent = p.name; $('#frc-seen').textContent = frSeen(p.seen); ttlTag($('#frc-ttl'), p.title | 0);
   $('#frc-games').textContent = numTxt(Object.values(p.plays || {}).reduce((t, n) => t + n, 0));
   const sent = frSentToday(f), hb = $('#btn-frc-heart');
   hb.classList.toggle('sent', sent); hb.disabled = sent;
@@ -5680,6 +5751,149 @@ $('#btn-frc-drop').addEventListener('click', async () => {   // twice to unfrien
   $('#frcard').hidden = true;
 });
 $('#btn-frc-close').addEventListener('click', () => { sfx('back'); clearTimeout(frDropT); $('#frcard').hidden = true; });
+
+// ---- titles: 50, from easy to hard, earned from the account's own records (games played, each game's count, bests, the
+// heroes, friends, invites, the weekly rankings' places); once earned they stay. Kept with the wallet (ttl: { got: the
+// numbers earned, on: the one worn, rk: the best weekly place, w1: weekly 1sts }). The one worn shows over the name (profile,
+// friend card, friends list) and adds its number x 0.2% to every game's score at its end (with the hero's, heroScore)
+const TTL_PCT = 0.2;
+const TTL_T = [
+  { k: 'plays', n: 1, ko: '숲 새내기', en: 'Forest Newbie' }, { k: 'fr', n: 1, ko: '첫 친구', en: 'First Friend' },
+  { k: 'kinds', n: 1, c: 3, ko: '호기심', en: 'Curious' }, { k: 'plays', n: 10, ko: '숲 산책러', en: 'Forest Stroller' },
+  { k: 'inv', n: 1, ko: '초대장', en: 'Invitation' }, { k: 'kinds', n: 1, c: 12, ko: '숲 구경꾼', en: 'Sightseer' },
+  { k: 'plays', n: 50, ko: '숲 단골', en: 'Regular' }, { k: 'hero', c: 1, L: 100, ko: '첫 진화', en: 'First Evolution' },
+  { k: 'score', c: 3, x: 1, ko: '도전자', en: 'Challenger' }, { k: 'plays', n: 100, ko: '숲 탐험가', en: 'Explorer' },
+  { k: 'fr', n: 10, ko: '마당발', en: 'Social Butterfly' }, { k: 'rk', p: 10, ko: '순위권', en: 'Ranked' },
+  { k: 'kinds', n: 10, c: 12, ko: '만능 재주꾼', en: 'All-Rounder' }, { k: 'one', n: 100, ko: '한 우물', en: 'Devoted' },
+  { k: 'stat', g: 'block', n: 30000, ko: '숲속 목수', en: 'Forest Carpenter' }, { k: 'stat', g: 'acorn', n: 3000, ko: '도토리 부자', en: 'Acorn Tycoon' },
+  { k: 'stat', g: 'stairs', n: 10000, ko: '하늘 계단', en: 'Sky Climber' }, { k: 'stat', g: 'merge', n: 3000, ko: '과일 장인', en: 'Fruit Artisan' },
+  { k: 'stat', g: 'pebble', n: 5000, ko: '물수제비 달인', en: 'Stone Skipper' }, { k: 'stat', g: 'mushroom', n: 1000, ko: '버섯 수집가', en: 'Mushroom Picker' },
+  { k: 'stat', g: 'owlpost', n: 5000, ko: '숲속 집배원', en: 'Forest Courier' }, { k: 'stat', g: 'chameleon', n: 1000, ko: '매의 눈', en: 'Eagle Eye' },
+  { k: 'stat', g: 'beaver', n: 1000, ko: '다리 건축가', en: 'Bridge Builder' }, { k: 'stat', g: 'hedgehog', n: 3000, ko: '가시 명사수', en: 'Quill Marksman' },
+  { k: 'stat', g: 'caterpillar', n: 30000, ko: '잎사귀 먹보', en: 'Leaf Glutton' }, { k: 'stat', g: 'cups', n: 500, ko: '눈썰미 여우', en: 'Sharp-Eyed Fox' },
+  { k: 'hero', c: 1, L: 200, ko: '조련사', en: 'Trainer' }, { k: 'score', c: 6, x: 1, ko: '꼬마 고수', en: 'Rising Star' },
+  { k: 'plays', n: 300, ko: '숲 지킴이', en: 'Forest Keeper' }, { k: 'rk', p: 3, ko: '시상대', en: 'Podium' },
+  { k: 'hero', c: 3, L: 200, ko: '진화 수집가', en: 'Evolution Collector' }, { k: 'score', c: 12, x: 1, ko: '미션 달인', en: 'Quest Master' },
+  { k: 'fr', n: 30, ko: '인기쟁이', en: 'Popular' }, { k: 'plays', n: 1000, ko: '숲 마니아', en: 'Forest Maniac' },
+  { k: 'kinds', n: 50, c: 12, ko: '올라운더', en: 'Jack of All Games' }, { k: 'rk', p: 1, ko: '주간 챔피언', en: 'Weekly Champion' },
+  { k: 'hero', c: 1, L: 500, ko: '최종 진화', en: 'Fully Evolved' }, { k: 'one', n: 500, ko: '한 우물 장인', en: 'Devoted Master' },
+  { k: 'score', c: 6, x: 3, ko: '고수', en: 'Expert' }, { k: 'inv', n: 10, ko: '초대왕', en: 'Invite King' },
+  { k: 'fr', n: 50, ko: '핵인싸', en: 'Superstar' }, { k: 'plays', n: 3000, ko: '숲의 전설', en: 'Forest Legend' },
+  { k: 'one', n: 1000, ko: '한 우물 명인', en: 'Grand Devotee' }, { k: 'w1', n: 3, ko: '챔피언 3관왕', en: 'Triple Champion' },
+  { k: 'hero', c: 6, L: 500, ko: '진화 마스터', en: 'Evolution Master' }, { k: 'score', c: 12, x: 3, ko: '숲의 달인', en: 'Forest Virtuoso' },
+  { k: 'kinds', n: 300, c: 12, ko: '숲 백과사전', en: 'Forest Encyclopedia' }, { k: 'hero', c: 12, L: 500, ko: '숲의 조련왕', en: 'Beast King' },
+  { k: 'plays', n: 10000, ko: '숲의 주인', en: 'Lord of the Forest' }, { k: 'all', ko: '숲의 왕', en: 'Forest Monarch' }];
+const TTL_N = TTL_T.length;
+const ttlName = n => (TTL_T[n - 1] ? TTL_T[n - 1][LANG === 'ko' ? 'ko' : 'en'] : '');
+const ttlTier = n => Math.min(5, Math.ceil(n / 10));
+const ttlPctOf = n => (Math.round(n * TTL_PCT * 10) / 10).toFixed(1);
+function ttlData(w = WAL) {
+  const t = (w && w.ttl) || {};
+  return { got: Array.isArray(t.got) ? t.got.filter(n => Number.isInteger(n) && n >= 1 && n <= TTL_N) : [], on: t.on | 0, rk: t.rk | 0, w1: t.w1 | 0 };
+}
+const ttlOn = () => { const t = ttlData(); return t.got.includes(t.on) ? t.on : 0; };
+const ttlPct = () => ttlOn() * TTL_PCT;
+// what the checks read, once a check (the counts sit on the phone too: read once, not per title)
+function ttlNow() {
+  const plays = {}, stats = {}, best = {}, hero = {};
+  for (const g of HERO_LIST) { plays[g] = pstPlays(g); stats[g] = pstStat(g); hero[g] = heroLv(g); }
+  for (const [g, f] of PROF_GAMES) best[g] = f() || 0;
+  const m = frMine();
+  return { plays, stats, best, hero, fr: m ? m.friends.length : 0, inv: invN || 0, t: ttlData() };
+}
+// a title's progress: [done so far, needed]
+function ttlProg(T, o, got) {
+  const P = Object.values(o.plays), count = f => HERO_LIST.filter(f).length;
+  switch (T.k) {
+    case 'plays': return [P.reduce((a, b) => a + b, 0), T.n];
+    case 'kinds': return [count(g => o.plays[g] >= T.n), T.c];
+    case 'one': return [Math.max(0, ...P), T.n];
+    case 'stat': return [o.stats[T.g] || 0, T.n];
+    case 'score': return [count(g => o.best[g] >= MIS_SCORE[g] * T.x), T.c];
+    case 'hero': return [count(g => o.hero[g] >= T.L), T.c];
+    case 'fr': return [o.fr, T.n];
+    case 'inv': return [o.inv, T.n];
+    case 'rk': return [o.t.rk && o.t.rk <= T.p ? 1 : 0, 1];
+    case 'w1': return [o.t.w1, T.n];
+    default: return [[...got].filter(n => n !== TTL_N).length, TTL_N - 1];   // all the others
+  }
+}
+function ttlCond(T) {
+  const N = (T.n || 0).toLocaleString(), ko = LANG === 'ko', gm = g => tr(g === 'block' ? 'blockGame' : g);
+  switch (T.k) {
+    case 'plays': return ko ? (T.n === 1 ? '아무 게임이나 1판 하기' : `모든 게임 합쳐 ${N}판 하기`) : (T.n === 1 ? 'Play any game' : `Play ${N} games in all`);
+    case 'kinds': return T.c < 12 ? (ko ? `서로 다른 게임 ${T.c}개 해 보기` : `Play ${T.c} different games`)
+      : T.n === 1 ? (ko ? '12개 게임 모두 해 보기' : 'Play all 12 games') : (ko ? `12개 게임 모두 ${N}판씩 하기` : `Play every game ${N} times`);
+    case 'one': return ko ? `한 게임만 ${N}판 하기` : `Play one game ${N} times`;
+    case 'stat': return `${gm(T.g)}: ${tr(PST_STAT[T.g])} ${N}`;
+    case 'score': return ko ? `${T.c === 12 ? '12개 게임 모두' : `게임 ${T.c}개`} 최고 기록이 일일 미션 점수${T.x > 1 ? `의 ${T.x}배` : ''} 넘기`
+      : `Beat the daily quest score${T.x > 1 ? ` x${T.x}` : ''} in ${T.c === 12 ? 'all 12 games' : `${T.c} games`}`;
+    case 'hero': return T.c === 12 ? (ko ? '캐릭터 12마리 모두 최종 진화' : 'Fully evolve all 12 heroes')
+      : ko ? `캐릭터 ${T.c}마리 ${T.L >= HERO_MAX ? '최종 진화' : `${heroStage(T.L)}단계 진화`}` : `${T.c === 1 ? 'A hero' : `${T.c} heroes`} ${T.L >= HERO_MAX ? 'fully evolved' : `at stage ${heroStage(T.L)}`}`;
+    case 'fr': return ko ? `친구 ${N}명` : `Have ${N} friend${T.n > 1 ? 's' : ''}`;
+    case 'inv': return ko ? `친구 ${N}명 초대하기` : `Invite ${N} friend${T.n > 1 ? 's' : ''}`;
+    case 'rk': return T.p === 1 ? (ko ? '주간 순위 1위 하기' : 'Finish a week 1st') : (ko ? `주간 순위 ${T.p}위 안에 들기` : `Finish a week in the top ${T.p}`);
+    case 'w1': return ko ? `주간 순위 1위 ${N}번 하기` : `Finish a week 1st ${N} times`;
+    default: return ko ? `다른 칭호 ${TTL_N - 1}개 모두 얻기` : `Earn the other ${TTL_N - 1} titles`;
+  }
+}
+// what has been reached and is not earned yet: earned now (a toast says so), kept with the wallet
+function ttlCheck() {
+  if (!ME || walOwner !== ME.uid) return;   // the account's wallet in hand
+  const o = ttlNow(), got = new Set(o.t.got), fresh = [];
+  for (let pass = 0; pass < 2; pass++) {   // (the last: the others, earned in the first pass too)
+    TTL_T.forEach((T, i) => { const n = i + 1; if (got.has(n)) return; const [a, b] = ttlProg(T, o, got); if (a >= b) { got.add(n); fresh.push(n); } });
+  }
+  if (!fresh.length) return;
+  walletPut(w => { w.ttl = { ...ttlData(w), got: [...got].sort((a, b) => a - b) }; });
+  toast(fresh.length === 1 ? tr('ttlGot', ttlName(fresh[0])) : tr('ttlGotMany', fresh.length), 2400);
+  ttlUI(); profTtlUI();
+}
+function ttlTag(el, n) {   // a title's tag (n 0: hidden)
+  el.hidden = !n;
+  if (n) { el.className = el.className.replace(/\s*\bt\d\b/g, '') + ' t' + ttlTier(n); el.textContent = ttlName(n); }
+}
+function profTtlUI() {
+  ttlTag($('#prof-ttl'), ttlOn());
+  $('#prof-ttl-n').textContent = tr('ttlGotN', ttlData().got.length);
+}
+function ttlOpen() { ttlCheck(); $('#titles').hidden = false; ttlUI(); $('#ttl-list').scrollTop = 0; }
+function ttlUI() {
+  if ($('#titles').hidden) return;
+  const t = ttlData(), on = ttlOn(), o = ttlNow(), got = new Set(t.got), head = $('#ttl-on');
+  head.className = 'ttl-tag' + (on ? ' t' + ttlTier(on) : ' none'); head.hidden = false; head.textContent = on ? ttlName(on) : tr('ttlNone');
+  $('#ttl-score').textContent = tr('ttlScore', ttlPctOf(on)); $('#ttl-n').textContent = tr('ttlGotN', t.got.length);
+  const list = $('#ttl-list'), top = list.scrollTop;
+  list.replaceChildren(...TTL_T.map((T, i) => {
+    const n = i + 1, has = got.has(n), row = document.createElement('button');
+    row.type = 'button'; row.className = 'ttl-row' + (has ? (n === on ? ' on' : '') : ' lock'); row.dataset.n = n;
+    const no = document.createElement('span'); no.className = 'ttl-no t' + ttlTier(n); no.textContent = n;
+    const tx = document.createElement('span'), b = document.createElement('b'), c = document.createElement('small');
+    tx.className = 'ttl-tx'; b.textContent = ttlName(n); c.textContent = ttlCond(T); tx.append(b, c);
+    if (!has) {   // how far along
+      const [a, need] = ttlProg(T, o, got), bar = document.createElement('span'), tr2 = document.createElement('i'), fill = document.createElement('i'), em = document.createElement('em');
+      bar.className = 'ttl-bar'; fill.style.width = Math.min(100, (a / need) * 100).toFixed(1) + '%'; tr2.append(fill);
+      em.textContent = `${numTxt(Math.min(a, need))}/${numTxt(need)}`; bar.append(tr2, em); tx.append(bar);
+    }
+    const end = document.createElement('span'), pct = document.createElement('span');
+    end.className = 'ttl-end'; pct.className = 'ttl-pct'; pct.textContent = '+' + ttlPctOf(n) + '%'; end.append(pct);
+    if (has && n === on) { const w = document.createElement('i'); w.className = 'ttl-worn'; w.textContent = tr('ttlWorn'); end.append(w); }
+    row.append(no, tx, end);
+    return row;
+  }));
+  list.scrollTop = top;
+}
+$('#ttl-list').addEventListener('click', e => {
+  const row = e.target.closest('.ttl-row');
+  if (!row) return;
+  const n = +row.dataset.n;
+  if (!ttlData().got.includes(n)) { sfx('back'); return; }
+  sfx('pick');
+  walletPut(w => { const t = ttlData(w); w.ttl = { ...t, on: ttlOn() === n ? 0 : n }; });   // tapped again: taken off
+  ttlUI(); profTtlUI();
+});
+$('#btn-prof-ttl').addEventListener('click', () => { sfx('pick'); ttlOpen(); });
+$('#btn-ttl-close').addEventListener('click', () => { sfx('back'); $('#titles').hidden = true; });
 
 // ---- the heroes: one at a time (arrows or a swipe), its five stages, its upgrade
 let heroI = 0;
@@ -11352,7 +11566,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
