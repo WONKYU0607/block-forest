@@ -6,7 +6,7 @@
 <title>미니게임 포레스트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&display=swap">
 <style>
 /* Layout: one-screen wood workshop. Engraved score bar on top, a board of small wooden cubes over dark planks, the intake strip and tray below. Menus are wood panels floating over everything. */
 :root {
@@ -677,48 +677,79 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 #frcard { z-index: 47; }
 /* titles: the worn one over the name (a tag coloured by its tier: 1-10, 11-20, ... 41-50), the titles screen (over the profile) */
 #titles { z-index: 46; }
-.ttl-tag { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 0 8px; border: 2px solid var(--ol); border-radius: 999px; font-family: 'Do Hyeon', sans-serif; font-style: normal;
-  font-size: 13px; line-height: 18px; color: var(--ol); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; background: #fffaf0; }
+/* ---- the titles' look (gems): a tier a colour set (--tl light, --tc main, --td dark): 1-10 emerald, 11-20 sapphire,
+   21-30 amethyst, 31-40 topaz, 41-50 ruby. The number on a cut gem, the name in the titles' lettering (--ttlf; --ttlb the
+   small writing), a candy banner with a gem over a name. Every row the same height, its parts in the same columns ---- */
+:root { --ttlf: 'Jua', 'Do Hyeon', sans-serif; --ttlb: 'Jua', 'Do Hyeon', sans-serif; }
+.t1 { --tl: #d2f9b8; --tc: #4cc75c; --td: #1d7a33; }
+.t2 { --tl: #d3e9ff; --tc: #3f8ff0; --td: #1c4ea6; }
+.t3 { --tl: #efdcff; --tc: #a062f2; --td: #5a28a8; }
+.t4 { --tl: #ffe6c0; --tc: #ff9a2e; --td: #b0540a; }
+.t5 { --tl: #fff4a6; --tc: #ff5f86; --td: #a8123e; }
+.ttl-row.lock { --tl: #f3eee4; --tc: #cbbfa8; --td: #8f826b; }   /* (over the tier's colours) */
+/* the banner over a name */
+.ttl-tag { position: relative; display: inline-block; max-width: 100%; box-sizing: border-box; height: 22px; padding: 0 10px 0 23px; border: 2px solid var(--ol); border-radius: 999px;
+  font-family: var(--ttlf); font-style: normal; font-weight: 400; font-size: 13.5px; line-height: 18px; color: #fff; -webkit-text-stroke: 3.5px var(--ol); paint-order: stroke fill; letter-spacing: 0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; box-shadow: 0 2px 0 var(--ol);
+  background: linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.5)) 50% 12% / calc(100% - 14px) 28% no-repeat, linear-gradient(var(--tl), var(--tc) 60%, var(--td)); }
 .ttl-tag[hidden] { display: none; }   /* (the class's display would show a hidden one) */
-.ttl-tag.t1 { background: #c9f2a6; } .ttl-tag.t2 { background: #bfe1ff; } .ttl-tag.t3 { background: #e6d4ff; } .ttl-tag.t4 { background: #ffd3a6; } .ttl-tag.t5 { background: linear-gradient(#fff3ad, #ffc93c); }
-.ttl-tag.none { background: #efe6d2; color: var(--bark); }
-.ttl-tag.sm { flex: 0 1 auto; min-width: 0; padding: 0 6px; border-width: 1.5px; font-size: 11px; line-height: 15px; }
+.ttl-tag::before { content: ''; position: absolute; left: 5px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; box-sizing: border-box; border: 1.5px solid var(--ol); border-radius: 2px; transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff 0 24%, var(--tl) 25% 42%, var(--tc) 43% 72%, var(--td) 73%); }
+.ttl-tag.none { padding-left: 12px; background: #efe6d2; color: var(--bark); -webkit-text-stroke: 0; box-shadow: none; }
+.ttl-tag.none::before { display: none; }
+.ttl-tag.sm { flex: 0 1 auto; min-width: 0; height: 18px; padding: 0 7px 0 18px; border-width: 1.5px; font-size: 11.5px; line-height: 15px; -webkit-text-stroke: 3px var(--ol); box-shadow: 0 1.5px 0 var(--ol); }
+.ttl-tag.sm::before { left: 4px; width: 9px; height: 9px; margin-top: -4.5px; border-width: 1.2px; }
+.ttl-head .ttl-tag { flex: 0 1 auto; min-width: 0; height: 32px; padding: 0 14px 0 33px; border-width: 2.5px; font-size: 18px; line-height: 27px; -webkit-text-stroke: 4.5px var(--ol); box-shadow: 0 3px 0 var(--ol); }
+.ttl-head .ttl-tag::before { left: 8px; width: 15px; height: 15px; margin-top: -7.5px; border-width: 2px; }
+.ttl-head .ttl-tag.none { padding-left: 14px; }
+/* the titles screen: its writing in the titles' lettering */
+#titles .ttl-head, #titles .ttl-note { font-family: var(--ttlb); }
+.ttl-sum small { font-family: var(--ttlb); }
+.ttl-sum b { font-family: var(--ttlf) !important; }
+.ttl-row { flex: none; position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 76px; margin: 0; padding: 0 10px 0 8px; box-sizing: border-box; appearance: none; text-align: left; color: var(--ol); cursor: pointer;
+  background: linear-gradient(100deg, color-mix(in srgb, var(--tl) 85%, #fff) 0%, #fffaf0 55%); border: 3px solid var(--ol); border-radius: 16px; box-shadow: 0 3px 0 var(--ol); font: inherit; }
+.ttl-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
+.ttl-row.lock { cursor: default; box-shadow: none; background: #ece4d4; }
+.ttl-row.lock:active { transform: none; }
+.ttl-row.on { background: linear-gradient(100deg, var(--tl) 0%, #fff3c4 60%); box-shadow: 0 3px 0 var(--ol), inset 0 0 0 3px var(--tc); }
+.ttl-no { flex: none; position: relative; z-index: 0; width: 46px; height: 50px; display: grid; place-items: center; filter: drop-shadow(0 2px 0 var(--ol)); }
+.ttl-no::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ol); clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); }
+.ttl-no b { display: grid; place-items: center; width: 38px; height: 42px; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
+  background: linear-gradient(160deg, rgba(255,255,255,0.85) 0 18%, transparent 19%), conic-gradient(from 0deg at 50% 50%, var(--tl), var(--tc), var(--td), var(--tc), var(--tl), var(--tc), var(--tl));
+  font-family: var(--ttlf); font-weight: 400; font-size: 18px; line-height: 1; color: #fff; -webkit-text-stroke: 4.5px var(--ol); paint-order: stroke fill; }
+.ttl-tx { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+.ttl-tx b { display: block; height: 25px; font-family: var(--ttlf); font-weight: 400; font-size: 21px; line-height: 25px; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; letter-spacing: 0.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttl-tx small { display: block; height: 16px; font-family: var(--ttlb); font-size: 13.5px; line-height: 16px; color: var(--bark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttl-row.lock .ttl-tx b { color: #ece4d6; }
+/* the bar: one width on every row, the count written on it (a count beside it took the bar's room, more the longer the number) */
+.ttl-bar { position: relative; display: block; height: 16px; }
+.ttl-bar > i { display: block; height: 16px; box-sizing: border-box; border: 2px solid var(--ol); border-radius: 8px; background: #fff; overflow: hidden; }
+.ttl-bar > i > i { display: block; height: 100%; background: linear-gradient(rgba(255,255,255,0.45), rgba(255,255,255,0.45)) 0 2px / 100% 3px no-repeat, linear-gradient(var(--tl), var(--tc)); }
+.ttl-row.lock .ttl-bar > i > i { background: linear-gradient(rgba(255,255,255,0.45), rgba(255,255,255,0.45)) 0 2px / 100% 3px no-repeat, linear-gradient(#a9ef7c, #5cc23f); }
+.ttl-bar em { position: absolute; left: 6px; right: 6px; top: 0; display: block; height: 16px; text-align: center; font-style: normal; font-family: var(--ttlb); font-size: 11.5px; line-height: 16px;
+  color: #fff; -webkit-text-stroke: 3px var(--ol); paint-order: stroke fill; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; }
+.ttl-end { flex: none; width: 66px; display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+.ttl-pct { display: block; box-sizing: border-box; height: 24px; border: 2.5px solid var(--ol); border-radius: 999px; box-shadow: 0 2px 0 var(--ol); text-align: center;
+  background: linear-gradient(rgba(255,255,255,0.45), rgba(255,255,255,0.45)) 50% 14% / calc(100% - 12px) 26% no-repeat, linear-gradient(var(--tl), var(--tc) 60%, var(--td));
+  font-family: var(--ttlf); font-size: 15px; line-height: 19px; color: #fff; -webkit-text-stroke: 4px var(--ol); paint-order: stroke fill; }
+.ttl-row.lock .ttl-pct { box-shadow: none; }
+.ttl-worn { display: flex; align-items: center; justify-content: center; gap: 2px; height: 20px; box-sizing: border-box; font-family: var(--ttlf); font-style: normal; font-size: 12.5px; line-height: 16px;
+  border: 2px solid var(--ol); border-radius: 999px; background: linear-gradient(#a9ef7c, #5cc23f); color: #fff; -webkit-text-stroke: 3px var(--ol); paint-order: stroke fill; }
+.ttl-worn::before { content: ''; flex: none; width: 11px; height: 11px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.4 4.8 9 10 3' fill='none' stroke='%232b1a0e' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M2 6.4 4.8 9 10 3' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .prof-who { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .prof-me .prof-who b { flex: none; width: 100%; }
 .frc-who .ttl-tag { align-self: flex-start; margin-bottom: 2px; }
 .prof-ttl + .prof-fr { margin-top: 8px; }
 .fr-nm { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .fr-nm b { flex: 0 1 auto; min-width: 0; }
-.ttl-card { width: min(100%, 380px); max-height: calc(100dvh - 60px); display: flex; flex-direction: column; }
+.ttl-card { width: min(100%, 380px); min-width: 0; max-height: calc(100dvh - 60px); display: flex; flex-direction: column; }   /* (min-width 0: the panel's width not pushed out by a long title at full size, so the fit measures the width it ends at) */
 .ttl-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; }
-.ttl-head .ttl-tag { flex: 0 1 auto; min-width: 0; font-size: 16px; line-height: 24px; padding: 0 12px; }
 .ttl-sum { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-family: 'Do Hyeon', sans-serif; }
 .ttl-sum small { font-size: 13px; color: var(--bark); }
 .ttl-sum b { font-family: var(--num); font-weight: 400; font-size: 18px; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; }
 .ttl-note { flex: none; margin: 8px 2px; font-size: 13px; word-break: keep-all; text-wrap: balance; }
 .ttl-list { flex: 1 1 auto; min-height: 140px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 7px; padding: 2px 2px 6px; margin: 0 -2px 10px; }
-.ttl-row { flex: none; display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 6px 8px; box-sizing: border-box; appearance: none; text-align: left; color: var(--ol); cursor: pointer;
-  background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; box-shadow: 0 3px 0 var(--ol); font: inherit; }
-.ttl-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
-.ttl-row.on { background: #fff1c2; }
-.ttl-row.lock { background: #efe6d2; box-shadow: none; cursor: default; }
-.ttl-row.lock:active { transform: none; }
-.ttl-no { flex: none; width: 30px; height: 30px; box-sizing: border-box; display: grid; place-items: center; border: 2.5px solid var(--ol); border-radius: 50%;
-  font-family: var(--num); font-size: 14px; color: #fff; -webkit-text-stroke: 3.5px var(--ol); paint-order: stroke fill; }
-.ttl-no.t1 { background: #6ccf4f; } .ttl-no.t2 { background: #4f9df0; } .ttl-no.t3 { background: #a070e8; } .ttl-no.t4 { background: #ff9a3c; } .ttl-no.t5 { background: #ffc21a; }
-.ttl-row.lock .ttl-no { background: #cdbfa3; }
-.ttl-tx { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ttl-tx b { font-family: 'Do Hyeon', sans-serif; font-weight: 400; font-size: 17px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ttl-tx small { font-family: 'Do Hyeon', sans-serif; font-size: 12px; line-height: 1.25; color: var(--bark); word-break: keep-all; }
-.ttl-row.lock .ttl-tx b { color: #6d5a43; }
-.ttl-bar { display: flex; align-items: center; gap: 6px; }
-.ttl-bar > i { flex: 1 1 0; height: 8px; box-sizing: border-box; border: 2px solid var(--ol); border-radius: 6px; background: #fff; overflow: hidden; }
-.ttl-bar > i > i { display: block; height: 100%; background: #8fe063; }
-.ttl-bar em { flex: none; font-style: normal; font-family: var(--num); font-size: 12px; color: var(--bark); }
-.ttl-end { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-.ttl-pct { font-family: var(--num); font-size: 16px; color: #2f7d1f; }
-.ttl-row.lock .ttl-pct { color: #a8957a; }
-.ttl-worn { font-family: 'Do Hyeon', sans-serif; font-style: normal; font-size: 12px; line-height: 16px; padding: 0 7px; border: 2px solid var(--ol); border-radius: 999px; background: #8fe063; }
 .prof-fr { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 0; padding: 6px 10px; box-sizing: border-box; appearance: none; cursor: pointer;
   background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; box-shadow: 0 3px 0 var(--ol); color: var(--ol); }
 .prof-fr:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
@@ -1734,7 +1765,7 @@ const STR = {
     delFail: '지우지 못했어요. 다시 해 주세요', delOff: '인터넷 연결을 확인하고 다시 해 주세요', privacy: '개인정보처리방침', terms: '이용약관',
     titles: '칭호', ttlNone: '칭호 없음', ttlGotN: n => `${n}/50`, ttlNote: '칭호를 달면 그 퍼센트만큼 모든 게임 점수가 올라요',
     ttlGot: t => `칭호를 얻었어요: ${t}`, ttlGotMany: n => `칭호 ${n}개를 얻었어요`, ttlBonus: p => `칭호 보너스 +${p}%`, bonusBoth: (h, t) => `캐릭터 +${h}% · 칭호 +${t}%`,
-    ttlWorn: '다는 중', ttlScore: p => `점수 +${p}%`, ttlHave: '얻은 칭호',
+    ttlDone: '완료', ttlWorn: '다는 중', ttlScore: p => `점수 +${p}%`, ttlHave: '얻은 칭호',
     friends: '친구', frAddPh: '친구 닉네임', frAsk: '신청', frAsks: n => `받은 신청 ${n}`, frList: (n, m) => `친구 ${n}/${m}`, frWaiting: n => `보낸 신청 ${n}`,
     frAccept: '수락', frDecline: '거절', frCancel: '취소', frWait: '수락을 기다리는 중', frNone: '아직 친구가 없어요. 닉네임으로 친구 신청을 보내 보세요',
     frSent: n => `${n}님에게 친구 신청을 보냈어요`, frNow: n => `${n}님과 친구가 됐어요`, frNoName: '그런 닉네임은 없어요', frSelf: '내 닉네임이에요',
@@ -1801,7 +1832,7 @@ const STR = {
     delFail: 'Could not delete. Please try again', delOff: 'Check your connection and try again', privacy: 'Privacy policy', terms: 'Terms',
     titles: 'Titles', ttlNone: 'No title', ttlGotN: n => `${n}/50`, ttlNote: 'Wear a title you have earned, and every game score goes up by its percent',
     ttlGot: t => `New title: ${t}`, ttlGotMany: n => `${n} new titles`, ttlBonus: p => `Title bonus +${p}%`, bonusBoth: (h, t) => `Hero +${h}% · Title +${t}%`,
-    ttlWorn: 'Wearing', ttlScore: p => `Score +${p}%`, ttlHave: 'Earned',
+    ttlDone: 'Done', ttlWorn: 'Wearing', ttlScore: p => `Score +${p}%`, ttlHave: 'Earned',
     friends: 'Friends', frAddPh: "Friend's nickname", frAsk: 'Add', frAsks: n => `Requests ${n}`, frList: (n, m) => `Friends ${n}/${m}`, frWaiting: n => `Sent ${n}`,
     frAccept: 'Accept', frDecline: 'Decline', frCancel: 'Cancel', frWait: 'Waiting for an answer', frNone: 'No friends yet. Send a request by nickname',
     frSent: n => `Friend request sent to ${n}`, frNow: n => `You and ${n} are friends now`, frNoName: 'No player has that nickname', frSelf: "That's your nickname",
@@ -5818,23 +5849,27 @@ function ttlProg(T, o, got) {
     default: return [[...got].filter(n => n !== TTL_N).length, TTL_N - 1];   // all the others
   }
 }
-function ttlCond(T) {
-  const N = (T.n || 0).toLocaleString(), ko = LANG === 'ko', gm = g => tr(g === 'block' ? 'blockGame' : g);
+const TTL_STAT = {   // a game's count as a goal: [ko, en] (N: the number)
+  block: ['블록 N개 깨기', 'Break N blocks'], acorn: ['도토리 N개 받기', 'Catch N acorns'], stairs: ['계단 N칸 오르기', 'Climb N steps'],
+  merge: ['과일 N번 합치기', 'Merge N times'], pebble: ['조약돌로 N개 깨기', 'Break N with pebbles'], mushroom: ['바구니 N개 채우기', 'Fill N baskets'],
+  owlpost: ['물건 N개 배달', 'Deliver N items'], chameleon: ['카멜레온 N마리 찾기', 'Find N chameleons'], beaver: ['다리 N개 건너기', 'Cross N bridges'],
+  hedgehog: ['가시 N개 꽂기', 'Stick N quills'], caterpillar: ['잎 N장 먹기', 'Eat N leaves'], cups: ['컵 N번 맞히기', 'Guess right N times'] };
+function ttlCond(T) {   // what a title asks, in a short line
+  const N = (T.n || 0).toLocaleString(), ko = LANG === 'ko', s = (k, e) => (ko ? k : e), pl = (n, w) => `${w}${n > 1 ? 's' : ''}`;
   switch (T.k) {
-    case 'plays': return ko ? (T.n === 1 ? '아무 게임이나 1판 하기' : `모든 게임 합쳐 ${N}판 하기`) : (T.n === 1 ? 'Play any game' : `Play ${N} games in all`);
-    case 'kinds': return T.c < 12 ? (ko ? `서로 다른 게임 ${T.c}개 해 보기` : `Play ${T.c} different games`)
-      : T.n === 1 ? (ko ? '12개 게임 모두 해 보기' : 'Play all 12 games') : (ko ? `12개 게임 모두 ${N}판씩 하기` : `Play every game ${N} times`);
-    case 'one': return ko ? `한 게임만 ${N}판 하기` : `Play one game ${N} times`;
-    case 'stat': return `${gm(T.g)}: ${tr(PST_STAT[T.g])} ${N}`;
-    case 'score': return ko ? `${T.c === 12 ? '12개 게임 모두' : `게임 ${T.c}개`} 최고 기록이 일일 미션 점수${T.x > 1 ? `의 ${T.x}배` : ''} 넘기`
-      : `Beat the daily quest score${T.x > 1 ? ` x${T.x}` : ''} in ${T.c === 12 ? 'all 12 games' : `${T.c} games`}`;
-    case 'hero': return T.c === 12 ? (ko ? '캐릭터 12마리 모두 최종 진화' : 'Fully evolve all 12 heroes')
-      : ko ? `캐릭터 ${T.c}마리 ${T.L >= HERO_MAX ? '최종 진화' : `${heroStage(T.L)}단계 진화`}` : `${T.c === 1 ? 'A hero' : `${T.c} heroes`} ${T.L >= HERO_MAX ? 'fully evolved' : `at stage ${heroStage(T.L)}`}`;
-    case 'fr': return ko ? `친구 ${N}명` : `Have ${N} friend${T.n > 1 ? 's' : ''}`;
-    case 'inv': return ko ? `친구 ${N}명 초대하기` : `Invite ${N} friend${T.n > 1 ? 's' : ''}`;
-    case 'rk': return T.p === 1 ? (ko ? '주간 순위 1위 하기' : 'Finish a week 1st') : (ko ? `주간 순위 ${T.p}위 안에 들기` : `Finish a week in the top ${T.p}`);
-    case 'w1': return ko ? `주간 순위 1위 ${N}번 하기` : `Finish a week 1st ${N} times`;
-    default: return ko ? `다른 칭호 ${TTL_N - 1}개 모두 얻기` : `Earn the other ${TTL_N - 1} titles`;
+    case 'plays': return T.n === 1 ? s('아무 게임 1판', 'Play any game') : s(`모든 게임 합쳐 ${N}판`, `Play ${N} games`);
+    case 'kinds': return T.c < 12 ? s(`게임 ${T.c}종류 해 보기`, `Play ${T.c} kinds of game`) : T.n === 1 ? s('12개 게임 모두 해 보기', 'Play all 12 games') : s(`모든 게임 ${N}판씩`, `Every game ${N} times`);
+    case 'one': return s(`한 게임 ${N}판`, `One game ${N} times`);
+    case 'stat': return TTL_STAT[T.g][ko ? 0 : 1].replace('N', N);
+    case 'score': return T.c === 12 ? s(`모든 게임 미션 점수${T.x > 1 ? ` ${T.x}배` : ''}`, `Quest score${T.x > 1 ? ` x${T.x}` : ''} in all games`)
+      : s(`게임 ${T.c}개 미션 점수${T.x > 1 ? ` ${T.x}배` : ''}`, `Quest score${T.x > 1 ? ` x${T.x}` : ''} in ${T.c} games`);
+    case 'hero': return T.c === 12 ? s('캐릭터 모두 최종 진화', 'All heroes fully evolved')
+      : T.L >= HERO_MAX ? s(`캐릭터 ${T.c}마리 최종 진화`, `${T.c} ${pl(T.c, 'hero')} fully evolved`) : s(`캐릭터 ${T.c}마리 ${heroStage(T.L)}단계`, `${T.c} ${pl(T.c, 'hero')} at stage ${heroStage(T.L)}`);
+    case 'fr': return s(`친구 ${N}명`, `${N} ${pl(T.n, 'friend')}`);
+    case 'inv': return s(`친구 ${N}명 초대`, `Invite ${N} ${pl(T.n, 'friend')}`);
+    case 'rk': return T.p === 1 ? s('주간 순위 1위', 'Weekly rank 1st') : s(`주간 순위 ${T.p}위 안`, `Weekly rank top ${T.p}`);
+    case 'w1': return s(`주간 1위 ${N}번`, `Weekly 1st ${N} times`);
+    default: return s('다른 칭호 모두 얻기', 'Earn every other title');
   }
 }
 // what has been reached and is not earned yet: earned now (a toast says so), kept with the wallet
@@ -5857,7 +5892,13 @@ function profTtlUI() {
   ttlTag($('#prof-ttl'), ttlOn());
   $('#prof-ttl-n').textContent = tr('ttlGotN', ttlData().got.length);
 }
-function ttlOpen() { ttlCheck(); $('#titles').hidden = false; ttlUI(); $('#ttl-list').scrollTop = 0; }
+const TTL_FONTS = ['Jua'];   // (the titles' lettering: sizes are fitted once it has come)
+function ttlOpen() {
+  ttlCheck(); $('#titles').hidden = false; ttlUI(); $('#ttl-list').scrollTop = 0;
+  try { Promise.allSettled(TTL_FONTS.map(f => document.fonts.load(`20px "${f}"`, '칭호Ab0'))).then(ttlFit); document.fonts.ready.then(ttlFit); } catch (e) { /* old browsers */ }
+  setTimeout(ttlFit, 400); setTimeout(ttlFit, 1500);
+}
+try { document.fonts.addEventListener('loadingdone', ttlFit); } catch (e) { /* old browsers */ }
 function ttlUI() {
   if ($('#titles').hidden) return;
   const t = ttlData(), on = ttlOn(), o = ttlNow(), got = new Set(t.got), head = $('#ttl-on');
@@ -5866,22 +5907,38 @@ function ttlUI() {
   const list = $('#ttl-list'), top = list.scrollTop;
   list.replaceChildren(...TTL_T.map((T, i) => {
     const n = i + 1, has = got.has(n), row = document.createElement('button');
-    row.type = 'button'; row.className = 'ttl-row' + (has ? (n === on ? ' on' : '') : ' lock'); row.dataset.n = n;
-    const no = document.createElement('span'); no.className = 'ttl-no t' + ttlTier(n); no.textContent = n;
+    row.type = 'button'; row.className = `ttl-row t${ttlTier(n)}` + (has ? (n === on ? ' on' : '') : ' lock'); row.dataset.n = n;
+    const no = document.createElement('span'), face = document.createElement('b'); no.className = 'ttl-no'; face.textContent = n; no.append(face);
     const tx = document.createElement('span'), b = document.createElement('b'), c = document.createElement('small');
     tx.className = 'ttl-tx'; b.textContent = ttlName(n); c.textContent = ttlCond(T); tx.append(b, c);
-    if (!has) {   // how far along
-      const [a, need] = ttlProg(T, o, got), bar = document.createElement('span'), tr2 = document.createElement('i'), fill = document.createElement('i'), em = document.createElement('em');
+    {   // how far along (earned: full)
+      const [a, need] = has ? [1, 1] : ttlProg(T, o, got), bar = document.createElement('span'), tr2 = document.createElement('i'), fill = document.createElement('i'), em = document.createElement('em');
       bar.className = 'ttl-bar'; fill.style.width = Math.min(100, (a / need) * 100).toFixed(1) + '%'; tr2.append(fill);
-      em.textContent = `${numTxt(Math.min(a, need))}/${numTxt(need)}`; bar.append(tr2, em); tx.append(bar);
+      em.textContent = has ? tr('ttlDone') : `${numTxt(Math.min(a, need))}/${numTxt(need)}`; bar.append(tr2, em); tx.append(bar);
     }
     const end = document.createElement('span'), pct = document.createElement('span');
-    end.className = 'ttl-end'; pct.className = 'ttl-pct'; pct.textContent = '+' + ttlPctOf(n) + '%'; end.append(pct);
+    end.className = 'ttl-end'; pct.className = 'ttl-pct'; pct.textContent = '+' + ttlPctOf(n) + '%'; end.append(pct);   // (the tier's colours from the row)
     if (has && n === on) { const w = document.createElement('i'); w.className = 'ttl-worn'; w.textContent = tr('ttlWorn'); end.append(w); }
     row.append(no, tx, end);
     return row;
   }));
   list.scrollTop = top;
+  ttlFit();
+}
+// long names and lines: the lettering made smaller to fit, not cut (all back to their own size, all read, then all set: one
+// layout). Again as the lettering comes in (it comes in pieces, and a size worked out on the stand-in font is wrong)
+// the room the text has in it, to the part-pixel (the width as laid out, less padding and, where the width takes them in, the edges)
+function ttlRoom(e) {
+  const cs = getComputedStyle(e), f = k => parseFloat(cs[k]) || 0;
+  return f('width') - (cs.boxSizing === 'border-box' ? f('paddingLeft') + f('paddingRight') + f('borderLeftWidth') + f('borderRightWidth') : 0);
+}
+function ttlFit() {
+  if ($('#titles').hidden) return;
+  const fit = [...$('#ttl-list').querySelectorAll('.ttl-tx b, .ttl-tx small, .ttl-bar em'), $('#ttl-on')];
+  for (const e of fit) e.style.fontSize = '';
+  const rg = document.createRange();
+  const ws = fit.map(e => { rg.selectNodeContents(e); return [rg.getBoundingClientRect().width, ttlRoom(e), parseFloat(getComputedStyle(e).fontSize)]; });   // (both to the part-pixel: scrollWidth and clientWidth round off)
+  fit.forEach((e, i) => { const [sw, cw, fs] = ws[i]; if (sw > cw + 0.01) e.style.fontSize = Math.max(10, Math.floor((fs * cw / sw) * 0.97 * 2) / 2) + 'px'; });   // (a little under: no part-pixel left to cut)
 }
 $('#ttl-list').addEventListener('click', e => {
   const row = e.target.closest('.ttl-row');
@@ -11566,7 +11623,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
