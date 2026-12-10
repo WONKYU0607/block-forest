@@ -47,7 +47,8 @@ body {
   padding-block: 0;
   box-sizing: border-box;
 }
-#app { height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; }
+#app { height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }   /* (the phone's bars: status bar over the top, buttons' bar under the tray) */
 .hud {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -158,6 +159,7 @@ body {
   overflow-y: auto;
 }
 .overlay[hidden] { display: none; }
+:root { --card-h: calc(100dvh - max(16px, env(safe-area-inset-top, 0px)) - max(16px, env(safe-area-inset-bottom, 0px)) - 28px); }   /* a tall card's height: the room between the phone's bars (the overlay's padding) less its ribbon; was 100dvh - 60px, right only with no bars */
 .card {
   width: min(100%, 350px);
   box-sizing: border-box;
@@ -573,7 +575,7 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
   background: var(--wood); border: 4px solid var(--ol); border-radius: 18px; box-shadow: 0 6px 0 var(--ol); white-space: nowrap; font-family: var(--num); font-weight: 400; font-size: 28px; line-height: 1.1;
   color: #fff; -webkit-text-stroke: 7px var(--ol); paint-order: stroke fill; }
 .fs-card { position: absolute; left: 50%; transform: translateX(-50%); width: min(362px, calc(100vw - 28px)); top: calc(max(12px, env(safe-area-inset-top, 0px)) + 128px);
-  max-height: calc(100% - max(12px, env(safe-area-inset-top, 0px)) - 128px - 18px); overflow-y: auto; box-sizing: border-box; background: var(--cream); border: 4px solid var(--ol);
+  max-height: calc(100% - max(12px, env(safe-area-inset-top, 0px)) - 128px - max(18px, env(safe-area-inset-bottom, 0px))); overflow-y: auto; box-sizing: border-box; background: var(--cream); border: 4px solid var(--ol);
   border-radius: 26px; box-shadow: 0 7px 0 var(--ol), inset 0 0 0 6px #f0d9a8; padding: 16px 14px; color: var(--ol); font-family: 'Jua', 'Do Hyeon', sans-serif; overscroll-behavior: contain; }
 .fs-sub { margin: 0 0 10px; text-align: center; font-size: 14px; color: var(--bark); }
 .fs-wide { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; min-height: 56px; }
@@ -662,7 +664,7 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .hero-plus[hidden] { display: none; }
 @media (max-height: 680px) {
   .fs-sign { top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px); font-size: 23px; padding: 6px 22px 8px; }
-  .fs-card { top: calc(max(10px, env(safe-area-inset-top, 0px)) + 108px); max-height: calc(100% - max(10px, env(safe-area-inset-top, 0px)) - 108px - 12px); padding: 12px 12px; }
+  .fs-card { top: calc(max(10px, env(safe-area-inset-top, 0px)) + 108px); max-height: calc(100% - max(10px, env(safe-area-inset-top, 0px)) - 108px - max(12px, env(safe-area-inset-bottom, 0px))); padding: 12px 12px; }
   .fs-wide { min-height: 50px; margin-top: 10px; }
   .hero-skins { margin-bottom: 14px; }
 }
@@ -706,7 +708,7 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 #titles .ttl-head, #titles .ttl-note { font-family: var(--ttlb); }
 .ttl-sum small { font-family: var(--ttlb); }
 .ttl-sum b { font-family: var(--ttlf) !important; }
-.ttl-row { flex: none; position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 76px; margin: 0; padding: 0 10px 0 8px; box-sizing: border-box; appearance: none; text-align: left; color: var(--ol); cursor: pointer;
+.ttl-row { flex: none; position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 92px; margin: 0; padding: 0 10px 0 8px; box-sizing: border-box; appearance: none; text-align: left; color: var(--ol); cursor: pointer;
   background: linear-gradient(100deg, color-mix(in srgb, var(--tl) 85%, #fff) 0%, #fffaf0 55%); border: 3px solid var(--ol); border-radius: 16px; box-shadow: 0 3px 0 var(--ol); font: inherit; }
 .ttl-row:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
 .ttl-row.lock { cursor: default; box-shadow: none; background: #ece4d4; }
@@ -720,7 +722,7 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .ttl-tx { flex: 1 1 0; width: 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
 .ttl-tx b { display: block; height: 25px; font-family: var(--ttlf); font-weight: 400; font-size: 21px; line-height: 25px; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; letter-spacing: 0.01em;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ttl-tx small { display: block; height: 16px; font-family: var(--ttlb); font-size: 13.5px; line-height: 16px; color: var(--bark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttl-tx small { display: flex; align-items: center; height: 32px; font-family: var(--ttlb); font-size: 13.5px; line-height: 16px; color: var(--bark); word-break: keep-all; text-wrap: balance; overflow: hidden; }   /* (what it asks, said in full: two lines' room on every row, one line in the middle of it) */
 .ttl-row.lock .ttl-tx b { color: #ece4d6; }
 /* the bar: one width on every row, the count written on it (a count beside it took the bar's room, more the longer the number) */
 .ttl-bar { position: relative; display: block; height: 16px; }
@@ -743,7 +745,7 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .prof-ttl + .prof-fr { margin-top: 8px; }
 .fr-nm { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .fr-nm b { flex: 0 1 auto; min-width: 0; }
-.ttl-card { width: min(100%, 380px); min-width: 0; max-height: calc(100dvh - 60px); display: flex; flex-direction: column; }   /* (min-width 0: the panel's width not pushed out by a long title at full size, so the fit measures the width it ends at) */
+.ttl-card { width: min(100%, 380px); min-width: 0; max-height: var(--card-h); display: flex; flex-direction: column; }   /* (min-width 0: the panel's width not pushed out by a long title at full size, so the fit measures the width it ends at) */
 .ttl-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #fffaf0; border: 3px solid var(--ol); border-radius: 14px; }
 .ttl-sum { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-family: 'Jua', 'Do Hyeon', sans-serif; }
 .ttl-sum small { font-size: 13px; color: var(--bark); }
@@ -757,7 +759,7 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .prof-fr-t { flex: 1 1 auto; text-align: left; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 17px; }
 .prof-fr-n { flex: none; font-family: var(--num); font-weight: 400; font-size: 18px; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; }
 .prof-fr-go { flex: none; width: 18px; height: 18px; display: block; }
-.fr-card { width: min(100%, 380px); max-height: calc(100dvh - 60px); display: flex; flex-direction: column; }
+.fr-card { width: min(100%, 380px); max-height: var(--card-h); display: flex; flex-direction: column; }
 .fr-add { display: flex; gap: 8px; margin: 0 0 10px; }
 .fr-add .nick-in { flex: 1 1 0; width: 0; min-width: 0; padding: 8px 10px; font-size: 17px; text-align: left; }
 .fr-add .nick-in::placeholder { color: #b39a78; }
@@ -801,7 +803,7 @@ div.fr-who { cursor: default; }
 #rkb #rkb-periods { grid-template-columns: repeat(3, 1fr); }
 #avpick { z-index: 46; }   /* (over the profile it opens from) */
 #avpick .card { margin-top: 0; padding-top: 18px; }   /* (no title on it: the heroes from the top) */
-.prof-card { max-height: calc(100dvh - 60px); display: flex; flex-direction: column; }
+.prof-card { max-height: var(--card-h); display: flex; flex-direction: column; }
 .prof-me { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
 .prof-av { flex: none; position: relative; width: 56px; height: 56px; padding: 0; margin: 0; box-sizing: border-box; border: 3px solid var(--ol); border-radius: 50%;
   background: radial-gradient(circle at 50% 35%, #fffbe9, #ffe7ad); appearance: none; cursor: pointer; }
@@ -1078,6 +1080,8 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
   font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 14px; color: #a8452f; text-decoration: underline; text-underline-offset: 3px; }
 #delacct { z-index: 46; }
 #quitask { z-index: 55; }   /* (over the sign-in card too: the app's back button on the first screens) */
+#appupd { z-index: 58; }   /* a new version on Google Play: over everything but the toast (the splash, the sign-in card, the quit card) */
+.upd-msg { margin: -6px 0 20px; }
 /* a wood board (the HUD's and the signs' wood, a bolt in each corner), the two buttons side by side */
 #quitask .card { margin-top: 0; padding: 26px 20px 22px;
   background: radial-gradient(circle at 13px 13px, #6b4426 0 3px, #f3cf9a 3.5px 4.5px, transparent 5px),
@@ -1515,6 +1519,18 @@ html.tall-art .scr-box .ext { display: none; }
   </div>
 </section>
 
+<section id="appupd" class="overlay" hidden aria-label="업데이트" data-ta="updTitle">
+  <div class="card">
+    <div class="ribbon"><h2 data-t="updTitle">업데이트</h2></div>
+    <p class="quit-msg" data-t="updNew">새 버전이 나왔어요</p>
+    <p class="acct-msg upd-msg" data-t="updText">업데이트해야 게임을 할 수 있어요</p>
+    <div class="btn-row quit-row">
+      <button class="btn plain" id="btn-upd-exit" type="button" data-t="updExit">앱 종료하기</button>
+      <button class="btn primary" id="btn-upd-go" type="button" data-t="updGo">업데이트</button>
+    </div>
+  </div>
+</section>
+
 <section id="delacct" class="overlay" hidden aria-label="계정 삭제" data-ta="delAcct">
   <div class="card">
     <div class="ribbon"><h2 data-t="delAcct">계정 삭제</h2></div>
@@ -1759,7 +1775,7 @@ const STR = {
     nickTitle: '닉네임', nickAsk: '랭킹에 보일 이름을 정해 주세요', nickRule: '2~10자 · 한글, 영문, 숫자, _', nickTaken: '이미 사용 중인 닉네임이에요',
     nickBad: '2~10자, 한글·영문·숫자·_만 쓸 수 있어요', ok: '확인',
     loading: '불러오는 중…', 
-    account: '계정', logout: '로그아웃', delAcct: '계정 삭제', delGo: '지우기', cancel: '취소', quitTitle: '게임 종료', quitAsk: '게임을 종료할까요?', quitGo: '종료',
+    account: '계정', logout: '로그아웃', delAcct: '계정 삭제', delGo: '지우기', cancel: '취소', quitTitle: '게임 종료', quitAsk: '게임을 종료할까요?', quitGo: '종료', updTitle: '업데이트', updNew: '새 버전이 나왔어요', updText: '업데이트해야 게임을 할 수 있어요', updGo: '업데이트', updExit: '앱 종료하기',
     delText: '닉네임, 친구와 모든 순위 기록이 지워지고 되돌릴 수 없어요. 산 아이템과 광고 제거는 그대로예요.',
     delAsk: '본인 확인을 위해 구글 계정을 한 번 더 골라 주세요', delWait: '지우는 중…', delDone: '계정을 지웠어요',
     delFail: '지우지 못했어요. 다시 해 주세요', delOff: '인터넷 연결을 확인하고 다시 해 주세요', privacy: '개인정보처리방침', terms: '이용약관',
@@ -1826,7 +1842,7 @@ const STR = {
     nickTitle: 'Nickname', nickAsk: 'Pick the name others see in the rankings', nickRule: '2-10 letters, numbers or _', nickTaken: 'That nickname is taken',
     nickBad: 'Use 2-10 letters, numbers or _', ok: 'OK',
     loading: 'Loading…', 
-    account: 'Account', logout: 'Sign out', delAcct: 'Delete account', delGo: 'Delete', cancel: 'Cancel', quitTitle: 'Quit', quitAsk: 'Quit the game?', quitGo: 'Quit',
+    account: 'Account', logout: 'Sign out', delAcct: 'Delete account', delGo: 'Delete', cancel: 'Cancel', quitTitle: 'Quit', quitAsk: 'Quit the game?', quitGo: 'Quit', updTitle: 'Update', updNew: 'A new version is out', updText: 'Update the app to keep playing', updGo: 'Update', updExit: 'Close app',
     delText: 'Your nickname, friends and all your ranking records will be deleted. This cannot be undone. Items and ad removal you bought stay.',
     delAsk: 'Choose your Google account once more to confirm it is you', delWait: 'Deleting…', delDone: 'Account deleted',
     delFail: 'Could not delete. Please try again', delOff: 'Check your connection and try again', privacy: 'Privacy policy', terms: 'Terms',
@@ -5858,27 +5874,34 @@ function ttlProg(T, o, got) {
     default: return [[...got].filter(n => n !== TTL_N).length, TTL_N - 1];   // all the others
   }
 }
-const TTL_STAT = {   // a game's count as a goal: [ko, en] (N: the number)
-  block: ['블록 N개 깨기', 'Break N blocks'], acorn: ['도토리 N개 받기', 'Catch N acorns'], stairs: ['계단 N칸 오르기', 'Climb N steps'],
-  merge: ['과일 N번 합치기', 'Merge N times'], pebble: ['조약돌로 N개 깨기', 'Break N with pebbles'], mushroom: ['바구니 N개 채우기', 'Fill N baskets'],
-  owlpost: ['물건 N개 배달', 'Deliver N items'], chameleon: ['카멜레온 N마리 찾기', 'Find N chameleons'], beaver: ['다리 N개 건너기', 'Cross N bridges'],
-  hedgehog: ['가시 N개 꽂기', 'Stick N quills'], caterpillar: ['잎 N장 먹기', 'Eat N leaves'], cups: ['컵 N번 맞히기', 'Guess right N times'] };
-function ttlCond(T) {   // what a title asks, in a short line
-  const N = (T.n || 0).toLocaleString(), ko = LANG === 'ko', s = (k, e) => (ko ? k : e), pl = (n, w) => `${w}${n > 1 ? 's' : ''}`;
+const TTL_STAT = {   // a game's count as a goal, in that game: [ko, en] ({g}: the game's name, {n}: the number)
+  block: ['{g}에서 블록 {n}개 깨기', 'Break {n} blocks in {g}'], acorn: ['{g}에서 도토리 {n}개 받기', 'Catch {n} acorns in {g}'],
+  stairs: ['{g}에서 계단 {n}칸 오르기', 'Climb {n} steps in {g}'], merge: ['{g}에서 과일 {n}번 합치기', 'Merge fruit {n} times in {g}'],
+  pebble: ['{g}에서 블록 {n}개 깨기', 'Break {n} blocks in {g}'], mushroom: ['{g}에서 바구니 {n}개 채우기', 'Fill {n} baskets in {g}'],
+  owlpost: ['{g}에서 물건 {n}개 배달하기', 'Deliver {n} items in {g}'], chameleon: ['{g}에서 카멜레온 {n}마리 찾기', 'Find {n} chameleons in {g}'],
+  beaver: ['{g}에서 다리 {n}개 건너기', 'Cross {n} bridges in {g}'], hedgehog: ['{g}에서 가시 {n}개 꽂기', 'Stick {n} quills in {g}'],
+  caterpillar: ['{g}에서 잎 {n}장 먹기', 'Eat {n} leaves in {g}'], cups: ['{g}에서 컵 {n}번 맞히기', 'Pick the right cup {n} times in {g}'] };
+// what a title asks, said in full: what to do, in which game(s), how many (the bar under it counts it). Two lines at most
+function ttlCond(T) {
+  const N = (T.n || 0).toLocaleString(), ko = LANG === 'ko', s = (k, e) => (ko ? k : e), pl = (n, w) => `${n.toLocaleString()} ${n > 1 ? (w === 'hero' ? 'heroes' : w + 's') : w}`;
   switch (T.k) {
-    case 'plays': return T.n === 1 ? s('아무 게임 1판', 'Play any game') : s(`모든 게임 합쳐 ${N}판`, `Play ${N} games`);
-    case 'kinds': return T.c < 12 ? s(`게임 ${T.c}종류 해 보기`, `Play ${T.c} kinds of game`) : T.n === 1 ? s('12개 게임 모두 해 보기', 'Play all 12 games') : s(`모든 게임 ${N}판씩`, `Every game ${N} times`);
-    case 'one': return s(`한 게임 ${N}판`, `One game ${N} times`);
-    case 'stat': return TTL_STAT[T.g][ko ? 0 : 1].replace('N', N);
-    case 'score': return T.c === 12 ? s(`모든 게임 미션 점수${T.x > 1 ? ` ${T.x}배` : ''}`, `Quest score${T.x > 1 ? ` x${T.x}` : ''} in all games`)
-      : s(`게임 ${T.c}개 미션 점수${T.x > 1 ? ` ${T.x}배` : ''}`, `Quest score${T.x > 1 ? ` x${T.x}` : ''} in ${T.c} games`);
-    case 'hero': return T.c === 12 ? s('캐릭터 모두 최종 진화', 'All heroes fully evolved')
-      : T.L >= HERO_MAX ? s(`캐릭터 ${T.c}마리 최종 진화`, `${T.c} ${pl(T.c, 'hero')} fully evolved`) : s(`캐릭터 ${T.c}마리 ${heroStage(T.L)}단계`, `${T.c} ${pl(T.c, 'hero')} at stage ${heroStage(T.L)}`);
-    case 'fr': return s(`친구 ${N}명`, `${N} ${pl(T.n, 'friend')}`);
-    case 'inv': return s(`친구 ${N}명 초대`, `Invite ${N} ${pl(T.n, 'friend')}`);
-    case 'rk': return T.p === 1 ? s('주간 순위 1위', 'Weekly rank 1st') : s(`주간 순위 ${T.p}위 안`, `Weekly rank top ${T.p}`);
-    case 'w1': return s(`주간 1위 ${N}번`, `Weekly 1st ${N} times`);
-    default: return s('다른 칭호 모두 얻기', 'Earn every other title');
+    case 'plays': return T.n === 1 ? s('아무 게임이나 1판 하기', 'Play any game once') : s(`게임 종류 상관없이 모두 합쳐 ${N}판 하기`, `Play ${N} games in total (any games)`);
+    case 'kinds': return T.c < 12 ? s(`서로 다른 게임 ${T.c}개를 1판씩 해 보기`, `Play ${T.c} different games once each`)
+      : T.n === 1 ? s('12개 게임을 하나도 빠짐없이 1판씩 하기', 'Play each of the 12 games once') : s(`12개 게임을 하나도 빠짐없이 ${N}판씩 하기`, `Play each of the 12 games ${N} times`);
+    case 'one': return s(`같은 게임을 ${N}판 하기`, `Play the same game ${N} times`);
+    case 'stat': { const [k, e] = TTL_STAT[T.g]; return (ko ? k : e).replace('{n}', N).replace('{g}', heroName(T.g)); }
+    case 'score': {   // a game counts when its best is at least its daily quest's score goal (times x)
+      const where = T.c === 12 ? s('12개 게임 모두', 'all 12 games') : s(`게임 ${T.c}개`, `${T.c} games`);
+      return T.x > 1 ? s(`${where}에서 일일 미션 목표 점수의 ${T.x}배 넘기`, `Score ${T.x}x the daily quest goal in ${where}`)
+        : s(`${where}에서 일일 미션 목표 점수 넘기`, `Beat the daily quest score goal in ${where}`);
+    }
+    case 'hero': return T.L >= HERO_MAX ? (T.c === 12 ? s('캐릭터 12마리를 모두 최대까지 강화', 'Upgrade all 12 heroes to Max') : s(`캐릭터 ${T.c}마리를 최대까지 강화`, `Upgrade ${pl(T.c, 'hero')} to Max`))
+      : s(`캐릭터 ${T.c}마리를 ${heroStage(T.L)}단계로 진화`, `Evolve ${pl(T.c, 'hero')} to stage ${heroStage(T.L)}`);
+    case 'fr': return s(`친구 ${N}명 사귀기`, `Have ${pl(T.n, 'friend')}`);
+    case 'inv': return s(`내 초대 링크로 친구 ${N}명 데려오기`, T.n === 1 ? 'Bring a friend in with your invite link' : `Bring ${N} friends in with your invite link`);
+    case 'rk': return T.p === 1 ? s('아무 게임이나 주간 순위 1위 하기', '1st in any game\'s weekly ranking') : s(`아무 게임이나 주간 순위 ${T.p}위 안에 들기`, `Top ${T.p} in any game's weekly ranking`);
+    case 'w1': return s(`아무 게임이나 주간 순위 1위 ${N}번 하기`, `1st in any game's weekly ranking ${N} times`);
+    default: return s(`다른 칭호 ${TTL_N - 1}개를 모두 얻기`, `Earn all ${TTL_N - 1} other titles`);
   }
 }
 // what has been reached and is not earned yet: earned now (a toast says so), kept with the wallet
@@ -5948,10 +5971,20 @@ function fitLine(els, min = 10) {
   const ws = els.map(e => { rg.selectNodeContents(e); return [rg.getBoundingClientRect().width, textRoom(e), parseFloat(getComputedStyle(e).fontSize)]; });   // (both to the part-pixel: scrollWidth and clientWidth round off)
   els.forEach((e, i) => { const [sw, cw, fs] = ws[i]; if (cw > 0 && sw > cw + 0.01) e.style.fontSize = Math.max(min, Math.floor((fs * cw / sw) * 0.97 * 2) / 2) + 'px'; });   // (a little under: no part-pixel left to cut)
 }
+// lines kept to their box (two lines, say): the lettering made smaller, half a pixel at a time, till it fits (not cut)
+function fitBox(els, min = 10) {
+  els = els.filter(e => e && e.getClientRects().length);
+  for (const e of els) e.style.fontSize = '';
+  for (const e of els) {
+    let fs = parseFloat(getComputedStyle(e).fontSize);
+    while ((e.scrollHeight > e.clientHeight + 0.5 || e.scrollWidth > e.clientWidth + 0.5) && fs > min) { fs -= 0.5; e.style.fontSize = fs + 'px'; }
+  }
+}
 // the titles' long names and lines; again as the lettering comes in (it comes in pieces, and a size worked out on the stand-in font is wrong)
 function ttlFit() {
   if ($('#titles').hidden) return;
-  fitLine([...$('#ttl-list').querySelectorAll('.ttl-tx b, .ttl-tx small, .ttl-bar em'), $('#ttl-on')]);
+  fitLine([...$('#ttl-list').querySelectorAll('.ttl-tx b, .ttl-bar em'), $('#ttl-on')]);
+  fitBox([...$('#ttl-list').querySelectorAll('.ttl-tx small')]);
 }
 $('#ttl-list').addEventListener('click', e => {
   const row = e.target.closest('.ttl-row');
@@ -11586,6 +11619,7 @@ function bkSync() {
 function bkBack() {
   const press = id => { const b = $('#' + id); if (b && !b.hidden) b.click(); };
   const quitAsk = () => { $('#quitask').hidden = false; };   // (the app: on the first screens)
+  if (bkVis('appupd')) return;   // a new version: no way past it but its two buttons
   if (bkVis('quitask')) return press('btn-quit-no');
   if (bkVis('delacct')) return press('btn-del-no');
   if (bkVis('evolve')) return press('btn-evolve-ok');
@@ -11624,6 +11658,20 @@ function bkBack() {
 // quit card ("quit": the app closes). Chrome cannot close the page: there the first screen's next press leaves, as before
 window.forestBack = () => bkBack();
 $('#btn-quit-go').addEventListener('click', () => { sfx('pick'); const n = NATIVE(); if (n && n.app && n.app.exit) n.app.exit(); else $('#quitask').hidden = true; });
+// ---- a new version on Google Play (the app only; the app's native.js asks Play): a card over everything, [업데이트] (Play's
+// own update screen, else the store page) and [앱 종료하기]; the old version can't be played on (as 동물의 왕국). Asked as the
+// game opens and as it comes back to the front, at most every 10 minutes. Nothing on the web, nor where Play can't say
+let updAt = 0;
+function updCheck() {
+  const n = NATIVE();
+  if (!n || !n.app || typeof n.app.newer !== 'function' || !$('#appupd').hidden || Date.now() - updAt < 600000) return;
+  updAt = Date.now();
+  Promise.resolve().then(() => n.app.newer()).then(v => { if (v === true) $('#appupd').hidden = false; }, () => {});
+}
+$('#btn-upd-go').addEventListener('click', () => { sfx('pick'); const n = NATIVE(); if (n && n.app && n.app.update) Promise.resolve().then(() => n.app.update()).catch(() => {}); });
+$('#btn-upd-exit').addEventListener('click', () => { sfx('pick'); const n = NATIVE(); if (n && n.app && n.app.exit) n.app.exit(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });
+setTimeout(updCheck, 0);
 $('#btn-quit-no').addEventListener('click', () => { sfx('back'); $('#quitask').hidden = true; });
 addEventListener('popstate', () => {
   BK.act = false;   // Chrome only lets a page add entries again after a new tap
@@ -11636,7 +11684,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { upd: { ago: ms => { updAt = Date.now() - ms; } }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
