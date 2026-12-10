@@ -3458,9 +3458,12 @@ const MOL = '#2b1a0e';   // the outline colour
 // width, the basket's middle, the basket's mouth (where things go in), the basket's width, the soles, and the middle
 // between the feet. SQH: the hurt picture in the same units (drawn at the same scale): its size, and the middle between
 // its feet and its soles, which go where the main picture's are.
-const SQ_ART = { main: 'mini-squirrel.webp', hurt: 'mini-squirrel-hurt.webp', gold: 'gold-icon.webp' };   // gold: the golden acorn (the shop's)
+const SQ_ART = { main: 'mini-squirrel.webp', hurt: 'mini-squirrel-hurt.webp', gold: 'gold-icon.webp', shape: 'mini-squirrel.webp' };   // gold: the golden acorn (the shop's); shape: what catches (the squirrel's, whatever is drawn: see squirrelMask)
 const SQA = { w: 0.8098, mid: 0.4899, rim: 0.6148, rimW: 0.4323, foot: 0.9952, feet: 0.4789 };
 const SQH = { w: 1.0144, h: 0.9481, ax: 0.6686, ay: 0.9337 };
+// how the main picture is drawn, in the same units: its width and height, the basket's middle, the soles, the middle between
+// the feet (the squirrel's own: SQA's; a skin's picture is drawn by its own, its basket's rim where the squirrel's is)
+const SQD = { w: SQA.w, h: 1, mid: SQA.mid, foot: SQA.foot, feet: SQA.feet };
 const sqArt = {};
 const GOLD_S = 2.6;   // the golden acorn picture's side, in item radii (its acorn about as big as a plain one)
 let sqReady = null;
@@ -3468,7 +3471,7 @@ function loadSquirrelArt() {
   if (!sqReady) {
     sqReady = Promise.all(Object.keys(SQ_ART).map(k => sqArt[k] ? true : new Promise(res => {
       const im = new Image();
-      im.onload = () => { sqArt[k] = im; MG.img = null; if (k === 'main') squirrelMask(); res(true); };
+      im.onload = () => { if (im.src.endsWith(SQ_ART[k])) sqArt[k] = im; MG.img = null; if (k === 'shape') squirrelMask(); res(true); };
       im.onerror = () => res(false);
       im.src = SQ_ART[k];
     })));
@@ -3476,13 +3479,14 @@ function loadSquirrelArt() {
   }
   return sqReady;
 }
-// The squirrel's shape, from the art's alpha on a coarse grid: anything that touches it is caught (or, a stone, hits)
+// The squirrel's shape, from the art's alpha on a coarse grid: anything that touches it is caught (or, a stone, hits). Always
+// the squirrel's own picture, with a skin on too (the game plays the same whoever is drawn)
 const SQ_MASK = { w: 48, h: 60, bits: null };
 function squirrelMask() {
-  if (SQ_MASK.bits || !sqArt.main) return SQ_MASK.bits;
+  if (SQ_MASK.bits || !sqArt.shape) return SQ_MASK.bits;
   const c = document.createElement('canvas'); c.width = SQ_MASK.w; c.height = SQ_MASK.h;
   const x = c.getContext('2d', { willReadFrequently: true });
-  x.drawImage(sqArt.main, 0, 0, c.width, c.height);
+  x.drawImage(sqArt.shape, 0, 0, c.width, c.height);
   try {
     const d = x.getImageData(0, 0, c.width, c.height).data, bits = new Uint8Array(c.width * c.height);
     for (let i = 0; i < bits.length; i++) bits[i] = d[i * 4 + 3] > 110 ? 1 : 0;
@@ -3536,7 +3540,7 @@ function miniPics() {
   const g = miniGeo(), key = [MG.W, MG.H, dpr, !!sqArt.main, !!sqArt.hurt, !!sqArt.gold].join('|');
   if (MG.img && MG.img.key === key) return MG.img;
   const r = g.r;
-  return (MG.img = { key, sq: artPic(sqArt.main, g.S * SQA.w, g.S), hurt: artPic(sqArt.hurt, g.S * SQH.w, g.S * SQH.h), acorn: acornPic(r * ACORN_K, false), gold: sqArt.gold ? artPic(sqArt.gold, r * GOLD_S * ACORN_K, r * GOLD_S * ACORN_K) : acornPic(r * ACORN_K, true),
+  return (MG.img = { key, sq: artPic(sqArt.main, g.S * SQD.w, g.S * SQD.h), hurt: artPic(sqArt.hurt, g.S * SQH.w, g.S * SQH.h), acorn: acornPic(r * ACORN_K, false), gold: sqArt.gold ? artPic(sqArt.gold, r * GOLD_S * ACORN_K, r * GOLD_S * ACORN_K) : acornPic(r * ACORN_K, true),
     heart: heartPic(r * 0.85, false), heartHud: heartPic(15, false), heartOff: heartPic(15, true) });
 }
 function miniResize() {
@@ -3759,8 +3763,8 @@ function miniDraw(now) {
     // a catch makes the basket (and squirrel) give a little, from the feet
     const k = MG.squash / 0.2, sy = 1 - 0.1 * k, sx = 1 + 0.07 * k, breathe = moving ? 0 : Math.sin(t * 3) * 0.012;
     c.save(); c.translate(MG.x, g.foot - bob); c.scale(sx * MG.face, sy + breathe);
-    if (hurt && P.hurt) c.drawImage(P.hurt, (SQA.feet - SQA.mid - SQH.ax) * g.S, -SQH.ay * g.S, SQH.w * g.S, SQH.h * g.S);
-    else if (P.sq) c.drawImage(P.sq, -SQA.mid * g.S, -SQA.foot * g.S, SQA.w * g.S, g.S);
+    if (hurt && P.hurt) c.drawImage(P.hurt, (SQD.feet - SQD.mid - SQH.ax) * g.S, -SQH.ay * g.S, SQH.w * g.S, SQH.h * g.S);
+    else if (P.sq) c.drawImage(P.sq, -SQD.mid * g.S, -SQD.foot * g.S, SQD.w * g.S, SQD.h * g.S);
     c.restore();
   }
   shieldFx(c, 'acorn-shield', MG.x, g.foot - g.S * 0.5, g.S * 0.62, t, itemHas('acorn', 'shield'));
@@ -4120,8 +4124,8 @@ function rkGate(game, go) {
   const scr = $('#' + RK_SCREEN[game][0]);
   for (const cv of scr.querySelectorAll('canvas')) { const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); }   // not the last game's picture
   $('#rki-name').textContent = tr(game);
-  const ic = $('#mg-' + game + ' .mg-ic');
-  $('#rki-pic').replaceChildren(...(ic ? [ic.cloneNode(true)] : []));
+  const ic = $('#mg-' + game + ' .mg-ic');   // (with a skin on: the skin, standing)
+  $('#rki-pic').replaceChildren(...(OUTFIT ? [ofImg('p01')] : ic ? [ic.cloneNode(true)] : []));
   $('#rki-me').textContent = numTxt(RK_LOCAL[game]()); $('#rki-me-rank').textContent = '';
   for (const id of ['top', 'wk']) { $(`#rki-${id}-nm`).textContent = tr('loading'); $(`#rki-${id}`).textContent = ''; }
   rkUnwait(); scr.classList.add('rk-wait');
@@ -4654,8 +4658,8 @@ const CONT_PER_GAME = 1, END_CONT = {};   // going on: once a game
 const endBest = game => { END_BEST[game] = RK_LOCAL[game](); END_CONT[game] = 0; HERO_ADD[game] = 0; adsAhead(); };
 const endUsed = game => (END[game].used ? END[game].used() : END_CONT[game] || 0);
 let endGame = null, resN = 0;   // the game whose continue card or result is up
-function endPic(box, game, good) {
-  const p = END[game].pics && END[game].pics(), src = p && p[good ? 0 : 1];
+function endPic(box, game, good) {   // (with a skin on: the skin, glad or sad)
+  const p = OUTFIT ? [ofPic('p02'), ofPic(OF_END_BAD[heroOf(game)] || 'p03')] : END[game].pics && END[game].pics(), src = p && p[good ? 0 : 1];
   if (src) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = src; box.replaceChildren(im); return; }
   const ic = $('#mg-' + (game.startsWith('block') ? 'block' : game) + ' .mg-ic');
   box.replaceChildren(...(ic ? [ic.cloneNode(true)] : []));
@@ -6326,14 +6330,14 @@ const ST_RUNS = [1, 2, 2, 3, 3, 3, 4, 4, 5, 6];   // how many steps go the same 
 // standing picture's height, which the rabbit's height on screen is measured by.
 const RB_ART = { idle: 'rabbit-idle.webp', jump: 'rabbit-jump.webp', panic: 'rabbit-panic.webp', fall: 'rabbit-fall.webp' };
 const RB_AT = { idle: [148, 417], jump: [150, 421], panic: [190, 379], fall: [211, 257] };
-const RB_H = 420;
+let RB_H = 420;
 const rbArt = {};
 let rbReady = null;
 function loadRabbitArt() {
   if (!rbReady) {
     rbReady = Promise.all(Object.keys(RB_ART).map(k => rbArt[k] ? true : new Promise(res => {
       const im = new Image();
-      im.onload = () => { rbArt[k] = im; ST.img = null; res(true); };
+      im.onload = () => { if (im.src.endsWith(RB_ART[k])) rbArt[k] = im; ST.img = null; res(true); };
       im.onerror = () => res(false);
       im.src = RB_ART[k];
     })));
@@ -6779,13 +6783,13 @@ const FM_COOL = 0.45;   // s between drops
 const FM_OVER = 2;   // s a fruit may stick out over the top
 const FM_ART = { hold: 'raccoon-hold.webp', cry: 'raccoon-cry.webp', joy: 'raccoon-joy.webp' };
 const FM_RAC = { hold: [178, 415], cry: [211, 420] };   // where the raccoon stands on each picture (middle of the head, feet)
-const FM_RAC_H = 416, FM_RAC_TOP = 40;   // the standing picture's height, and where the fruit sits on its head
+let FM_RAC_H = 416, FM_RAC_TOP = 40;   // the standing picture's height, and where the fruit sits on its head
 const fmArt = { fruit: [] };
 let fmReady = null;
 function loadMergeArt() {
   if (!fmReady) {
     const one = (src, put) => new Promise(res => { const im = new Image(); im.onload = () => { put(im); FM.img = null; res(true); }; im.onerror = () => res(false); im.src = src; });
-    const jobs = Object.keys(FM_ART).map(k => fmArt[k] ? true : one(FM_ART[k], im => { fmArt[k] = im; }));
+    const jobs = Object.keys(FM_ART).map(k => fmArt[k] ? true : one(FM_ART[k], im => { if (im.src.endsWith(FM_ART[k])) fmArt[k] = im; }));
     for (let i = 1; i <= FM_N; i++) jobs.push(fmArt.fruit[i] ? true : one(`fruit-${i}.webp`, im => { fmArt.fruit[i] = im; }));
     fmReady = Promise.all(jobs);
     fmReady.then(ok => { if (!ok.every(Boolean)) fmReady = null; });
@@ -7144,7 +7148,8 @@ const PB_ART = { aim: 'otter-aim.webp', throw: 'otter-throw.webp', cry: 'otter-c
 // where the otter stands on each picture (the middle of its belly, its soles; all four are drawn at one scale) and where
 // the pebble sits in its paw on the aiming picture, which is where the pebbles leave from; PB_OT_H is its height
 const PB_OT = { aim: [224, 501], throw: [320, 525], cry: [232, 477], joy: [238, 518] };
-const PB_PAW = [128, 262], PB_OT_H = 506, PB_OT_REACH = 338;   // REACH: how far the picture goes past the paw, forwards
+const PB_PAW = [128, 262];
+let PB_OT_H = 506, PB_OT_REACH = 338;   // REACH: how far the picture goes past the paw, forwards
 const PB_NUM = "'Jua', 'Do Hyeon', sans-serif";
 // a block's colour by its number against the turn: worn down (green) .. fresh (orange) .. doubled (purple)
 const PB_PAL = [[0, [98, 214, 160]], [0.3, [255, 216, 72]], [0.52, [255, 156, 36]], [0.76, [255, 92, 112]], [1, [190, 96, 255]]];
@@ -7154,7 +7159,7 @@ function loadPebbleArt() {
   if (!pbReady) {
     pbReady = Promise.all(Object.keys(PB_ART).map(k => pbArt[k] ? true : new Promise(res => {
       const im = new Image();
-      im.onload = () => { pbArt[k] = im; PB.img = null; res(true); };
+      im.onload = () => { if (im.src.endsWith(PB_ART[k])) pbArt[k] = im; PB.img = null; res(true); };
       im.onerror = () => res(false);
       im.src = PB_ART[k];
     })));
@@ -7800,13 +7805,14 @@ function msSlot(g, t, s, lifted) {
 // the drawn mushrooms (ms-shroom0-5, the same order as MS_SHROOM); until they have come, the mushroom drawn in code
 // the mole: its poses drawn at one scale on a sheet as tall as MS_MOLE[0], its feet's middle across at [1], soles at MS_SOLE
 const MS_ART = { idle: 'mole-idle.webp', joy: 'mole-joy.webp', sad: 'mole-sad.webp' }, msArt = [], msMole = {};
-const MS_MOLE = { idle: [685, 0.512], joy: [732, 0.501], sad: [678, 0.524] }, MS_SOLE = 0.969;
+const MS_MOLE = { idle: [685, 0.512], joy: [732, 0.501], sad: [678, 0.524] };
+let MS_SOLE = 0.969, MS_TALL = 1;   // MS_TALL: how tall it is drawn against the mole's height (a skin's: see ofApply)
 let msArtReady = null;
 function loadMushroomArt() {
   if (!msArtReady) {
     const one = (src, put) => new Promise(res => { const im = new Image(); im.onload = () => { put(im); MS.img = null; res(true); }; im.onerror = () => res(false); im.src = src; });
     msArtReady = Promise.all([...[0, 1, 2, 3, 4, 5].map(i => msArt[i] ? true : one(`ms-shroom${i}.webp`, im => { msArt[i] = im; })),
-      ...Object.keys(MS_ART).map(k => msMole[k] ? true : one(MS_ART[k], im => { msMole[k] = im; }))]);
+      ...Object.keys(MS_ART).map(k => msMole[k] ? true : one(MS_ART[k], im => { if (im.src.endsWith(MS_ART[k])) msMole[k] = im; }))]);
     msArtReady.then(ok => { if (!ok.every(Boolean)) msArtReady = null; });
   }
   return msArtReady;
@@ -7876,7 +7882,7 @@ function msPics() {
   P.basket = msBasketPic(g.bw, g.bh);
   P.mole = {};
   if (g.mole) for (const k of Object.keys(MS_MOLE)) {   // each pose at the idle one's scale
-    const im = msMole[k], h = g.mole.h / MS_SOLE * MS_MOLE[k][0] / MS_MOLE.idle[0];
+    const im = msMole[k], h = g.mole.h * MS_TALL / MS_SOLE * MS_MOLE[k][0] / MS_MOLE.idle[0];
     if (im) P.mole[k] = artPic(im, h * im.naturalWidth / im.naturalHeight, h);
   }
   return (MS.img = P);
@@ -8129,7 +8135,8 @@ const OP_FLY = 0.16;   // s a thing takes to fly to a friend
 const OP_SHOW = 6;   // things in the column (the front one and the ones behind it)
 const OP_ART = { hold: 'owl-hold.webp', joy: 'owl-joy.webp', oops: 'owl-oops.webp' };
 // where each picture stands (the middle between its feet, its soles); OP_OWL_H / OP_PAL_H: the standing pictures' heights
-const OP_OWL = { hold: [330, 699], joy: [334, 698], oops: [318, 687] }, OP_OWL_H = 704;
+const OP_OWL = { hold: [330, 699], joy: [334, 698], oops: [318, 687] };
+let OP_OWL_H = 704;
 const OP_PAL = { bear: [144, 349], 'bear-joy': [161, 354], fox: [174, 358], 'fox-joy': [177, 358], hedgehog: [183, 336], 'hedgehog-joy': [184, 340],
   deer: [163, 355], 'deer-joy': [178, 355] }, OP_PAL_H = 355;
 const opArt = {};
@@ -8141,7 +8148,7 @@ function loadOwlArt() {
     for (const g of OP_GIFTS) src['gift-' + g] = `gift-${g}.webp`;
     opReady = Promise.all(Object.keys(src).map(k => opArt[k] ? true : new Promise(res => {
       const im = new Image();
-      im.onload = () => { opArt[k] = im; OP.img = null; res(true); };
+      im.onload = () => { if (!(k in OP_ART) || im.src.endsWith(OP_ART[k])) opArt[k] = im; OP.img = null; res(true); };
       im.onerror = () => res(false);
       im.src = src[k];
     })));
@@ -8499,7 +8506,7 @@ function loadChamArt() {
   if (!cmReady) {
     cmReady = Promise.all(Object.keys(CM_ART).map(k => cmArt[k] ? true : new Promise(res => {
       const im = new Image();
-      im.onload = () => { cmArt[k] = im; CM.img = null; res(true); };
+      im.onload = () => { if (im.src.endsWith(CM_ART[k])) cmArt[k] = im; CM.img = null; res(true); };
       im.onerror = () => res(false);
       im.src = CM_ART[k];
     })));
@@ -8736,7 +8743,7 @@ const BV_ART = { idle: 'beaver-idle.webp', walk1: 'beaver-walk1.webp', walk2: 'b
 // each beaver picture: where its feet are (under the middle of its head, on its soles), as parts of the picture; all five
 // share one scale, the standing one BV_TALL px from ears to soles
 const BV_POSE = { idle: [0.5703, 0.9899], walk1: [0.5624, 0.9898], walk2: [0.5598, 0.9898], joy1: [0.4624, 0.9904], joy2: [0.4784, 0.9902] };
-const BV_TALL = 348;
+let BV_TALL = 348;
 // the stump picture, as parts of it: its sides, the middle of its top (where the beaver stands), where the top's rim ends
 // and the bark below ends; the top is an ellipse this flat (height / width)
 const BV_STUMP = { x0: 0.0051, x1: 0.9936, top: 0.1416, rim: 0.301, bark: 0.892, flat: 0.235 };
@@ -8748,7 +8755,7 @@ function loadBeaverArt() {
   if (!bvReady) {
     bvReady = Promise.all(Object.keys(BV_ART).map(k => bvArt[k] ? true : new Promise(res => {
       const im = new Image();
-      im.onload = () => { bvArt[k] = im; BV.img = null; res(true); };
+      im.onload = () => { if (im.src.endsWith(BV_ART[k])) bvArt[k] = im; BV.img = null; res(true); };
       im.onerror = () => res(false);
       im.src = BV_ART[k];
     })));
@@ -9109,7 +9116,7 @@ const HH_ART = { idle: 'hh-idle.webp', throw: 'hh-throw.webp', sad: 'hh-sad.webp
 // each hedgehog picture: the middle of its body and its feet, as parts of the picture; all three at one scale, the
 // sitting one's body HH_TALL px tall
 const HH_POSE = { idle: [0.5, 0.9912], throw: [0.5048, 0.9931], sad: [0.4773, 0.9916] };
-const HH_TALL = 447;
+let HH_TALL = 447;
 // the quill picture: its tip and root as parts of its height; its width along it, as parts of its length from the tip
 // (so two quills in the log touch when they are closer than this lets)
 const HH_QUILL = { tip: 0.0057, root: 0.9943 };
@@ -9123,7 +9130,7 @@ function loadHedgehogArt() {
   if (!hhReady) {
     hhReady = Promise.all(Object.keys(HH_ART).map(k => hhArt[k] ? true : new Promise(res => {
       const im = new Image();
-      im.onload = () => { hhArt[k] = im; HH.img = null; res(true); };
+      im.onload = () => { if (im.src.endsWith(HH_ART[k])) hhArt[k] = im; HH.img = null; res(true); };
       im.onerror = () => res(false);
       im.src = HH_ART[k];
     })));
@@ -9498,7 +9505,9 @@ function loadCaterpillarArt() {
 // kept as pictures again (a canvas read back with getImageData draws several times slower on a phone's GPU canvas: with
 // hundreds of segments a frame that was the lag); until a colour is ready its caterpillars are drawn in code
 const CP_TINT_KEYS = ['head', 'mad', 'shy', 'dead', 'seg'];
-function cpTinted(col) { return cpTints[col] || null; }
+// (with a skin on, the player's is the skin's: its head over segments in its colours, cpOf; the games list keeps the caterpillar)
+let cpOf = null;
+function cpTinted(col) { return col === 0 && cpOf ? cpOf : cpTints[col] || null; }
 function cpTintAll() {
   if (cpArt.grass && !cpArt.grassSoft) {   // the grass, softened (so what is on it stands out), as a picture
     const g = cpArt.grass, cv = document.createElement('canvas'); cv.width = g.naturalWidth; cv.height = g.naturalHeight;
@@ -9870,7 +9879,7 @@ function cpLeaf(c, x, y, r, t, rot = -0.6) {
 // with feelers and eyes toward where it goes. face: '' (the player's), 'mad' (longer than the player's), 'shy' (shorter),
 // 'dead'. view: [x0, y0, x1, y1] to leave out what is off screen
 function cpDrawWorm(c, w, face, view, under) {   // under: drawn after the body, before the head
-  const T = cpTinted(w.col);
+  const T = w.base ? cpTints[0] || null : cpTinted(w.col);   // base: the caterpillar's own (its picture in the games list)
   if (T) {   // the pictures, upright: the segments from the top of the screen down (a lower one in front, as they are
     // drawn from a little above, so each shows its green back), then the head over them, a little bigger than the body
     const n = w.segs.length, r = cpRad(cpLen(w)), segs = w.segs;
@@ -9885,7 +9894,7 @@ function cpDrawWorm(c, w, face, view, under) {   // under: drawn after the body,
       const s = segs[i], sw = r * Math.max(0.6, 1.0 - 0.4 * (i / n) * (i / n)) / CP_SEG_R;
       c.drawImage(sg, s.x - sw / 2, s.y - sw * sa / 2, sw, sw * sa);
     }
-    const h = segs[0], key = face === 'dead' || face === 'mad' || face === 'shy' ? face : 'head', im = T[key], [ax, ay, ar] = CP_HEAD_AT[key];
+    const h = segs[0], key = face === 'dead' || face === 'mad' || face === 'shy' ? face : 'head', im = T[key], [ax, ay, ar] = (T.at || CP_HEAD_AT)[key];
     const iw = r * 1.3 / ar, ih = iw * im.height / im.width;
     if (under) under();
     if (seen(h, iw)) c.drawImage(im, h.x - ax * iw, h.y - ay * ih, iw, ih);
@@ -9987,7 +9996,7 @@ function cpDraw(now) {
   }
   const speedFx = () => {   // the speed up: lines streaming back from the head; afterimages of the head, a little bigger, under its body
     if (!itemRun('caterpillar', 'speed')) return;
-    const h = me.segs[0], r = cpRad(mine), T = cpTinted(me.col), im = T && T.head, at = CP_HEAD_AT.head;
+    const h = me.segs[0], r = cpRad(mine), T = cpTinted(me.col), im = T && T.head, at = (T && T.at || CP_HEAD_AT).head;
     const iw = r * 1.3 / at[2], ih = im ? iw * im.height / im.width : iw;
     boostFx(c, 'caterpillar', h.x, h.y, r * 1.6, now / 1000, { mv: { x: Math.cos(me.a), y: Math.sin(me.a) },
       sprite: im && { im, ax: at[0] * iw, ay: at[1] * ih, w: iw, h: ih, flip: 1, k: 1.25 }, world: im && { x: h.x, y: h.y, screen: (wx, wy) => [wx, wy] } });
@@ -10022,14 +10031,15 @@ function cpDraw(now) {
 function cpPortrait(sad) {
   const cv = document.createElement('canvas'), k = 3; cv.width = 120 * k; cv.height = 110 * k;
   const c = cv.getContext('2d'); c.scale(k, k);
-  if (cpTinted(0)) {   // from the pictures: a short caterpillar coming up from the bottom left, its head up on the right
+  if (cpTints[0]) {   // from the pictures: a short caterpillar coming up from the bottom left, its head up on the right
     c.scale(1.6, 1.6);
-    const w = { segs: [], a: 0, col: 0 };
+    const w = { segs: [], a: 0, col: 0, base: true };
     for (let i = 0; i < 8; i++) { const t = i / 7; w.segs.push({ x: 50 - 38 * t, y: 26 + 30 * t + Math.sin(Math.PI * t) * 7 }); }
     cpDrawWorm(c, w, sad ? 'dead' : '', null);
     return cv.toDataURL('image/png');
   }
   const n = 15, w = cpWormNew(0, 0, 0, n, 0, true, false), gap = cpRad(n) * CP_GAP, R = 31, cx = 60, cy = 58, a0 = 0.15;
+  w.base = true;
   for (let i = 0; i < n; i++) { const t = a0 + Math.PI * 1.25 - i * gap / R; w.segs[i] = { x: cx + Math.cos(t) * R, y: cy + Math.sin(t) * R }; }
   w.a = a0 + Math.PI * 1.25 + Math.PI / 2;
   cpLeaf(c, cx, cy + 2, 17, 0);
@@ -10091,8 +10101,11 @@ const CU_BG_CUT = 0.8, CU_BG_AR = 1086 / (1448 * CU_BG_CUT);   // the picture be
 const CU_TABLE = { top: 0.32, rx: 0.45, ar: 291 / 900 };
 // the fox behind the table, its legs hidden by it: its cup while the round goes, glad at a right cup, sad at a wrong one
 // and when the game ends. [picture, its sheet's height (the three at one scale), its head's middle across]
+// (a skin's: [picture, its height, its head's middle across, its soles as a part of its height], drawn CU_K times as tall)
 const CU_FOX = { idle: ['fox-idle.webp', 532, 0.432], joy: ['fox-joy.webp', 530, 0.46], sad: ['fox-sad.webp', 487, 0.546] }, cuFox = {};
-for (const k of Object.keys(CU_FOX)) { const im = new Image(); im.onload = () => { cuFox[k] = im; }; im.src = CU_FOX[k][0]; }
+let CU_K = 1;
+function cuFoxLoad() { for (const k of Object.keys(CU_FOX)) { delete cuFox[k]; const im = new Image(), src = CU_FOX[k][0]; im.onload = () => { if (CU_FOX[k][0] === src) cuFox[k] = im; }; im.src = src; } }
+cuFoxLoad();
 const CU_CUP_RIM = 0.79;   // the cup picture: where its rim's middle is (part of its height); it is drawn 1.1 times the cup's width
 const cuArt = {};
 let cuReady = null;
@@ -10307,8 +10320,8 @@ function cuDraw(now) {
     for (let i = 0; i < 12 && soleAt(F) - F < 46; i++) F *= 0.93;
     const sole = soleAt(F);
     if (F > 60) {
-      const ph = F / 0.969 * CU_FOX[pose][1] / CU_FOX.idle[1], pw = ph * fox.naturalWidth / fox.naturalHeight;
-      c.drawImage(fox, CU.W / 2 - pw * CU_FOX[pose][2], sole - ph * 0.969, pw, ph);
+      const so = p => CU_FOX[p][3] || 0.969, ph = F * CU_K / so('idle') * CU_FOX[pose][1] / CU_FOX.idle[1], pw = ph * fox.naturalWidth / fox.naturalHeight;
+      c.drawImage(fox, CU.W / 2 - pw * CU_FOX[pose][2], sole - ph * so(pose), pw, ph);
     }
   }
   // the table: the picture, its top's middle line under the row; or a round slab of wood, its edge showing in front
@@ -10362,6 +10375,115 @@ function cuDraw(now) {
   }
 }
 loadCupsArt();   // small: in now
+
+// ---- skins ----
+// A skin: a character in fine clothes who plays every game in place of its animals (one worn at a time; the games list,
+// the profile and the missions keep showing the animals). Each comes as one sheet of the same twelve poses, cut and
+// measured by forest-src/outfit (cut_sheet.py, make_outfit.py) into outfit/<id>/, all at the sheet's one scale:
+//   p01 standing, p02 glad (arms up), p03 sad, p04 dizzy, p05 and p06 walking, p07 jumping, p08 fallen, p09 winding up a
+//   throw, p10 throwing, p12 the head; hold-basket and hold-parcel: pose 11 holding the acorn game's basket and the owl
+//   post's parcel; found: the head peeking out of leaves (the chameleon game); cp-dead: pose 4's head; cp-seg: the
+//   caterpillar's segment in its colours.
+// OF_GEO: what was measured on each, in its pixels: w, h; fx, sy: the middle between the feet, the soles; hx: the middle
+// of the head across; fist (pose 9), top (pose 2: the hat's top), basket (its rim's middle and width), face (the face's
+// middle and radius: the caterpillar's head)
+const OF_GEO = { wizard: {
+  p01: { w: 283, h: 349, fx: 143, sy: 349, hx: 145 },
+  p02: { w: 276, h: 348, fx: 152.5, sy: 348, hx: 145, top: 0 },
+  p03: { w: 276, h: 324, fx: 143, sy: 324, hx: 144.5 },
+  p04: { w: 265, h: 320, fx: 132, sy: 320, hx: 147.5 },
+  p05: { w: 244, h: 328, fx: 122.5, sy: 328, hx: 151.5 },
+  p06: { w: 239, h: 327, fx: 123, sy: 327, hx: 150 },
+  p07: { w: 266, h: 328, fx: 152, sy: 328, hx: 139.5 },
+  p08: { w: 275, h: 283, fx: 159.5, sy: 283, hx: 141 },
+  p09: { w: 266, h: 320, fx: 134.5, sy: 320, hx: 179.5, fist: [45, 157] },
+  p10: { w: 260, h: 325, fx: 110.5, sy: 325, hx: 159.5 },
+  p11: { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
+  p12: { w: 303, h: 263, fx: 153.5, sy: 263, hx: 149.5, face: [157.5, 217, 87.5] },
+  'hold-basket': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147, basket: [159.6, 241.3, 156.7] },
+  'hold-parcel': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
+  'cp-dead': { w: 265, h: 213, face: [161.5, 178, 59.5] } } };
+// each game's pictures: which pose plays which (the keys are the game's own picture names); the end card: pose 2, glad,
+// and pose 3, sad, or the one here
+const OF_ROLE = {
+  acorn: { main: 'hold-basket', hurt: 'p04' }, stairs: { idle: 'p01', jump: 'p07', panic: 'p05', fall: 'p08' },
+  merge: { hold: 'p02', cry: 'p03', joy: 'p02' }, pebble: { aim: 'p09', throw: 'p10', cry: 'p03', joy: 'p02' },
+  mushroom: { idle: 'p01', joy: 'p02', sad: 'p03' }, owlpost: { hold: 'hold-parcel', joy: 'p02', oops: 'p04' },
+  chameleon: { found: 'found', joy: 'p02', sad: 'p03' }, beaver: { idle: 'p01', walk1: 'p05', walk2: 'p06', joy1: 'p02', joy2: 'p07' },
+  hedgehog: { idle: 'p01', throw: 'p02', sad: 'p03' } };
+const OF_END_BAD = { acorn: 'p04', stairs: 'p08', owlpost: 'p04' };
+// how tall a skin is drawn against each game's animal (at the same height its hat would leave it looking small); the
+// acorn game's comes from its basket (its rim where the squirrel's is), the caterpillar's head: OF_CP_FACE
+const OF_SIZE = { stairs: 1.15, merge: 1.15, pebble: 1.15, mushroom: 1, owlpost: 1.15, beaver: 1.35, hedgehog: 1.15, cups: 1.1 };
+const OF_CP_FACE = 0.8;   // the skin's face on the caterpillar, as a part of the body's radius times 1.3 (the caterpillar's head)
+let OUTFIT = '', ofN = 0;   // the skin worn ('': the animals); ofN: which wearing the caterpillar's pictures are for
+const ofPic = n => `outfit/${OUTFIT}/${n}.webp`;
+function ofImg(n) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = ofPic(n); return im; }
+// the animals' pictures and places as they were, to put back
+const OF_KEEP = JSON.parse(JSON.stringify({ SQ_ART, SQD, SQH, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW,
+  PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K }));
+function ofPut(o, v) {   // o's contents made v's (o itself kept: the games hold it)
+  v = JSON.parse(JSON.stringify(v));
+  if (Array.isArray(o)) o.splice(0, o.length, ...v); else { for (const k of Object.keys(o)) delete o[k]; Object.assign(o, v); }
+}
+// the skin worn (or none) into every game: each game's picture names and the places on them; what was loaded let go of,
+// to load again when the game opens (a picture asked for before and coming after is not kept: the loaders check its name)
+function ofApply() {
+  const G = OUTFIT && OF_GEO[OUTFIT], K = OF_KEEP, n = ++ofN;
+  const tabs = { acorn: [SQ_ART, sqArt, 'SQ_ART'], stairs: [RB_ART, rbArt, 'RB_ART'], merge: [FM_ART, fmArt, 'FM_ART'], pebble: [PB_ART, pbArt, 'PB_ART'],
+    mushroom: [MS_ART, msMole, 'MS_ART'], owlpost: [OP_ART, opArt, 'OP_ART'], chameleon: [CM_ART, cmArt, 'CM_ART'], beaver: [BV_ART, bvArt, 'BV_ART'],
+    hedgehog: [HH_ART, hhArt, 'HH_ART'] };
+  for (const [g, [tab, got, name]] of Object.entries(tabs)) for (const [k, pic] of Object.entries(OF_ROLE[g])) { tab[k] = G ? ofPic(pic) : K[name][k]; delete got[k]; }
+  sqReady = rbReady = fmReady = pbReady = msArtReady = opReady = cmReady = bvReady = hhReady = null;
+  MG.img = ST.img = FM.img = PB.img = MS.img = OP.img = CM.img = BV.img = HH.img = CU.img = null;
+  if (!G) {
+    ofPut(SQD, K.SQD); ofPut(SQH, K.SQH); ofPut(RB_AT, K.RB_AT); RB_H = K.RB_H;
+    ofPut(FM_RAC, K.FM_RAC); FM_RAC_H = K.FM_RAC_H; FM_RAC_TOP = K.FM_RAC_TOP;
+    ofPut(PB_OT, K.PB_OT); ofPut(PB_PAW, K.PB_PAW); PB_OT_H = K.PB_OT_H; PB_OT_REACH = K.PB_OT_REACH;
+    ofPut(MS_MOLE, K.MS_MOLE); MS_SOLE = K.MS_SOLE; MS_TALL = K.MS_TALL; ofPut(OP_OWL, K.OP_OWL); OP_OWL_H = K.OP_OWL_H;
+    ofPut(BV_POSE, K.BV_POSE); BV_TALL = K.BV_TALL; ofPut(HH_POSE, K.HH_POSE); HH_TALL = K.HH_TALL;
+    ofPut(CU_FOX, K.CU_FOX); CU_K = K.CU_K; cuFoxLoad(); cpOf = null;
+    return;
+  }
+  const at = p => [G[p].fx, G[p].sy], under = p => [G[p].hx / G[p].w, G[p].sy / G[p].h], feetOf = p => [G[p].fx / G[p].w, G[p].sy / G[p].h];
+  // acorn: drawn so its basket's rim is where the squirrel's is (what catches stays the squirrel's shape: squirrelMask)
+  const b = G['hold-basket'], u = (b.sy - b.basket[1]) / (SQA.foot - SQA.rim), d4 = G.p04;
+  ofPut(SQD, { w: b.w / u, h: b.h / u, mid: b.basket[0] / u, foot: b.sy / u, feet: b.fx / u });
+  ofPut(SQH, { w: d4.w / u, h: d4.h / u, ax: d4.fx / u, ay: d4.sy / u });
+  // stairs: the feet (falling: the middle)
+  ofPut(RB_AT, { idle: at('p01'), jump: at('p07'), panic: at('p05'), fall: [G.p08.w / 2, G.p08.h / 2] }); RB_H = G.p01.h / OF_SIZE.stairs;
+  // merge: the fruit held as high over the feet as the raccoon held it (it drops from there)
+  FM_RAC_H = G.p02.h / OF_SIZE.merge; ofPut(FM_RAC, { hold: [G.p02.hx, G.p02.sy], cry: [G.p03.hx, G.p03.sy] });
+  FM_RAC_TOP = G.p02.sy - (K.FM_RAC.hold[1] - K.FM_RAC_TOP) / K.FM_RAC_H * FM_RAC_H;
+  // pebble: the fist where the pebbles leave from
+  ofPut(PB_PAW, G.p09.fist); ofPut(PB_OT, { aim: at('p09'), throw: at('p10'), cry: at('p03'), joy: at('p02') });
+  PB_OT_H = G.p09.h / OF_SIZE.pebble; PB_OT_REACH = G.p09.w - G.p09.fist[0];
+  // mushroom, owl post, beaver, hedgehog, cups
+  ofPut(MS_MOLE, Object.fromEntries([['idle', 'p01'], ['joy', 'p02'], ['sad', 'p03']].map(([k, p]) => [k, [G[p].h, G[p].fx / G[p].w]])));
+  MS_SOLE = 1; MS_TALL = OF_SIZE.mushroom / K.MS_SOLE;
+  ofPut(OP_OWL, { hold: at('hold-parcel'), joy: at('p02'), oops: at('p04') }); OP_OWL_H = G['hold-parcel'].h / OF_SIZE.owlpost;
+  ofPut(BV_POSE, { idle: under('p01'), walk1: under('p05'), walk2: under('p06'), joy1: under('p02'), joy2: under('p07') }); BV_TALL = G.p01.h / OF_SIZE.beaver;
+  ofPut(HH_POSE, { idle: feetOf('p01'), throw: feetOf('p02'), sad: feetOf('p03') }); HH_TALL = G.p01.h / OF_SIZE.hedgehog;
+  ofPut(CU_FOX, Object.fromEntries([['idle', 'p01'], ['joy', 'p02'], ['sad', 'p03']].map(([k, p]) => [k, [ofPic(p), G[p].h, G[p].hx / G[p].w, 1]])));
+  CU_K = OF_SIZE.cups; cuFoxLoad();
+  // caterpillar: the player's head and body (the others stay caterpillars)
+  cpOf = null;
+  const face = (p, f) => [f[0] / G[p].w, f[1] / G[p].h, f[2] / G[p].w / OF_CP_FACE], set = {};
+  const head = face('p12', G.p12.face), dead = face('cp-dead', G['cp-dead'].face);
+  const pics = { head: 'p12', dead: 'cp-dead', seg: 'cp-seg' };
+  let left = 3;
+  for (const [k, p] of Object.entries(pics)) {
+    const im = new Image();
+    im.onload = () => { if (n !== ofN) return; set[k] = im; if (--left) return;
+      cpOf = { head: set.head, mad: set.head, shy: set.head, dead: set.dead, seg: set.seg, at: { head, mad: head, shy: head, dead } }; };
+    im.src = ofPic(p);
+  }
+}
+function outfitWear(id) {
+  id = OF_GEO[id] ? id : '';
+  if (id === OUTFIT) return;
+  OUTFIT = id; ofApply();
+}
 // a tap: the nearest cup along the row, if the tap is round the cups
 cucv.addEventListener('pointerdown', e => {
   if (CU.st !== 'play' || CU.ph !== 'pick') return;
@@ -11684,7 +11806,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { upd: { ago: ms => { updAt = Date.now() - ms; } }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { upd: { ago: ms => { updAt = Date.now() - ms; } }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
