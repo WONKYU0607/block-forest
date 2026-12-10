@@ -7149,7 +7149,9 @@ const PB_ART = { aim: 'otter-aim.webp', throw: 'otter-throw.webp', cry: 'otter-c
 // the pebble sits in its paw on the aiming picture, which is where the pebbles leave from; PB_OT_H is its height
 const PB_OT = { aim: [224, 501], throw: [320, 525], cry: [232, 477], joy: [238, 518] };
 const PB_PAW = [128, 262];
-let PB_OT_H = 506, PB_OT_REACH = 338;   // REACH: how far the picture goes past the paw, forwards
+let PB_OT_H = 506, PB_OT_REACH = 338;
+// a skin's throw is a side throw: it leans back on its feet towards where the pebble goes, up to this much (straight up)
+const PB_LEAN = 25 * Math.PI / 180;   // REACH: how far the picture goes past the paw, forwards
 const PB_NUM = "'Jua', 'Do Hyeon', sans-serif";
 // a block's colour by its number against the turn: worn down (green) .. fresh (orange) .. doubled (purple)
 const PB_PAL = [[0, [98, 214, 160]], [0.3, [255, 216, 72]], [0.52, [255, 156, 36]], [0.76, [255, 92, 112]], [1, [190, 96, 255]]];
@@ -7300,9 +7302,13 @@ function pbAimAt(x, y) {
   if (y > b.top + g.B + 2 || dx * dx + up * up < 10 * 10) { a.ok = false; return; }
   PB.th = Math.max(PB_MIN, Math.min(Math.PI - PB_MIN, Math.atan2(Math.max(0, up), dx)));
   a.ok = true;
-  pbFace(Math.cos(PB.th) >= 0 ? 1 : -1);
+  pbFace(pbFaceFor(PB.th));
 }
-// the otter turns the way it throws, unless that would put it off the screen
+// the otter turns the way it throws, unless that would put it off the screen. A skin keeps the way it faces while the aim
+// is near straight up (PB_UPRIGHT: of the aim's cosine): its fist is far from its body, so turning there would throw
+// the whole of it across the pebble at the smallest move
+const PB_UPRIGHT = 0.2;
+function pbFaceFor(th) { const c = Math.cos(th); return OUTFIT && Math.abs(c) < PB_UPRIGHT ? PB.face : c >= 0 ? 1 : -1; }
 function pbFace(f) {
   const g = pbGeo(), px = pbX(g, PB.x0), reach = PB_OT_REACH * g.k;
   if (f > 0 && px + reach > PB.W - 2) f = -1;
@@ -7636,6 +7642,7 @@ function pbDraw(now) {
   if (im) {
     const a = PB_OT[pose], bx = px + (PB_OT.aim[0] - PB_PAW[0]) * k * f, feet = py + (PB_OT.aim[1] - PB_PAW[1]) * k;
     c.save(); c.translate(bx, feet); if (f < 0) c.scale(-1, 1);
+    if (pose === 'throw' && OUTFIT) c.rotate(-PB_LEAN * Math.min(1, Math.max(0, f > 0 ? PB.th : Math.PI - PB.th) / (Math.PI / 2)));   // (see PB_LEAN)
     c.drawImage(im, -a[0] * k, -a[1] * k, im.width / dpr, im.height / dpr);
     c.restore();
   }
@@ -7680,7 +7687,7 @@ addEventListener('keydown', e => {
   if (PB.st !== 'play' || PB.phase !== 'aim') return;
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     PB.th = Math.max(PB_MIN, Math.min(Math.PI - PB_MIN, PB.th + (e.key === 'ArrowLeft' ? 0.035 : -0.035)));
-    PB.keyAim = true; pbFace(Math.cos(PB.th) >= 0 ? 1 : -1); e.preventDefault();
+    PB.keyAim = true; pbFace(pbFaceFor(PB.th)); e.preventDefault();
   } else if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') && !e.repeat) { pbShoot(); e.preventDefault(); }
 });
 addEventListener('resize', () => { if (PB.st !== 'off') { pbResize(); if (PB.st === 'pause') pbDraw(performance.now()); } });
