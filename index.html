@@ -992,6 +992,38 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
 .sh-pack.off .sh-price, .sh-buy.off { background: #d8ccb2; }
 .sh-buy.owned { background: var(--wood); }
 .sh-buy[disabled] { pointer-events: none; }
+/* the skins' tab: the one picked stands on the counter (its name on the board; below it, buy with money or coins, or wear
+   it), and on the counter's front a line about it over the five to pick from */
+.sh-stage:not([data-tab="skin"]) .sh-skin, .sh-stage:not([data-tab="skin"]) .sh-sklist, .sh-stage[data-tab="skin"] .sh-cards, .sh-stage[data-tab="skin"] .sh-pack { display: none; }
+.sh-skin { position: absolute; left: 0; right: 0; top: calc(var(--k) * 796); height: calc(var(--k) * 414); display: flex; flex-direction: column; align-items: center; }
+.sk-pic { flex: none; width: calc(var(--k) * 300); height: calc(var(--k) * 204); display: flex; align-items: flex-end; justify-content: center; }   /* standing on 1000, as the packs */
+.sk-pic img { display: block; height: calc(var(--k) * 200 * var(--t, 1)); width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 calc(var(--k) * 6) 0 rgba(60, 30, 10, 0.35)); }
+.sk-arrow { position: absolute; top: calc(var(--k) * 58); width: calc(var(--k) * 92); height: calc(var(--k) * 92); appearance: none; margin: 0; padding: 0; cursor: pointer; display: grid; place-items: center;
+  background: #fff8e4; border: calc(var(--k) * 6) solid var(--ol); border-radius: 50%; box-shadow: 0 calc(var(--k) * 6) 0 var(--ol); -webkit-tap-highlight-color: transparent; }
+.sk-arrow.l { left: calc(var(--k) * (var(--cl) + 24)); }
+.sk-arrow.r { right: calc(var(--k) * (var(--cl) + 24)); }
+.sk-arrow svg { width: 55%; height: 55%; }
+.sk-arrow:active { transform: translateY(calc(var(--k) * 4)); box-shadow: 0 calc(var(--k) * 2) 0 var(--ol); }
+.sk-name { max-width: calc(var(--k) * (941 - 2 * var(--cl))); }
+.sk-btns { flex: none; margin-top: calc(var(--k) * 39); display: flex; gap: calc(var(--k) * 24); }
+.sk-btns [hidden] { display: none; }
+.sk-btns .sh-buy { min-width: calc(var(--k) * 230); }
+.sk-cash { background: linear-gradient(#ffe36b, #f5b000); }   /* money: gold, as the packs */
+.sk-coin { display: flex; align-items: center; justify-content: center; gap: calc(var(--k) * 8); }
+.sk-coin img { width: calc(var(--k) * 48); height: calc(var(--k) * 48); display: block; }
+.sk-wear.plain { background: #fff8e4; color: #fff; }
+.sh-sklist { position: absolute; left: calc(var(--k) * var(--cl)); right: calc(var(--k) * var(--cl)); top: calc(var(--k) * 1226); height: calc(var(--k) * 362); box-sizing: border-box;
+  padding: calc(var(--k) * 2) 0 calc(var(--k) * 16); display: flex; flex-direction: column; gap: calc(var(--k) * 12); }
+.sk-desc { flex: none; margin: 0; text-align: center; font-family: var(--num); font-size: calc(var(--k) * 30); line-height: 1.25; color: #fff; -webkit-text-stroke: calc(var(--k) * 9) var(--ol); paint-order: stroke fill; white-space: nowrap; }
+.sk-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--k) * 12); }
+.sk-tile { appearance: none; margin: 0; cursor: pointer; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: calc(var(--k) * 6);
+  padding: calc(var(--k) * 12) calc(var(--k) * 6) calc(var(--k) * 10); background: linear-gradient(#f7d295, #e8ad62); border: calc(var(--k) * 6) solid #5a3315; border-radius: calc(var(--k) * 26);
+  box-shadow: 0 calc(var(--k) * 6) 0 #5a3315, inset 0 calc(var(--k) * 4) 0 rgba(255, 255, 255, 0.35); -webkit-tap-highlight-color: transparent; }
+.sk-tile img { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: 50% 0; display: block; }   /* (the head and body as big as the tile is tall; the arms' ends may go) */
+.sk-tile.sel { background: linear-gradient(#fff6c2, #ffd75e); box-shadow: 0 calc(var(--k) * 6) 0 #5a3315, 0 0 0 calc(var(--k) * 7) #fff36b, inset 0 calc(var(--k) * 4) 0 rgba(255, 255, 255, 0.5); }
+.sk-tile:active { transform: translateY(calc(var(--k) * 4)); }
+.sk-st { flex: none; height: calc(var(--k) * 30); font-family: var(--num); font-size: calc(var(--k) * 24); line-height: calc(var(--k) * 30); color: #fff; -webkit-text-stroke: calc(var(--k) * 7) var(--ol); paint-order: stroke fill; white-space: nowrap; }
+.sk-st.on { color: #b6ff7a; }
 /* below them on the counter's front (1226 to 1588 of the picture, inside the front, which ends at 1607): the four cards at
    once, two by two, no scrolling (the ads for a golden acorn, coins and a heart, and ad removal), wooden signs on the
    counter; each: its picture, its name (up to two lines) and today's count, its button across the bottom */
@@ -1103,7 +1135,9 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
 #appupd { z-index: 58; }   /* a new version on Google Play: over everything but the toast (the splash, the sign-in card, the quit card) */
 .upd-msg { margin: -6px 0 20px; }
 /* a wood board (the HUD's and the signs' wood, a bolt in each corner), the two buttons side by side */
-#quitask .card { margin-top: 0; padding: 26px 20px 22px;
+#skinask { z-index: 40; }   /* (over the shop) */
+#sk-ask-pic { margin: -4px auto 8px; }
+#quitask .card, #skinask .card { margin-top: 0; padding: 26px 20px 22px;
   background: radial-gradient(circle at 13px 13px, #6b4426 0 3px, #f3cf9a 3.5px 4.5px, transparent 5px),
     radial-gradient(circle at calc(100% - 13px) 13px, #6b4426 0 3px, #f3cf9a 3.5px 4.5px, transparent 5px),
     radial-gradient(circle at 13px calc(100% - 13px), #6b4426 0 3px, #f3cf9a 3.5px 4.5px, transparent 5px),
@@ -1529,6 +1563,16 @@ html.tall-art .scr-box .ext { display: none; }
   </div>
 </section>
 
+<section id="skinask" class="overlay" hidden aria-label="스킨" data-ta="tabSkin">
+  <div class="card">
+    <div class="rk-pic" id="sk-ask-pic" aria-hidden="true"><img alt=""></div>
+    <p class="quit-msg" id="sk-ask-msg"></p>
+    <div class="btn-row quit-row">
+      <button class="btn plain" id="btn-sk-no" type="button" data-t="cancel">취소</button>
+      <button class="btn primary" id="btn-sk-go" type="button" data-t="skinBuy">사기</button>
+    </div>
+  </div>
+</section>
 <section id="quitask" class="overlay" hidden aria-label="게임 종료" data-ta="quitTitle">
   <div class="card">
     <p class="quit-msg" data-t="quitAsk">게임을 종료할까요?</p>
@@ -1631,7 +1675,7 @@ html.tall-art .scr-box .ext { display: none; }
 <section id="shop" class="shopscr" hidden aria-label="상점" data-ta="shop">
   <div class="sh-stage" id="sh-stage">
     <h2 class="sh-title" data-t="shop">상점</h2>
-    <div class="sh-tabs" id="sh-tabs"><button type="button" data-tab="gold" class="on"><img src="gold-icon.webp" alt=""><span data-t="profGold">황금 도토리</span></button><button type="button" data-tab="coin"><img src="coin-1.webp" alt=""><span data-t="coins">코인</span></button></div>
+    <div class="sh-tabs" id="sh-tabs"><button type="button" data-tab="gold" class="on"><img src="gold-icon.webp" alt=""><span data-t="profGold">황금 도토리</span></button><button type="button" data-tab="coin"><img src="coin-1.webp" alt=""><span data-t="coins">코인</span></button><button type="button" data-tab="skin"><img src="outfit/wizard/p12.webp" alt=""><span data-t="tabSkin">스킨</span></button></div>
     <div id="sh-packs" data-tab="gold"></div>
     <div class="sh-cards" id="sh-cards"></div>
   </div>
@@ -1787,7 +1831,12 @@ const STR = {
       hedgehog: ['화면을 누르면 가시를 던져요', '꽂힌 가시에 맞으면 끝나요'],
       caterpillar: ['아무 데나 대고 끌면 그쪽으로 가요', '잎을 먹고, 나보다 짧은 애벌레의 머리를 먹어요'],
       cups: ['도토리가 든 컵을 잘 보세요', '다 섞이면 그 컵을 눌러요'] },
-    shop: '상점', shopHave: '내 황금 도토리', shopHaveCoin: '내 코인', packN: n => `${n}개`, adGift: '광고 보고 받기', adGiftSub: n => `오늘 ${n}번 남음`, adGiftGo: '받기', adGiftDone: '황금 도토리 1개를 받았어요', noads: '광고 제거', noadsSub: '모든 광고가 사라져요', owned: '보유 중', shopDone: '구매했어요', shopPending: '결제가 확인되면 들어와요', shopFail: '구매하지 못했어요', adNone: '지금은 광고를 볼 수 없어요', adSkipped: '광고를 끝까지 보면 이어할 수 있어요', contAd: '광고 보고 이어하기', contItem: '황금 도토리 쓰기', contNo: '그만하기', ad: '광고', result: '결과', newBest: '새 최고 기록!', again: '다시 하기',
+    shop: '상점', shopHave: '내 황금 도토리', shopHaveCoin: '내 코인', packN: n => `${n}개`, adGift: '광고 보고 받기', adGiftSub: n => `오늘 ${n}번 남음`, adGiftGo: '받기', adGiftDone: '황금 도토리 1개를 받았어요', noads: '광고 제거', noadsSub: '모든 광고가 사라져요',
+    tabSkin: '스킨', skinWear: '착용', skinOff: '착용 해제', skinOwned: '보유', skinOn: '착용 중', skinBuy: '사기',
+    skinAsk: (n, c) => `${c}코인으로 ${n}${josa(n, '을', '를')} 살까요?`,
+    sk_wizard: '별빛 마법사', sk_knight: '도토리 기사', sk_fairy: '꽃잎 요정', sk_dragon: '아기 용', sk_prince: '눈꽃 왕자',
+    skd_wizard: '모든 게임을 별빛 마법사로 플레이해요', skd_knight: '모든 게임을 도토리 기사로 플레이해요', skd_fairy: '모든 게임을 꽃잎 요정으로 플레이해요',
+    skd_dragon: '모든 게임을 아기 용으로 플레이해요', skd_prince: '모든 게임을 눈꽃 왕자로 플레이해요', owned: '보유 중', shopDone: '구매했어요', shopPending: '결제가 확인되면 들어와요', shopFail: '구매하지 못했어요', adNone: '지금은 광고를 볼 수 없어요', adSkipped: '광고를 끝까지 보면 이어할 수 있어요', contAd: '광고 보고 이어하기', contItem: '황금 도토리 쓰기', contNo: '그만하기', ad: '광고', result: '결과', newBest: '새 최고 기록!', again: '다시 하기',
     lobby: '로비', start: '게임 시작',
     splash: '시작 화면', touch: '화면을 터치하세요',
     login: '로그인', google: 'Google 계정으로 시작', retry: '다시 시도', loginWait: '연결 중…',
@@ -1854,7 +1903,12 @@ const STR = {
       hedgehog: ['Tap to throw a quill', 'Hit a quill already in and it is over'],
       caterpillar: ['Drag anywhere to steer', 'Eat leaves, and the heads of shorter caterpillars'],
       cups: ['Watch the cup with the acorn', 'Tap it when the shuffling stops'] },
-    shop: 'Shop', shopHave: 'My golden acorns', shopHaveCoin: 'My coins', packN: n => `×${n}`, adGift: 'Watch an ad', adGiftSub: n => `${n} left today`, adGiftGo: 'Get', adGiftDone: 'You got a golden acorn', noads: 'Remove ads', noadsSub: 'No more ads', owned: 'Owned', shopDone: 'Purchased', shopPending: 'It arrives once the payment clears', shopFail: 'Purchase failed', adNone: 'No ad right now', adSkipped: 'Watch the whole ad to continue', contAd: 'Watch an ad', contItem: 'Golden acorn', contNo: 'No thanks', ad: 'Ad', result: 'Result', newBest: 'New Best!', again: 'Play Again',
+    shop: 'Shop', shopHave: 'My golden acorns', shopHaveCoin: 'My coins', packN: n => `×${n}`, adGift: 'Watch an ad', adGiftSub: n => `${n} left today`, adGiftGo: 'Get', adGiftDone: 'You got a golden acorn', noads: 'Remove ads', noadsSub: 'No more ads',
+    tabSkin: 'Skins', skinWear: 'Wear', skinOff: 'Take off', skinOwned: 'Owned', skinOn: 'Wearing', skinBuy: 'Buy',
+    skinAsk: (n, c) => `Buy the ${n} for ${c} coins?`,
+    sk_wizard: 'Starlight Wizard', sk_knight: 'Acorn Knight', sk_fairy: 'Petal Fairy', sk_dragon: 'Baby Dragon', sk_prince: 'Snowflake Prince',
+    skd_wizard: 'Play every game as the Starlight Wizard', skd_knight: 'Play every game as the Acorn Knight', skd_fairy: 'Play every game as the Petal Fairy',
+    skd_dragon: 'Play every game as the Baby Dragon', skd_prince: 'Play every game as the Snowflake Prince', owned: 'Owned', shopDone: 'Purchased', shopPending: 'It arrives once the payment clears', shopFail: 'Purchase failed', adNone: 'No ad right now', adSkipped: 'Watch the whole ad to continue', contAd: 'Watch an ad', contItem: 'Golden acorn', contNo: 'No thanks', ad: 'Ad', result: 'Result', newBest: 'New Best!', again: 'Play Again',
     lobby: 'Lobby', start: 'Play',
     splash: 'Title screen', touch: 'Touch to Start',
     login: 'Sign in', google: 'Continue with Google', retry: 'Try again', loginWait: 'Connecting…',
@@ -1883,6 +1937,8 @@ const STR = {
     sound: 'Sound & Vibration', soundAria: 'Sound and vibration', music: 'Music', sfx: 'Sounds', vib: 'Vibrate', on: 'On', off: 'Off', language: 'Language', close: 'Close',
   },
 };
+// a Korean word's ending after a noun: a (을, 이, 은, 과) after a last syllable with a final consonant, b (를, 가, 는, 와) after one without
+function josa(w, a, b) { const c = String(w).charCodeAt(String(w).length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b; }
 const tr = (k, ...a) => { const v = (STR[LANG] && k in STR[LANG] ? STR[LANG] : STR.ko)[k]; return typeof v === 'function' ? v(...a) : v; };
 
 /* ---------- rules ---------- */
@@ -5022,7 +5078,7 @@ function resRoll(game, score) {
   if (REDUCE || !(score > 0) || !ws || rollTxt(0, score) === null) return;
   if (split) { bs.classList.add('off'); ad.classList.add('off'); }
   const ease = x => 1 - (1 - x) ** 3, A = RES_ROLL.up, H = split ? RES_ROLL.hold : 0, B = split ? RES_ROLL.add : 0, to1 = split ? base : score;
-  let t0 = null;
+  let t0 = null, shown = rollTxt(0, score);
   const step = now => {
     if (n !== resRollN || $('#result').hidden) return;
     if (t0 === null) t0 = now;
@@ -5031,11 +5087,23 @@ function resRoll(game, score) {
     const on = e => { if (e.classList.contains('off')) { e.classList.remove('off'); e.classList.add('pop'); } };
     if (split && t >= A) on(bs);
     if (split && t >= A + H) on(ad);
-    rollPut(el, rollTxt(t < A ? to1 * ease(t / A) : t < A + H ? to1 : base + add * ease((t - A - H) / B), score), ws);
+    const txt = rollTxt(t < A ? to1 * ease(t / A) : t < A + H ? to1 : base + add * ease((t - A - H) / B), score);
+    if (txt !== shown) { shown = txt; rollTick(t < A ? 0.6 * t / A : 0.6 + 0.4 * Math.min(1, (t - A - H) / B)); }
+    rollPut(el, txt, ws);
     requestAnimationFrame(step);
   };
   el.classList.add('rolling'); rollPut(el, rollTxt(0, score), ws);
   requestAnimationFrame(step);
+}
+// the count's sound, a 'tr-r-r' as the figures change: the block game's move tick, at most every 50 ms, higher as the count
+// goes on (up to a fifth, p 0 to 1)
+let rollTickAt = 0;
+function rollTick(p) {
+  if (!SND.sfxOn || !audio()) return;
+  const now = performance.now();
+  if (now - rollTickAt < 50) return;
+  rollTickAt = now;
+  if (!(SFXB.buf && playSfx('move', semi(7 * Math.max(0, Math.min(1, p)))))) { decodeSfx(); sfxSynth('move'); }
 }
 // a number on its way up to fin, written the way fin is (in full, or in fin's unit with as many places: 0.37B on the way to
 // 1.50B); null when fin is past the units (1e36 and up: no count)
@@ -5091,8 +5159,9 @@ let WAL = { coins: 0, daily: {}, heroes: {} }, walOwner = null, walDirty = false
 (function walletLoad() {
   try {
     const o = JSON.parse(localStorage.getItem(WALLET_KEY) || 'null');
-    if (o) { WAL = { coins: Math.max(0, o.coins | 0), daily: o.daily || {}, heroes: o.heroes || {}, ...(o.hearts ? { hearts: o.hearts } : {}) }; walOwner = o.owner || null; walDirty = !!o.dirty; }
+    if (o) { WAL = { coins: Math.max(0, o.coins | 0), daily: o.daily || {}, heroes: o.heroes || {}, ...(o.hearts ? { hearts: o.hearts } : {}), ...(o.skins ? { skins: o.skins } : {}) }; walOwner = o.owner || null; walDirty = !!o.dirty; }
   } catch (e) { /* storage unavailable */ }
+  skinApplySoon();
 })();
 function walletStore() { try { localStorage.setItem(WALLET_KEY, JSON.stringify({ ...WAL, owner: walOwner, dirty: walDirty })); } catch (e) { /* storage unavailable */ } }
 function walletPut(fn) {   // a change here: claimed, spent
@@ -5308,12 +5377,12 @@ function walletOnSignIn() {
   if (!ME) return;
   const has = Number.isInteger(ME.coins) || !!ME.daily || !!ME.heroes;
   if (has && !(walOwner === ME.uid && walDirty)) {
-    WAL = { coins: Math.max(0, ME.coins | 0), daily: ME.daily || {}, heroes: ME.heroes || {}, ...(ME.hearts ? { hearts: ME.hearts } : {}), ...(ME.ttl ? { ttl: ME.ttl } : {}) }; walDirty = false;
+    WAL = { coins: Math.max(0, ME.coins | 0), daily: ME.daily || {}, heroes: ME.heroes || {}, ...(ME.hearts ? { hearts: ME.hearts } : {}), ...(ME.ttl ? { ttl: ME.ttl } : {}), ...(ME.skins ? { skins: ME.skins } : {}) }; walDirty = false;
   } else {
     if (!has && walOwner && walOwner !== ME.uid) WAL = { coins: 0, daily: {}, heroes: {} };   // another account's copy: this one starts empty
     walDirty = true; walletSave();
   }
-  walOwner = ME.uid; walletStore(); walletUI();
+  walOwner = ME.uid; walletStore(); walletUI(); skinApplySoon();
   setTimeout(srvSync, 0);   // the server's clock, for the hearts
 }
 // back online, or the app back in front: whatever could not go up while offline (or while the app was away) goes up
@@ -5327,7 +5396,7 @@ function syncPending() {
 }
 addEventListener('online', syncPending);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) syncPending(); });
-function walletWipe() { WAL = { coins: 0, daily: {}, heroes: {} }; walOwner = null; walDirty = false; try { localStorage.removeItem(WALLET_KEY); } catch (e) { /* storage unavailable */ } walletUI(); }
+function walletWipe() { WAL = { coins: 0, daily: {}, heroes: {} }; walOwner = null; walDirty = false; try { localStorage.removeItem(WALLET_KEY); } catch (e) { /* storage unavailable */ } walletUI(); skinApplySoon(); }
 const pad2 = n => String(n).padStart(2, '0');
 // today by the server's clock, in the phone's time zone (a new day at the phone's midnight; moving the phone's clock does
 // nothing): check-in, the missions, the ads' counts. null: the server's clock not known yet (just opened, no connection)
@@ -6171,7 +6240,29 @@ const SHOP_COIN = [{ id: 'coin_10000', c: 10000, pic: 'coin-pile.webp', h: 179, 
   { id: 'coin_100000', c: 100000, pic: 'coin-chest.webp', h: 228, b: 0.921 }];
 // a pack's picture: its drawing's bottom on the counter's line (the clear part under it hangs below)
 const packPic = (src, p) => `<img src="${src}" alt="" style="height:calc(var(--k) * ${p.h});margin-bottom:calc(var(--k) * ${-(p.h * (1 - p.b)).toFixed(1)})">`;
-const SHOP_IDS = SHOP.map(p => p.id).concat(SHOP_COIN.map(p => p.id), NOADS_ID);
+/* the skins (the stall's third tab): one of five plays every game in place of the animals. Bought with money (Google Play's
+   skin_<name>: kept for good, as ad removal: acknowledged, not consumed, and back from Google's list on another phone) or
+   with coins; the ones owned and the one worn kept with the account (WAL.skins: { own, on }). Worn and taken off here */
+const SKINS = ['wizard', 'knight', 'fairy', 'dragon', 'prince'], SKIN_COINS = 50000;   // (3,900 won each on Google Play)
+const skinProd = id => 'skin_' + id, skinOfProd = p => (String(p).startsWith('skin_') && SKINS.includes(String(p).slice(5)) ? String(p).slice(5) : '');
+const skinOwn = () => (WAL.skins && Array.isArray(WAL.skins.own) ? WAL.skins.own : []);
+const skinHas = id => skinOwn().includes(id);
+const skinOnNow = () => { const o = WAL.skins && WAL.skins.on; return o && skinHas(o) ? o : ''; };
+let skinSel = SKINS[0];
+function skinGive(id, coins = 0) {   // owned now: paid for (coins 0) or with coins (taken here)
+  if (!SKINS.includes(id) || skinHas(id)) return false;
+  walletPut(w => { if (!FREE_COINS) w.coins -= coins; const own = skinOwn(); w.skins = { own: SKINS.filter(k => k === id || own.includes(k)), on: skinOnNow() }; });
+  return true;
+}
+function skinWear(id) {   // '': the animals again
+  id = skinHas(id) ? id : '';
+  walletPut(w => { w.skins = { own: skinOwn().slice(), on: id }; });
+  outfitWear(id); shopUI();
+}
+// the one worn, once the wallet is known (at the start, at sign-in): after the page has run through (the skins' pictures
+// and measures are further down)
+function skinApplySoon() { setTimeout(() => outfitWear(skinOnNow()), 0); }
+const SHOP_IDS = SHOP.map(p => p.id).concat(SHOP_COIN.map(p => p.id), NOADS_ID, SKINS.map(skinProd));
 let shopTab = 'gold';
 const GRANTED_KEY = 'forest-granted';
 let shopPrices = {}, shopBusy = false, shopBuilt = false;
@@ -6275,15 +6366,79 @@ function shopBuild() {
   card('adcoin', 'coin-bag.webp', 'adCoin', adCoinGo);
   card('adheart', HEART_URL, 'adHeart', adHeartGo);
   card(NOADS_ID, 'tv-noads.webp', 'noads', () => shopBuy(NOADS_ID));
+  skinBuild();
 }
+// the skins' tab: on the counter the one picked (arrows to the others), its name, its buttons; on the front the five
+function skinBuild() {
+  const st = $('#sh-stage'), box = document.createElement('div'), list = document.createElement('div');
+  const arrow = d => `<button class="sk-arrow ${d}" type="button" data-d="${d === 'l' ? -1 : 1}" aria-label="${tr(d === 'l' ? 'prev' : 'next')}"><svg viewBox="0 0 24 24" aria-hidden="true">`
+    + `<path d="${d === 'l' ? 'M15 4.5 7.5 12l7.5 7.5' : 'M9 4.5 16.5 12 9 19.5'}" fill="none" stroke="#2b1a0e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+  box.className = 'sh-skin'; box.id = 'sh-skin';
+  box.innerHTML = `${arrow('l')}<div class="sk-pic"><img alt=""></div>${arrow('r')}<b class="sh-n sk-name"></b><div class="sk-btns">`
+    + `<button class="sh-buy sk-cash" type="button"></button><button class="sh-buy sk-coin" type="button"><img src="coin-1.webp" alt=""><span>${SKIN_COINS.toLocaleString()}</span></button>`
+    + `<button class="sh-buy sk-wear" type="button"></button></div>`;
+  list.className = 'sh-sklist'; list.id = 'sh-sklist';
+  list.innerHTML = `<p class="sk-desc"></p><div class="sk-tiles">${SKINS.map(k => `<button class="sk-tile" type="button" data-id="${k}"><img src="outfit/${k}/p01.webp" alt=""><span class="sk-st"></span></button>`).join('')}</div>`;
+  st.append(box, list);
+  for (const a of box.querySelectorAll('.sk-arrow')) a.addEventListener('click', () => { sfx('pick'); skinSel = SKINS[(SKINS.indexOf(skinSel) + +a.dataset.d + SKINS.length) % SKINS.length]; shopUI(); });
+  for (const t of list.querySelectorAll('.sk-tile')) t.addEventListener('click', () => { if (t.dataset.id !== skinSel) { sfx('pick'); skinSel = t.dataset.id; shopUI(); } });
+  box.querySelector('.sk-cash').addEventListener('click', () => { sfx('pick'); shopBuy(skinProd(skinSel)); });
+  box.querySelector('.sk-coin').addEventListener('click', () => {
+    if (skinHas(skinSel)) return;
+    if (!coinsOK(SKIN_COINS)) { sfx('back'); toast(tr('noCoins')); return; }
+    sfx('pick'); skinAskOpen(skinSel);
+  });
+  box.querySelector('.sk-wear').addEventListener('click', () => { sfx('pick'); skinWear(skinOnNow() === skinSel ? '' : skinSel); });
+}
+function skinUI() {
+  const box = $('#sh-skin');
+  if (!box) return;
+  const id = skinSel, own = skinHas(id), on = skinOnNow(), nat = NATIVE(), im = box.querySelector('.sk-pic img'), src = `outfit/${id}/p02.webp`;
+  if (im.getAttribute('src') !== src) im.src = src;
+  im.style.setProperty('--t', OF_TALL[id] || 1);
+  box.querySelector('.sk-name').textContent = tr('sk_' + id);
+  const cash = box.querySelector('.sk-cash'), coin = box.querySelector('.sk-coin'), wear = box.querySelector('.sk-wear');
+  cash.hidden = coin.hidden = own; wear.hidden = !own;
+  cash.textContent = !nat ? '' : shopPrices[skinProd(id)] || '…';
+  cash.classList.toggle('off', !nat || shopBusy);
+  coin.classList.toggle('off', !coinsOK(SKIN_COINS));
+  wear.textContent = tr(on === id ? 'skinOff' : 'skinWear'); wear.classList.toggle('plain', on === id);
+  const list = $('#sh-sklist');
+  list.querySelector('.sk-desc').textContent = tr('skd_' + id);
+  for (const t of list.querySelectorAll('.sk-tile')) {
+    const k = t.dataset.id, e = t.querySelector('.sk-st');
+    t.classList.toggle('sel', k === id);
+    e.textContent = on === k ? tr('skinOn') : skinHas(k) ? tr('skinOwned') : '';
+    e.classList.toggle('on', on === k);
+  }
+  if (shopTab === 'skin') fitLine([box.querySelector('.sk-name'), list.querySelector('.sk-desc')]);
+}
+// buying with coins: asked first (50,000 is days of coins)
+let skinAsking = '';
+function skinAskOpen(id) {
+  skinAsking = id;
+  const im = $('#sk-ask-pic img'), src = `outfit/${id}/p02.webp`;
+  if (im.getAttribute('src') !== src) im.src = src;
+  $('#sk-ask-msg').textContent = tr('skinAsk', tr('sk_' + id), SKIN_COINS.toLocaleString());
+  $('#skinask').hidden = false;
+}
+$('#btn-sk-no').addEventListener('click', () => { sfx('back'); $('#skinask').hidden = true; skinAsking = ''; });
+$('#btn-sk-go').addEventListener('click', () => {
+  const id = skinAsking;
+  $('#skinask').hidden = true; skinAsking = '';
+  if (!id || skinHas(id)) return;
+  if (!coinsOK(SKIN_COINS)) { sfx('back'); toast(tr('noCoins')); return; }
+  skinGive(id, SKIN_COINS);
+  sfx('mission'); toast(tr('shopDone')); shopUI();
+});
 function shopTabSet(t) {
-  shopTab = t; $('#sh-packs').dataset.tab = t;
+  shopTab = t; $('#sh-packs').dataset.tab = t; $('#sh-stage').dataset.tab = t;
   for (const b of $('#sh-tabs').children) b.classList.toggle('on', b.dataset.tab === t);
   shopUI();
 }
 function shopUI() {
   if (!shopBuilt) return;
-  const coinTab = shopTab === 'coin', have = $('.sh-have');   // the top right: what this tab sells, how many I have
+  const coinTab = shopTab !== 'gold', have = $('.sh-have');   // the top right: what this tab sells (or costs), how many I have
   $('#shop-n').textContent = coinTab ? (FREE_COINS ? '∞' : WAL.coins.toLocaleString()) : contN;
   have.querySelector('img').src = coinTab ? 'coin-1.webp' : 'gold-icon.webp';
   have.dataset.ta = coinTab ? 'shopHaveCoin' : 'shopHave'; have.setAttribute('aria-label', tr(have.dataset.ta));
@@ -6307,6 +6462,7 @@ function shopUI() {
   na.closest('.sh-card').querySelector('.sh-sub').textContent = tr('noadsSub');
   na.textContent = noAds ? tr('owned') : !nat ? '' : shopPrices[NOADS_ID] || '…';
   na.classList.toggle('owned', noAds); na.classList.toggle('off', !noAds && (!nat || shopBusy)); na.disabled = noAds;
+  skinUI();
 }
 function openShop() {
   shopBuild(); $('#shop').hidden = false; shopFit(); shopUI(); shopLoad();
@@ -6333,12 +6489,13 @@ function shopGive(id, tok) {
 async function shopBuy(id) {
   const nat = NATIVE();
   if (!nat) return;
-  if (shopBusy || (id === NOADS_ID && noAds)) return;
+  if (shopBusy || (id === NOADS_ID && noAds) || skinHas(skinOfProd(id))) return;
   shopBusy = true; shopUI();
   try {
     const r = (await nat.billing.buy(id)) || {};
     if (r.ok && r.token) {
       if (id === NOADS_ID) { setNoAds(true); nat.billing.acknowledge(r.token).catch(() => {}); }
+      else if (skinOfProd(id)) { skinGive(skinOfProd(id)); nat.billing.acknowledge(r.token).catch(() => {}); }   // (kept: not consumed)
       else { shopGive(id, r.token); nat.billing.consume(r.token).catch(() => {}); }
       sfx('mission'); toast(tr('shopDone'));
     } else if (r.why === 'owned') shopRestore();   // paid before but not given (the app closed, or another phone): give it now
@@ -6360,6 +6517,7 @@ function shopRestore() {
     for (const t of list || []) {
       if (t.state !== 'purchased' || !t.token) continue;
       if (t.id === NOADS_ID) { ads = true; if (!t.acked) nat.billing.acknowledge(t.token).catch(() => {}); continue; }
+      if (skinOfProd(t.id)) { got += skinGive(skinOfProd(t.id)) ? 1 : 0; if (!t.acked) nat.billing.acknowledge(t.token).catch(() => {}); continue; }   // a skin paid for: owned (on this account)
       if (!SHOP.some(p => p.id === t.id) && !SHOP_COIN.some(p => p.id === t.id)) continue;
       got += shopGive(t.id, t.token);
       nat.billing.consume(t.token).catch(() => {});
@@ -11881,8 +12039,8 @@ function bkWant() {
   if (bkVis('splash')) return 0;
   const end = bkVis('cont') || bkVis('result');   // a game's end (any game)
   for (const [scr, k] of BK_MINI) if (bkVis(scr)) return (bkVis(k + '-menu') || end || bkVis('rkintro') || bkVis('tut')) ? 5 + (bkVis('rkb') || bkVis('heartnone') ? 1 : 0) : 4;   // over the list
-  if (bkVis('minis')) return (bkVis('settings') || bkVis('bfpick') || bkVis('rkb') || bkVis('shop')) ? 3 + (bkVis('bfpick') && (bkVis('rkb') || bkVis('heartnone')) ? 1 : 0) : 2;
-  if (bkVis('hub')) return (bkVis('settings') || bkVis('shop') || bkVis('profile') || bkVis('daily') || bkVis('heroes') || bkVis('mailbox')) ? 2 + (bkVis('delacct') || bkVis('nick') || bkVis('evolve') || bkVis('avpick') ? 1 : 0) : 1;   // the first screen
+  if (bkVis('minis')) return (bkVis('settings') || bkVis('bfpick') || bkVis('rkb') || bkVis('shop')) ? 3 + (bkVis('bfpick') && (bkVis('rkb') || bkVis('heartnone')) || bkVis('skinask') ? 1 : 0) : 2;
+  if (bkVis('hub')) return (bkVis('settings') || bkVis('shop') || bkVis('profile') || bkVis('daily') || bkVis('heroes') || bkVis('mailbox')) ? 2 + (bkVis('delacct') || bkVis('nick') || bkVis('evolve') || bkVis('avpick') || bkVis('skinask') ? 1 : 0) : 1;   // the first screen
   return 3 + ((bkVis('menu') || end || bkVis('tut')) ? 1 : 0) + (bkVis('settings') || (end && bkVis('rkb')) ? 1 : 0);
 }
 function bkSync() {
@@ -11903,6 +12061,7 @@ function bkBack() {
   if (bkVis('profile')) return press('btn-prof-close');
   if (bkVis('settings')) return press('btn-settings-close');
   if (bkVis('rkb')) return press('btn-rkb-close');
+  if (bkVis('skinask')) return press('btn-sk-no');
   if (bkVis('shop')) return press('btn-shop-close');
   if (bkVis('daily')) return press('btn-daily-close');
   if (bkVis('heroes')) return press('btn-heroes-close');
