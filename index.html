@@ -12102,18 +12102,20 @@ window.forestBack = () => bkBack();
 $('#btn-quit-go').addEventListener('click', () => { sfx('pick'); const n = NATIVE(); if (n && n.app && n.app.exit) n.app.exit(); else $('#quitask').hidden = true; });
 // ---- a new version on Google Play (the app only; the app's native.js asks Play): a card over everything, [업데이트] (Play's
 // own update screen, else the store page) and [앱 종료하기]; the old version can't be played on (as 동물의 왕국). Asked as the
-// game opens and as it comes back to the front, at most every 10 minutes. Nothing on the web, nor where Play can't say
-let updAt = 0;
+// game opens, again 3 and 15 seconds on (in case Play answers 'none' at first), and every time it comes back to the front;
+// one question out at a time (a new one after 10 seconds if Play never answers). Nothing on the web, nor where Play can't say
+let updAsk = 0;   // when the question still out was asked (0: none out)
 function updCheck() {
   const n = NATIVE();
-  if (!n || !n.app || typeof n.app.newer !== 'function' || !$('#appupd').hidden || Date.now() - updAt < 600000) return;
-  updAt = Date.now();
-  Promise.resolve().then(() => n.app.newer()).then(v => { if (v === true) $('#appupd').hidden = false; }, () => {});
+  if (!n || !n.app || typeof n.app.newer !== 'function' || !$('#appupd').hidden || Date.now() - updAsk < 10000) return;
+  const t = updAsk = Date.now();
+  Promise.resolve().then(() => n.app.newer()).then(v => { if (v === true) $('#appupd').hidden = false; }, () => {})
+    .then(() => { if (updAsk === t) updAsk = 0; });
 }
 $('#btn-upd-go').addEventListener('click', () => { sfx('pick'); const n = NATIVE(); if (n && n.app && n.app.update) Promise.resolve().then(() => n.app.update()).catch(() => {}); });
 $('#btn-upd-exit').addEventListener('click', () => { sfx('pick'); const n = NATIVE(); if (n && n.app && n.app.exit) n.app.exit(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(); });
-setTimeout(updCheck, 0);
+for (const ms of [0, 3000, 15000]) setTimeout(updCheck, ms);
 $('#btn-quit-no').addEventListener('click', () => { sfx('back'); $('#quitask').hidden = true; });
 addEventListener('popstate', () => {
   BK.act = false;   // Chrome only lets a page add entries again after a new tap
@@ -12126,7 +12128,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { upd: { ago: ms => { updAt = Date.now() - ms; } }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
