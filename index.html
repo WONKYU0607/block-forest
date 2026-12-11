@@ -12040,7 +12040,7 @@ function bkWant() {
   const end = bkVis('cont') || bkVis('result');   // a game's end (any game)
   for (const [scr, k] of BK_MINI) if (bkVis(scr)) return (bkVis(k + '-menu') || end || bkVis('rkintro') || bkVis('tut')) ? 5 + (bkVis('rkb') || bkVis('heartnone') ? 1 : 0) : 4;   // over the list
   if (bkVis('minis')) return (bkVis('settings') || bkVis('bfpick') || bkVis('rkb') || bkVis('shop')) ? 3 + (bkVis('bfpick') && (bkVis('rkb') || bkVis('heartnone')) || bkVis('skinask') ? 1 : 0) : 2;
-  if (bkVis('hub')) return (bkVis('settings') || bkVis('shop') || bkVis('profile') || bkVis('daily') || bkVis('heroes') || bkVis('mailbox')) ? 2 + (bkVis('delacct') || bkVis('nick') || bkVis('evolve') || bkVis('avpick') || bkVis('skinask') ? 1 : 0) : 1;   // the first screen
+  if (bkVis('hub')) return (bkVis('settings') || bkVis('shop') || bkVis('profile') || bkVis('daily') || bkVis('heroes') || bkVis('mailbox')) ? 2 + (bkVis('delacct') || bkVis('nick') || bkVis('evolve') || bkVis('avpick') || bkVis('skinask') || bkVis('titles') || bkVis('friends') ? 1 : 0) + (bkVis('frcard') ? 1 : 0) : 1;   // the first screen (the profile's titles, its friends and a friend's card over them)
   return 3 + ((bkVis('menu') || end || bkVis('tut')) ? 1 : 0) + (bkVis('settings') || (end && bkVis('rkb')) ? 1 : 0);
 }
 function bkSync() {
@@ -12058,6 +12058,9 @@ function bkBack() {
   if (bkVis('mailbox')) return press('btn-mail-close');
   if (bkVis('nick') && nickChanging) return press('btn-nick-no');
   if (bkVis('avpick')) return press('btn-av-close');
+  if (bkVis('frcard')) return press('btn-frc-close');   // over the profile: a friend's card, the friends, the titles (each back to the one under it)
+  if (bkVis('friends')) return press('btn-fr-close');
+  if (bkVis('titles')) return press('btn-ttl-close');
   if (bkVis('profile')) return press('btn-prof-close');
   if (bkVis('settings')) return press('btn-settings-close');
   if (bkVis('rkb')) return press('btn-rkb-close');
