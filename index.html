@@ -10394,22 +10394,87 @@ loadCupsArt();   // small: in now
 // OF_GEO: what was measured on each, in its pixels: w, h; fx, sy: the middle between the feet, the soles; hx: the middle
 // of the head across; fist (pose 9), top (pose 2: the hat's top), basket (its rim's middle and width), face (the face's
 // middle and radius: the caterpillar's head)
-const OF_GEO = { wizard: {
-  p01: { w: 283, h: 349, fx: 143, sy: 349, hx: 145 },
-  p02: { w: 276, h: 348, fx: 152.5, sy: 348, hx: 145, top: 0 },
-  p03: { w: 276, h: 324, fx: 143, sy: 324, hx: 144.5 },
-  p04: { w: 265, h: 320, fx: 132, sy: 320, hx: 147.5 },
-  p05: { w: 244, h: 328, fx: 122.5, sy: 328, hx: 151.5 },
-  p06: { w: 239, h: 327, fx: 123, sy: 327, hx: 150 },
-  p07: { w: 266, h: 328, fx: 152, sy: 328, hx: 139.5 },
-  p08: { w: 275, h: 283, fx: 159.5, sy: 283, hx: 141 },
-  p09: { w: 266, h: 320, fx: 134.5, sy: 320, hx: 179.5, fist: [45, 157] },
-  p10: { w: 260, h: 325, fx: 110.5, sy: 325, hx: 159.5 },
-  p11: { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
-  p12: { w: 303, h: 263, fx: 153.5, sy: 263, hx: 149.5, face: [157.5, 217, 87.5] },
-  'hold-basket': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147, basket: [159.6, 241.3, 156.7] },
-  'hold-parcel': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
-  'cp-dead': { w: 265, h: 213, face: [161.5, 178, 59.5] } } };
+const OF_GEO = {
+  wizard: {
+    p01: { w: 283, h: 349, fx: 143, sy: 349, hx: 145 },
+    p02: { w: 276, h: 348, fx: 152.5, sy: 348, hx: 145, top: 0 },
+    p03: { w: 276, h: 324, fx: 143, sy: 324, hx: 144.5 },
+    p04: { w: 265, h: 320, fx: 132, sy: 320, hx: 147.5 },
+    p05: { w: 244, h: 328, fx: 122.5, sy: 328, hx: 151.5 },
+    p06: { w: 239, h: 327, fx: 123, sy: 327, hx: 150 },
+    p07: { w: 266, h: 328, fx: 152, sy: 328, hx: 139.5 },
+    p08: { w: 275, h: 283, fx: 159.5, sy: 283, hx: 141 },
+    p09: { w: 266, h: 320, fx: 134.5, sy: 320, hx: 179.5, fist: [45, 157] },
+    p10: { w: 260, h: 325, fx: 110.5, sy: 325, hx: 159.5 },
+    p11: { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
+    p12: { w: 303, h: 263, fx: 153.5, sy: 263, hx: 149.5, face: [157.5, 217, 87.5] },
+    'hold-basket': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147, basket: [159.6, 241.3, 156.7] },
+    'hold-parcel': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
+    'cp-dead': { w: 265, h: 213, face: [161.5, 178, 59.5] } },
+  knight: {
+    p01: { w: 260, h: 321, fx: 143.5, sy: 321, hx: 143.5 },
+    p02: { w: 268, h: 320, fx: 147, sy: 320, hx: 144, top: 0 },
+    p03: { w: 252, h: 301, fx: 127.5, sy: 301, hx: 142 },
+    p04: { w: 262, h: 309, fx: 157, sy: 309, hx: 151 },
+    p05: { w: 252, h: 319, fx: 135.5, sy: 319, hx: 177.5 },
+    p06: { w: 245, h: 319, fx: 134, sy: 319, hx: 176 },
+    p07: { w: 273, h: 308, fx: 154, sy: 308, hx: 149.5 },
+    p08: { w: 303, h: 298, fx: 173.5, sy: 298, hx: 168 },
+    p09: { w: 255, h: 319, fx: 140, sy: 319, hx: 181, fist: [40, 175] },
+    p10: { w: 278, h: 314, fx: 128, sy: 314, hx: 177 },
+    p11: { w: 255, h: 313, fx: 140.5, sy: 313, hx: 148 },
+    p12: { w: 277, h: 252, fx: 146.5, sy: 252, hx: 149, face: [149, 198, 89] },
+    'hold-basket': { w: 255, h: 313, fx: 140.5, sy: 313, hx: 148, basket: [163, 219.8, 140.2] },
+    'hold-parcel': { w: 255, h: 313, fx: 140.5, sy: 313, hx: 148 },
+    'cp-dead': { w: 243, h: 215, face: [151, 167.5, 73] } },
+  fairy: {
+    p01: { w: 263, h: 315, fx: 133.5, sy: 315, hx: 135 },
+    p02: { w: 259, h: 322, fx: 141.5, sy: 322, hx: 135.5, top: 0 },
+    p03: { w: 258, h: 289, fx: 118, sy: 289, hx: 149.5 },
+    p04: { w: 282, h: 309, fx: 152, sy: 309, hx: 151.5 },
+    p05: { w: 234, h: 313, fx: 123, sy: 313, hx: 164 },
+    p06: { w: 231, h: 309, fx: 117.5, sy: 309, hx: 165.5 },
+    p07: { w: 256, h: 298, fx: 127, sy: 298, hx: 129 },
+    p08: { w: 313, h: 284, fx: 158, sy: 284, hx: 157 },
+    p09: { w: 226, h: 315, fx: 110.5, sy: 315, hx: 158.5, fist: [34, 155] },
+    p10: { w: 272, h: 312, fx: 96, sy: 312, hx: 164 },
+    p11: { w: 270, h: 316, fx: 134, sy: 316, hx: 128 },
+    p12: { w: 299, h: 246, fx: 150, sy: 246, hx: 138, face: [138, 172, 103] },
+    'hold-basket': { w: 270, h: 316, fx: 134, sy: 316, hx: 128, basket: [148.9, 221.5, 148.5] },
+    'hold-parcel': { w: 270, h: 316, fx: 134, sy: 316, hx: 128 },
+    'cp-dead': { w: 263, h: 214, face: [151.5, 150, 78.5] } },
+  dragon: {
+    p01: { w: 303, h: 315, fx: 158.5, sy: 315, hx: 172 },
+    p02: { w: 315, h: 323, fx: 171, sy: 323, hx: 170.5, top: 0 },
+    p03: { w: 285, h: 302, fx: 147.5, sy: 302, hx: 164 },
+    p04: { w: 305, h: 317, fx: 151, sy: 317, hx: 165.5 },
+    p05: { w: 274, h: 318, fx: 157, sy: 318, hx: 197 },
+    p06: { w: 261, h: 324, fx: 148, sy: 324, hx: 193.5 },
+    p07: { w: 297, h: 311, fx: 140, sy: 311, hx: 172 },
+    p08: { w: 305, h: 294, fx: 161.5, sy: 294, hx: 155.5 },
+    p09: { w: 262, h: 313, fx: 148, sy: 313, hx: 186, fist: [48, 157] },
+    p10: { w: 287, h: 316, fx: 123.5, sy: 316, hx: 176.5 },
+    p11: { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5 },
+    p12: { w: 259, h: 242, fx: 129.5, sy: 242, hx: 134.5, face: [134.5, 179, 108.5] },
+    'hold-basket': { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5, basket: [175.2, 214.5, 143.6] },
+    'hold-parcel': { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5 },
+    'cp-dead': { w: 231, h: 206, face: [133.5, 148.5, 87.5] } },
+  prince: {
+    p01: { w: 256, h: 335, fx: 133, sy: 335, hx: 127.5 },
+    p02: { w: 265, h: 338, fx: 144, sy: 338, hx: 138.5, top: 0 },
+    p03: { w: 254, h: 327, fx: 131, sy: 327, hx: 126 },
+    p04: { w: 265, h: 327, fx: 158.5, sy: 327, hx: 135.5 },
+    p05: { w: 248, h: 344, fx: 130, sy: 344, hx: 164.5 },
+    p06: { w: 244, h: 343, fx: 127, sy: 343, hx: 158.5 },
+    p07: { w: 273, h: 330, fx: 146, sy: 330, hx: 143.5 },
+    p08: { w: 313, h: 305, fx: 175, sy: 305, hx: 150.5 },
+    p09: { w: 246, h: 326, fx: 130.5, sy: 326, hx: 157.5, fist: [32, 175] },
+    p10: { w: 294, h: 326, fx: 134, sy: 326, hx: 166 },
+    p11: { w: 254, h: 330, fx: 144, sy: 330, hx: 134 },
+    p12: { w: 299, h: 277, fx: 153, sy: 277, hx: 146.5, face: [146.5, 208.5, 119.5] },
+    'hold-basket': { w: 254, h: 330, fx: 144, sy: 330, hx: 134, basket: [155.9, 220.7, 139.7] },
+    'hold-parcel': { w: 254, h: 330, fx: 144, sy: 330, hx: 134 },
+    'cp-dead': { w: 241, h: 214, face: [135.5, 153, 83.5] } } };
 // each game's pictures: which pose plays which (the keys are the game's own picture names); the end card: pose 2, glad,
 // and pose 3, sad, or the one here
 const OF_ROLE = {
@@ -10422,6 +10487,9 @@ const OF_END_BAD = { acorn: 'p04', stairs: 'p08', owlpost: 'p04' };
 // how tall a skin is drawn against each game's animal (at the same height its hat would leave it looking small); the
 // acorn game's comes from its basket (its rim where the squirrel's is), the caterpillar's head: OF_CP_FACE
 const OF_SIZE = { stairs: 1.15, merge: 1.15, pebble: 1.15, mushroom: 1, owlpost: 1.15, beaver: 1.35, hedgehog: 1.15, cups: 1.1 };
+// each skin against the wizard (OF_SIZE was set by it): the others have no tall hat, so at one height their faces and
+// bodies come out bigger; measured by face and body on pose 1, then looked at in every game
+const OF_TALL = { wizard: 1, knight: 0.92, fairy: 0.86, dragon: 0.86, prince: 0.9 };
 const OF_CP_FACE = 0.8;   // the skin's face on the caterpillar, as a part of the body's radius times 1.3 (the caterpillar's head)
 let OUTFIT = '', ofN = 0;   // the skin worn ('': the animals); ofN: which wearing the caterpillar's pictures are for
 const ofPic = n => `outfit/${OUTFIT}/${n}.webp`;
@@ -10452,27 +10520,28 @@ function ofApply() {
     ofPut(CU_FOX, K.CU_FOX); CU_K = K.CU_K; cuFoxLoad(); cpOf = null;
     return;
   }
+  const Z = g => OF_SIZE[g] * (OF_TALL[OUTFIT] || 1);   // (how tall it is drawn in game g)
   const at = p => [G[p].fx, G[p].sy], under = p => [G[p].hx / G[p].w, G[p].sy / G[p].h], feetOf = p => [G[p].fx / G[p].w, G[p].sy / G[p].h];
   // acorn: drawn so its basket's rim is where the squirrel's is (what catches stays the squirrel's shape: squirrelMask)
   const b = G['hold-basket'], u = (b.sy - b.basket[1]) / (SQA.foot - SQA.rim), d4 = G.p04;
   ofPut(SQD, { w: b.w / u, h: b.h / u, mid: b.basket[0] / u, foot: b.sy / u, feet: b.fx / u });
   ofPut(SQH, { w: d4.w / u, h: d4.h / u, ax: d4.fx / u, ay: d4.sy / u });
   // stairs: the feet (falling: the middle)
-  ofPut(RB_AT, { idle: at('p01'), jump: at('p07'), panic: at('p05'), fall: [G.p08.w / 2, G.p08.h / 2] }); RB_H = G.p01.h / OF_SIZE.stairs;
+  ofPut(RB_AT, { idle: at('p01'), jump: at('p07'), panic: at('p05'), fall: [G.p08.w / 2, G.p08.h / 2] }); RB_H = G.p01.h / Z('stairs');
   // merge: the fruit held as high over the feet as the raccoon held it (it drops from there)
-  FM_RAC_H = G.p02.h / OF_SIZE.merge; ofPut(FM_RAC, { hold: [G.p02.hx, G.p02.sy], cry: [G.p03.hx, G.p03.sy] });
+  FM_RAC_H = G.p02.h / Z('merge'); ofPut(FM_RAC, { hold: [G.p02.hx, G.p02.sy], cry: [G.p03.hx, G.p03.sy] });
   FM_RAC_TOP = G.p02.sy - (K.FM_RAC.hold[1] - K.FM_RAC_TOP) / K.FM_RAC_H * FM_RAC_H;
   // pebble: the fist where the pebbles leave from
   ofPut(PB_PAW, G.p09.fist); ofPut(PB_OT, { aim: at('p09'), throw: at('p10'), cry: at('p03'), joy: at('p02') });
-  PB_OT_H = G.p09.h / OF_SIZE.pebble; PB_OT_REACH = G.p09.w - G.p09.fist[0];
+  PB_OT_H = G.p09.h / Z('pebble'); PB_OT_REACH = G.p09.w - G.p09.fist[0];
   // mushroom, owl post, beaver, hedgehog, cups
   ofPut(MS_MOLE, Object.fromEntries([['idle', 'p01'], ['joy', 'p02'], ['sad', 'p03']].map(([k, p]) => [k, [G[p].h, G[p].fx / G[p].w]])));
-  MS_SOLE = 1; MS_TALL = OF_SIZE.mushroom / K.MS_SOLE;
-  ofPut(OP_OWL, { hold: at('hold-parcel'), joy: at('p02'), oops: at('p04') }); OP_OWL_H = G['hold-parcel'].h / OF_SIZE.owlpost;
-  ofPut(BV_POSE, { idle: under('p01'), walk1: under('p05'), walk2: under('p06'), joy1: under('p02'), joy2: under('p07') }); BV_TALL = G.p01.h / OF_SIZE.beaver;
-  ofPut(HH_POSE, { idle: feetOf('p01'), throw: feetOf('p02'), sad: feetOf('p03') }); HH_TALL = G.p01.h / OF_SIZE.hedgehog;
+  MS_SOLE = 1; MS_TALL = Z('mushroom') / K.MS_SOLE;
+  ofPut(OP_OWL, { hold: at('hold-parcel'), joy: at('p02'), oops: at('p04') }); OP_OWL_H = G['hold-parcel'].h / Z('owlpost');
+  ofPut(BV_POSE, { idle: under('p01'), walk1: under('p05'), walk2: under('p06'), joy1: under('p02'), joy2: under('p07') }); BV_TALL = G.p01.h / Z('beaver');
+  ofPut(HH_POSE, { idle: feetOf('p01'), throw: feetOf('p02'), sad: feetOf('p03') }); HH_TALL = G.p01.h / Z('hedgehog');
   ofPut(CU_FOX, Object.fromEntries([['idle', 'p01'], ['joy', 'p02'], ['sad', 'p03']].map(([k, p]) => [k, [ofPic(p), G[p].h, G[p].hx / G[p].w, 1]])));
-  CU_K = OF_SIZE.cups; cuFoxLoad();
+  CU_K = Z('cups'); cuFoxLoad();
   // caterpillar: the player's head and body (the others stay caterpillars)
   cpOf = null;
   const face = (p, f) => [f[0] / G[p].w, f[1] / G[p].h, f[2] / G[p].w / OF_CP_FACE], set = {};
