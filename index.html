@@ -662,6 +662,26 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .hero-buff b { font-family: var(--num); font-weight: 400; font-size: 22px; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; }
 .hero-plus { margin: 6px 0 0; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 14px; color: var(--bark); }
 .hero-plus[hidden] { display: none; }
+/* the result's score as base + bonus, on the score's plank under it (the big number counts up to the one, then on with the other) */
+.res-split { margin: 0; align-self: stretch; display: flex; justify-content: center; align-items: baseline; gap: 10px; font-family: var(--num); font-size: 15px; line-height: 1.25; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; white-space: nowrap; }
+.res-split[hidden] { display: none; }
+.res-split > span { display: inline-flex; align-items: baseline; gap: 5px; }
+.res-split b { font-weight: 400; font-size: 1.3em; letter-spacing: 0.02em; }
+.res-split i { font-style: normal; font-size: 1.3em; }
+.res-split .rs-add { color: #ffe14d; }
+.res-split > .off { visibility: hidden; }   /* (its room kept: nothing moves when it comes) */
+.res-split > .pop { animation: rs-pop 0.34s cubic-bezier(0.2, 1.6, 0.4, 1) both; transform-origin: 50% 70%; }
+@keyframes rs-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (max-height: 680px) {   /* short screens: the card as tall as before the line came */
+  #result .bigscore { padding-top: 6px; padding-bottom: 8px; }
+  #result .res-split { font-size: 13px; }
+  #result .hero-plus { margin-top: 2px; }
+}
+/* the number while it counts: each figure in a box as wide as the end number's figure there; outline under, fill over */
+.num.rolling { position: relative; display: inline-block; }
+.num.rolling i { display: inline-block; font-style: normal; text-align: center; letter-spacing: 0; }
+.num.rolling .rl-o { color: var(--ol); }
+.num.rolling .rl-f { position: absolute; left: 0; top: 0; -webkit-text-stroke: 0; }
 @media (max-height: 680px) {
   .fs-sign { top: calc(max(10px, env(safe-area-inset-top, 0px)) + 52px); font-size: 23px; padding: 6px 22px 8px; }
   .fs-card { top: calc(max(10px, env(safe-area-inset-top, 0px)) + 108px); max-height: calc(100% - max(10px, env(safe-area-inset-top, 0px)) - 108px - max(12px, env(safe-area-inset-bottom, 0px))); padding: 12px 12px; }
@@ -1701,7 +1721,7 @@ html.tall-art .scr-box .ext { display: none; }
   <div class="card">
     <div class="ribbon"><h2 id="res-name"></h2></div>
     <div class="rk-pic" id="res-pic" aria-hidden="true"></div>
-    <div class="bigscore"><span class="label" data-t="score">점수</span><span id="res-score" class="num">0</span></div>
+    <div class="bigscore"><span class="label" data-t="score">점수</span><span id="res-score" class="num">0</span><p class="res-split" id="res-split" hidden><span class="rs-base"><span data-t="resBase">기본</span><b id="res-base">0</b></span><span class="rs-add" id="res-add"><i>+</i><span data-t="resBonus">보너스</span><b id="res-bonus">0</b></span></p></div>
     <p class="hero-plus" id="res-hero" hidden></p>
     <p id="res-new" class="gap hot" hidden data-t="newBest">새 최고 기록!</p>
     <div class="rk-recs">
@@ -1752,7 +1772,7 @@ const STR = {
     misAny: n => `게임 ${n}판 플레이`, misPlay: g => `${g} 1판 플레이`, misScore: (g, s) => `${g} ${s}점\u00a0넘기`, misAll: n => `${n}개 모두 깨기`, misGot: '받음', misAllGet: '한번에 받기', hearts: '하트', heartNone: '하트가 없어요', heartNext: t => `다음 하트까지 ${t}`, heartFull: '하트가 가득 찼어요', adCoin: '광고 보고 코인 받기', adHeart: '광고 보고 하트 받기', freeGift: '황금 도토리 받기', freeCoin: '코인 받기', freeHeart: '하트 받기', gotHeart: '하트 1개를 받았어요', itemBack: n => `안 쓴 아이템 ${n}코인을 돌려받았어요`,
     gotCoins: n => `코인 ${n}개를 받았어요`, gotGold: (n = 1) => `황금 도토리 ${n}개를 받았어요`, gotAll: (g, c) => `황금 도토리 ${g}개, 코인 ${c.toLocaleString()}개를 받았어요`, noCoins: '코인이 모자라요',
     heroUp: '강화', heroMax: '최대', heroStage: (s, l) => `${s}단계 강화 ${l} / 100`, heroBuff: g => `${g} 점수`, heroEvolve: s => `${s}단계로 진화했어요`, evolveTitle: '진화!',
-    heroBonus: p => `캐릭터 보너스 +${p}%`, prev: '이전', next: '다음',
+    heroBonus: p => `캐릭터 보너스 +${p}%`, resBase: '기본', resBonus: '보너스', prev: '이전', next: '다음',
     heroName: g => ({ block: '곰', acorn: '다람쥐', stairs: '토끼', merge: '너구리', pebble: '수달', mushroom: '두더지', owlpost: '부엉이', chameleon: '카멜레온', beaver: '비버', hedgehog: '고슴도치', caterpillar: '애벌레', cups: '여우' })[g],
     tut: '게임 방법', tutGo: '화면을 누르면 시작해요', tutLines: {
       block: ['아래 블록을 끌어다 판 위에 놓아요', '가로 한 줄을 채우면 깨져요'],
@@ -1819,7 +1839,7 @@ const STR = {
     misAny: n => `Play ${n} games`, misPlay: g => `Play ${g}`, misScore: (g, s) => `${s} in ${g}`, misAll: n => `Clear all ${n}`, misGot: 'Got', misAllGet: 'Claim all', hearts: 'Hearts', heartNone: 'Out of hearts', heartNext: t => `Next heart in ${t}`, heartFull: 'Hearts are full', adCoin: 'Watch an ad for coins', adHeart: 'Watch an ad for a heart', freeGift: 'Get a golden acorn', freeCoin: 'Get coins', freeHeart: 'Get a heart', gotHeart: 'You got a heart', itemBack: n => `Unused items: ${n} coins back`,
     gotCoins: n => `+${n} coins`, gotGold: (n = 1) => `+${n} golden acorn${n > 1 ? 's' : ''}`, gotAll: (g, c) => `+${g} golden acorn${g > 1 ? 's' : ''}, +${c.toLocaleString()} coins`, noCoins: 'Not enough coins',
     heroUp: 'Upgrade', heroMax: 'Max', heroStage: (s, l) => `Stage ${s} · ${l} / 100`, heroBuff: g => `${g} score`, heroEvolve: s => `Evolved to stage ${s}`, evolveTitle: 'Evolved!',
-    heroBonus: p => `Hero bonus +${p}%`, prev: 'Previous', next: 'Next',
+    heroBonus: p => `Hero bonus +${p}%`, resBase: 'Base', resBonus: 'Bonus', prev: 'Previous', next: 'Next',
     heroName: g => ({ block: 'Bear', acorn: 'Squirrel', stairs: 'Rabbit', merge: 'Raccoon', pebble: 'Otter', mushroom: 'Mole', owlpost: 'Owl', chameleon: 'Chameleon', beaver: 'Beaver', hedgehog: 'Hedgehog', caterpillar: 'Caterpillar', cups: 'Fox' })[g],
     tut: 'How to play', tutGo: 'Tap to start', tutLines: {
       block: ['Drag a block from below onto the board', 'Fill a row to break it'],
@@ -4973,18 +4993,74 @@ function showResult(game) {
   endGame = game;
   $('#res-name').textContent = game.startsWith('block') ? tr('blockGame') : tr(game);
   endPic($('#res-pic'), game, isBest);
-  $('#res-score').textContent = numTxt(score);
   heroPlus($('#res-hero'), game);
   $('#res-new').hidden = !isBest;
   $('#res-best').textContent = numTxt(Math.max(RK_LOCAL[game](), score));
   $('#res-all').textContent = $('#res-wk').textContent = rkOnline() ? '…' : '-';
   $('#result').hidden = false;
-  fitEnd($('#res-score')); fitEnd($('#res-best'));
+  fitEnd($('#res-best'));
+  resRoll(game, score);
   gameCounted();
   misGame(game, score);
   itemsSettle();
   if (isBest && e.best) gsfx(e.best[0], 1, e.best[1]);
   resRanks(game);
+}
+// the score counting up: to the points before the bonus (shown under it as it gets there), then (the bonus shown beside
+// them) on to the score with it.
+// No bonus (no hero upgrades, no title worn): straight to the score. At once with reduced motion. The number keeps still
+// while its figures change (rollPut: the lettering's figures are not all one width), and is plain lettering at the end
+const RES_ROLL = { up: 700, hold: 260, add: 520 };   // ms: up to the points before the bonus, a pause, the bonus on
+let resRollN = 0;
+function resRoll(game, score) {
+  const n = ++resRollN, el = $('#res-score'), sp = $('#res-split'), bs = sp.querySelector('.rs-base'), ad = $('#res-add');
+  const add = Math.max(0, Math.min(score, HERO_ADD[game] || 0)), base = score - add, split = !$('#res-hero').hidden && score > 0;
+  el.classList.remove('rolling'); el.textContent = numTxt(score); fitEnd(el);
+  sp.hidden = !split; for (const e of [bs, ad]) e.classList.remove('pop', 'off');
+  if (split) { $('#res-base').textContent = numTxt(base); $('#res-bonus').textContent = numTxt(add); fitLine([sp]); }
+  const fin = el.textContent, ws = rollWidths(el, fin);
+  if (REDUCE || !(score > 0) || !ws || rollTxt(0, score) === null) return;
+  if (split) { bs.classList.add('off'); ad.classList.add('off'); }
+  const ease = x => 1 - (1 - x) ** 3, A = RES_ROLL.up, H = split ? RES_ROLL.hold : 0, B = split ? RES_ROLL.add : 0, to1 = split ? base : score;
+  let t0 = null;
+  const step = now => {
+    if (n !== resRollN || $('#result').hidden) return;
+    if (t0 === null) t0 = now;
+    const t = now - t0;
+    if (t >= A + H + B) { el.classList.remove('rolling'); el.textContent = fin; bs.classList.remove('off'); ad.classList.remove('off'); return; }
+    const on = e => { if (e.classList.contains('off')) { e.classList.remove('off'); e.classList.add('pop'); } };
+    if (split && t >= A) on(bs);
+    if (split && t >= A + H) on(ad);
+    rollPut(el, rollTxt(t < A ? to1 * ease(t / A) : t < A + H ? to1 : base + add * ease((t - A - H) / B), score), ws);
+    requestAnimationFrame(step);
+  };
+  el.classList.add('rolling'); rollPut(el, rollTxt(0, score), ws);
+  requestAnimationFrame(step);
+}
+// a number on its way up to fin, written the way fin is (in full, or in fin's unit with as many places: 0.37B on the way to
+// 1.50B); null when fin is past the units (1e36 and up: no count)
+function rollTxt(v, fin) {
+  v = Math.max(0, Math.min(fin, v));
+  if (fin < 1e8) return Math.floor(v).toLocaleString();
+  const m = numTxt(fin).match(/^(\d+)(?:\.(\d+))?([A-Za-z]+)$/);
+  if (!m) return null;
+  const dec = (m[2] || '').length, unit = 10 ** Math.round(Math.log10(fin / parseFloat(m[1] + '.' + (m[2] || '0')))), k = 10 ** dec;
+  return (v >= fin ? m[1] + (dec ? '.' + m[2] : '') : (Math.floor(v / unit * k) / k).toFixed(dec)) + m[3];
+}
+// the width of each figure (and comma, point, unit) of fin as the number is lettered now (its size after fitEnd)
+function rollWidths(el, fin) {
+  const cs = getComputedStyle(el), c = document.createElement('canvas').getContext('2d');
+  if (!c) return null;
+  c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const ls = parseFloat(cs.letterSpacing) || 0;
+  return [...fin].map(ch => c.measureText(ch).width + ls);
+}
+// a number as it counts: set in from the right into fin's boxes (a shorter one takes the last ones), twice (see .rolling)
+function rollPut(el, s, ws) {
+  const k = ws.length - s.length;
+  if (k < 0) { el.textContent = s; return; }
+  const row = [...s].map((ch, i) => `<i style="width:${ws[k + i].toFixed(2)}px">${ch}</i>`).join('');
+  el.innerHTML = `<span class="rl-o">${row}</span><span class="rl-f">${row}</span>`;
 }
 // my places on the boards, once this game's score has gone onto them
 async function resRanks(game) {
