@@ -9873,7 +9873,10 @@ const cpLeafNew = all => { const N = cpNear(), [x, y] = all ? cpSpot(60, N) : cp
 // the player's caterpillar on the screen grows no thicker than this (px, at 390 wide): about 50 000 long; past that the
 // view draws back as fast as it thickens, so a huge one does not fill the screen
 const CP_SCREEN_R = 22;
-const CP_MAGNET = 260;   // world units round the head the magnet item pulls leaves from
+// how far round the head the magnet item pulls leaves from (world units): 273 at the length it starts at, and as much
+// further as it has thickened (twice as thick, twice as far), so a big one pulls from as far for its size
+const CP_MAGNET = 273;
+const cpMagnetR = n => CP_MAGNET * cpRad(n) / cpRad(CP_LEN0);
 function cpCamera(dt) {
   // the view draws back as the player's grows, with no end (twice as far at about 160 long, three times at 650), a
   // little less than it thickens, so it still looks a bit bigger on the screen (up to CP_SCREEN_R)
@@ -9972,6 +9975,7 @@ function cpBurst(x, y, k, sp, c1, c2, s) {
   for (let i = 0; i < k; i++) { const a = i * Math.PI * 2 / k; CP.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, t: 0, life: 0.45, c: i % 2 ? c1 : c2, s }); }
 }
 function cpEatLeaves() {
+  let rang = false;   // one bite sound a frame: a big one's magnet brings a dozen leaves in at once
   for (const w of CP.worms) {
     if (!w.alive) continue;
     const h = w.segs[0], reach = cpRad(cpLen(w)) + 11;
@@ -9983,7 +9987,7 @@ function cpEatLeaves() {
         CP.score += CP_PTS; cpHud(); pstAdd('caterpillar');   // leaves eaten
         CP.pops.push({ text: '+' + CP_PTS, x: l.x, y: l.y - 22, t: 0, life: 0.55, size: 17, look: SCORE_LOOK });
         cpBurst(l.x, l.y, 6, 110, '#d8ffb0', '#6fdc4a', 2.4);
-        gsfx('cpEat', semi((CP.score / CP_PTS) % 8), 'pick');
+        if (!rang) { rang = true; gsfx('cpEat', semi((CP.score / CP_PTS) % 8), 'pick'); }
       }
     }
   }
@@ -10082,7 +10086,7 @@ function cpUpdate(dt) {
   if (live || CP.st === 'over') {   // after the player's is eaten the others go on crawling
     if (live) { CP.t += dt; if (CP.safe > 0) CP.safe = Math.max(0, CP.safe - dt); itemTick('caterpillar', dt); }
     if (live && itemRun('caterpillar', 'magnet')) {   // the magnet: leaves round the head drift in to it
-      const h = CP.me.segs[0], R = CP_MAGNET + cpRad(cpLen(CP.me)), k = 1 - Math.exp(-dt * 5);
+      const h = CP.me.segs[0], R = cpMagnetR(cpLen(CP.me)), k = 1 - Math.exp(-dt * 5);
       for (const l of CP.leaves) { const dx = h.x - l.x, dy = h.y - l.y; if (Math.abs(dx) < R && Math.abs(dy) < R && dx * dx + dy * dy < R * R) { l.x += dx * k; l.y += dy * k; } }
     }
     for (const w of CP.worms) if (w.alive) { if (!w.me) cpThink(w, dt); cpMove(w, dt); }
@@ -10242,7 +10246,7 @@ function cpDraw(now) {
   const me = CP.me, mine = cpLen(me), others = CP.worms.filter(w => !w.me && w.alive).sort((a, b) => cpLen(a) - cpLen(b));
   for (const w of others) cpDrawWorm(c, w, cpLen(w) > mine ? 'mad' : cpLen(w) < mine ? 'shy' : '', view);
   if (me.alive && itemRun('caterpillar', 'magnet')) {   // cords to the leaves it is pulling in
-    const h = me.segs[0], R = CP_MAGNET + cpRad(mine);
+    const h = me.segs[0], R = cpMagnetR(mine);
     magnetFx(c, 'caterpillar', h.x, h.y, cpRad(mine) * 1.6, now / 1000, CP.leaves.filter(l => (l.x - h.x) ** 2 + (l.y - h.y) ** 2 < R * R).slice(0, 14), 0, true);
   }
   const speedFx = () => {   // the speed up: lines streaming back from the head; afterimages of the head, a little bigger, under its body
@@ -12153,7 +12157,7 @@ if (location.hostname === '127.0.0.1') window.__rise = { outfit: { wear: id => o
                          over: { acorn: miniGameOver, stairs: stGameOver, merge: fmGameOver, pebble: pbGameOver, mushroom: msGameOver, owlpost: opGameOver, chameleon: cmGameOver, beaver: bvGameOver, hedgehog: hhGameOver, caterpillar: cpGameOver, cups: cuGameOver } },
                   beaver: { BV, geo: bvGeo, open: openBeaver, press: bvPress, release: bvRelease, pose: bvPose, art: bvArt },
                   hedgehog: { HH, geo: hhGeo, open: openHedgehog, throw: hhThrow, round: hhRound, spin: hhSpin, art: hhArt },
-                  caterpillar: { CP, art: cpArt, tints: cpTints, tintCanvases: cpTintCanvases, open: openCaterpillar, spawn: cpSpawnBot, worm: cpWormNew, gulp: cpGulp, len: cpLen, meet: cpMeet },
+                  caterpillar: { CP, magnetR: cpMagnetR, rad: cpRad, art: cpArt, tints: cpTints, tintCanvases: cpTintCanvases, open: openCaterpillar, spawn: cpSpawnBot, worm: cpWormNew, gulp: cpGulp, len: cpLen, meet: cpMeet },
                   cups: { CU, geo: cuGeo, open: openCups, pick: cuPick, round: cuRound, pos: cuPos, art: cuArt },
                   chameleon: { CM, geo: cmGeo, open: openChameleon, tap: cmTap, round: cmRound, sizes: cmSizes, SIZE: CM_SIZE, EDGES: CM_EDGES, T0: CM_T0, LOSE: CM_LOSE },
                   stairs: { ST, bg: stBg, theme: stTheme, turn: d => stTurn(d), geo: stGeo, more: stMore, open: openStairs, speed: stSpeed, look: stLook },
