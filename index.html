@@ -6689,9 +6689,8 @@ const ST_RUNS = [1, 2, 2, 3, 3, 3, 4, 4, 5, 6];   // how many steps go the same 
 // standing picture's height, which the rabbit's height on screen is measured by.
 const RB_ART = { idle: 'rabbit-idle.webp', jump: 'rabbit-jump.webp', panic: 'rabbit-panic.webp', fall: 'rabbit-fall.webp' };
 const RB_AT = { idle: [148, 417], jump: [150, 421], panic: [190, 379], fall: [211, 257] };
-// a skin's jump faces the front, so turned round (mirrored) it looks the same: it leans from its feet the way it hops,
-// and a turn shows as the lean going over to the other side
-const RB_LEAN = 22 * Math.PI / 180;
+// a skin hops seen from the side, a picture each way (jump facing right, jumpL facing left: drawn as they are, not
+// mirrored), so a turn shows as it does on the rabbit
 let RB_H = 420;
 const rbArt = {};
 let rbReady = null;
@@ -7079,19 +7078,19 @@ function stDraw(now) {
   // the rabbit: standing for the countdown, hopping (running flat out once it is fast), falling
   const rx = X(ST.pos.x), ry = Y(ST.pos.y), k = P.k;
   const pose = ST.fall && !ST.hop ? 'fall' : ST.hop ? (stSpeed(ST.t) >= 7 ? 'panic' : 'jump') : 'idle';
-  const im = P.rb[pose] || P.rb.idle;
+  const side = pose === 'jump' && P.rb.jumpL ? (ST.dir < 0 ? 'jumpL' : 'jump') : null;   // a skin's hop: its picture for the way it goes (see RB_AT)
+  const im = P.rb[side || pose] || P.rb.idle;
   if (im) {
-    const a = RB_AT[pose] || RB_AT.idle, w = im.width / dpr, h = im.height / dpr;
-    const lean = OUTFIT && pose === 'jump' ? ST.dir * RB_LEAN : 0;   // (see RB_LEAN)
+    const a = RB_AT[side || pose] || RB_AT.idle, w = im.width / dpr, h = im.height / dpr, flip = side || pose === 'idle' ? 1 : ST.dir;
     if (itemRun('stairs', 'boost')) {   // rushing up the way it is going
-      const vx = ST.dir * g.sw, vy = -g.rise, vl = Math.hypot(vx, vy) || 1, flip = pose !== 'idle' ? ST.dir : 1;
+      const vx = ST.dir * g.sw, vy = -g.rise, vl = Math.hypot(vx, vy) || 1;
       boostFx(c, 'stairs', rx, ry - g.rh * 0.45, g.rh * 0.62, now / 1000, { mv: { x: vx / vl, y: vy / vl },
-        sprite: { im, ax: a[0] * k, ay: a[1] * k, w, h, flip, rot: lean, ox: rx, oy: ry }, world: { x: ST.pos.x, y: ST.pos.y, screen: (wx, wy) => [X(wx), Y(wy)] } });
+        sprite: { im, ax: a[0] * k, ay: a[1] * k, w, h, flip, ox: rx, oy: ry }, world: { x: ST.pos.x, y: ST.pos.y, screen: (wx, wy) => [X(wx), Y(wy)] } });
     }
     c.save(); c.translate(rx, ry);
     if (ST.prot > 0 && Math.floor(now / 90) % 2) c.globalAlpha = 0.35;   // after the booster: blinking, safe
     if (pose === 'fall') { c.translate(0, -g.rh * 0.45); c.rotate(ST.fall.rot); c.scale(ST.dir, 1); c.drawImage(im, -a[0] * k, -a[1] * k, w, h); }
-    else { if (lean) c.rotate(lean); if (pose !== 'idle') c.scale(ST.dir, 1); c.drawImage(im, -a[0] * k, -a[1] * k, w, h); }
+    else { c.scale(flip, 1); c.drawImage(im, -a[0] * k, -a[1] * k, w, h); }
     c.restore();
   }
   // the steps fade out under the top bar and above the buttons (no slivers of steps cut at the edges)
@@ -10756,9 +10755,11 @@ loadCupsArt();   // small: in now
 // measured by forest-src/outfit (cut_sheet.py, make_outfit.py) into outfit/<id>/, all at the sheet's one scale:
 //   p01 standing, p02 glad (arms up), p03 sad, p04 dizzy, p05 and p06 walking, p07 jumping, p08 fallen, p09 winding up a
 //   throw, p10 throwing, p12 the head; hold-basket and hold-parcel: pose 11 holding the acorn game's basket and the owl
-//   post's parcel; found: the head peeking out of leaves (the chameleon game); cp-dead: pose 4's head; cp-seg: the
-//   caterpillar's segment in its colours; jump: the bunny stairs' jump (a sheet of its own, the five in a row, made each
-//   skin's size by its face: add_jump.py).
+//   post's parcel; hold-cup and hold-shroom: pose 11 holding a wooden cup (the cups game, as the fox) and a basket of
+//   mushrooms (the mushroom game, as the mole: add_holds.py); found: the head peeking out of leaves (the chameleon game); cp-dead: pose 4's head; cp-seg: the
+//   caterpillar's segment in its colours; jump and jump-l: the bunny stairs' hop, standing seen from the side facing
+//   right and facing left (a sheet of their own, the five facing left over the five facing right, each skin's two made
+//   as tall as its pose 1: add_side.py).
 // OF_GEO: what was measured on each, in its pixels: w, h; fx, sy: the middle between the feet, the soles; hx: the middle
 // of the head across; fist (pose 9), top (pose 2: the hat's top), basket (its rim's middle and width), face (the face's
 // middle and radius: the caterpillar's head)
@@ -10776,9 +10777,12 @@ const OF_GEO = {
     p10: { w: 260, h: 325, fx: 110.5, sy: 325, hx: 159.5 },
     p11: { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
     p12: { w: 303, h: 263, fx: 153.5, sy: 263, hx: 149.5, face: [157.5, 217, 87.5] },
-    jump: { w: 275, h: 352, fx: 156.5, sy: 352, hx: 144 },
+    jump: { w: 240, h: 347, fx: 126, sy: 347, hx: 147 },
+    'jump-l': { w: 245, h: 351, fx: 119, sy: 351, hx: 99 },
     'hold-basket': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147, basket: [159.6, 241.3, 156.7] },
     'hold-parcel': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
+    'hold-cup': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
+    'hold-shroom': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
     'cp-dead': { w: 265, h: 213, face: [161.5, 178, 59.5] } },
   knight: {
     p01: { w: 260, h: 321, fx: 143.5, sy: 321, hx: 143.5 },
@@ -10793,9 +10797,12 @@ const OF_GEO = {
     p10: { w: 278, h: 314, fx: 128, sy: 314, hx: 177 },
     p11: { w: 255, h: 313, fx: 140.5, sy: 313, hx: 148 },
     p12: { w: 277, h: 252, fx: 146.5, sy: 252, hx: 149, face: [149, 198, 89] },
-    jump: { w: 270, h: 358, fx: 143, sy: 358, hx: 144.5 },
+    jump: { w: 211, h: 319, fx: 128, sy: 319, hx: 132 },
+    'jump-l': { w: 227, h: 323, fx: 94, sy: 323, hx: 82.5 },
     'hold-basket': { w: 255, h: 313, fx: 140.5, sy: 313, hx: 148, basket: [163, 219.8, 140.2] },
     'hold-parcel': { w: 255, h: 313, fx: 140.5, sy: 313, hx: 148 },
+    'hold-cup': { w: 255, h: 313, fx: 141, sy: 313, hx: 148 },
+    'hold-shroom': { w: 255, h: 313, fx: 140.5, sy: 313, hx: 148 },
     'cp-dead': { w: 243, h: 215, face: [151, 167.5, 73] } },
   fairy: {
     p01: { w: 263, h: 315, fx: 133.5, sy: 315, hx: 135 },
@@ -10810,9 +10817,12 @@ const OF_GEO = {
     p10: { w: 272, h: 312, fx: 96, sy: 312, hx: 164 },
     p11: { w: 270, h: 316, fx: 134, sy: 316, hx: 128 },
     p12: { w: 299, h: 246, fx: 150, sy: 246, hx: 138, face: [138, 172, 103] },
-    jump: { w: 276, h: 375, fx: 144.5, sy: 375, hx: 147.5 },
+    jump: { w: 221, h: 318, fx: 129, sy: 318, hx: 138.5 },
+    'jump-l': { w: 221, h: 312, fx: 106.5, sy: 312, hx: 84 },
     'hold-basket': { w: 270, h: 316, fx: 134, sy: 316, hx: 128, basket: [148.9, 221.5, 148.5] },
     'hold-parcel': { w: 270, h: 316, fx: 134, sy: 316, hx: 128 },
+    'hold-cup': { w: 270, h: 316, fx: 134, sy: 316, hx: 128 },
+    'hold-shroom': { w: 270, h: 316, fx: 134, sy: 316, hx: 128 },
     'cp-dead': { w: 263, h: 214, face: [151.5, 150, 78.5] } },
   dragon: {
     p01: { w: 303, h: 315, fx: 158.5, sy: 315, hx: 172 },
@@ -10827,9 +10837,12 @@ const OF_GEO = {
     p10: { w: 287, h: 316, fx: 123.5, sy: 316, hx: 176.5 },
     p11: { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5 },
     p12: { w: 259, h: 242, fx: 129.5, sy: 242, hx: 134.5, face: [134.5, 179, 108.5] },
-    jump: { w: 290, h: 346, fx: 165.5, sy: 346, hx: 163.5 },
+    jump: { w: 227, h: 314, fx: 131, sy: 314, hx: 169 },
+    'jump-l': { w: 225, h: 316, fx: 86, sy: 316, hx: 57.5 },
     'hold-basket': { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5, basket: [175.2, 214.5, 143.6] },
     'hold-parcel': { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5 },
+    'hold-cup': { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5 },
+    'hold-shroom': { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5 },
     'cp-dead': { w: 231, h: 206, face: [133.5, 148.5, 87.5] } },
   prince: {
     p01: { w: 256, h: 335, fx: 133, sy: 335, hx: 127.5 },
@@ -10844,16 +10857,19 @@ const OF_GEO = {
     p10: { w: 294, h: 326, fx: 134, sy: 326, hx: 166 },
     p11: { w: 254, h: 330, fx: 144, sy: 330, hx: 134 },
     p12: { w: 299, h: 277, fx: 153, sy: 277, hx: 146.5, face: [146.5, 208.5, 119.5] },
-    jump: { w: 266, h: 374, fx: 141.5, sy: 374, hx: 144.5 },
+    jump: { w: 220, h: 337, fx: 117.5, sy: 337, hx: 142 },
+    'jump-l': { w: 224, h: 333, fx: 100, sy: 333, hx: 79.5 },
     'hold-basket': { w: 254, h: 330, fx: 144, sy: 330, hx: 134, basket: [155.9, 220.7, 139.7] },
     'hold-parcel': { w: 254, h: 330, fx: 144, sy: 330, hx: 134 },
+    'hold-cup': { w: 254, h: 330, fx: 144, sy: 330, hx: 134 },
+    'hold-shroom': { w: 254, h: 330, fx: 144, sy: 330, hx: 134 },
     'cp-dead': { w: 241, h: 214, face: [135.5, 153, 83.5] } } };
 // each game's pictures: which pose plays which (the keys are the game's own picture names); the end card: pose 2, glad,
 // and pose 3, sad, or the one here
 const OF_ROLE = {
-  acorn: { main: 'hold-basket', hurt: 'p04' }, stairs: { idle: 'p01', jump: 'jump', panic: 'p05', fall: 'p08' },
+  acorn: { main: 'hold-basket', hurt: 'p04' }, stairs: { idle: 'p01', jump: 'jump', jumpL: 'jump-l', panic: 'p05', fall: 'p08' },
   merge: { hold: 'p02', cry: 'p03', joy: 'p02' }, pebble: { aim: 'p09', throw: 'p10', cry: 'p03', joy: 'p02' },
-  mushroom: { idle: 'p01', joy: 'p02', sad: 'p03' }, owlpost: { hold: 'hold-parcel', joy: 'p02', oops: 'p04' },
+  mushroom: { idle: 'hold-shroom', joy: 'p02', sad: 'p03' }, owlpost: { hold: 'hold-parcel', joy: 'p02', oops: 'p04' },
   chameleon: { found: 'found', joy: 'p02', sad: 'p03' }, beaver: { idle: 'p01', walk1: 'p05', walk2: 'p06', joy1: 'p02', joy2: 'p07' },
   hedgehog: { idle: 'p01', throw: 'p02', sad: 'p03' } };
 const OF_END_BAD = { acorn: 'p04', stairs: 'p08', owlpost: 'p04' };
@@ -10881,7 +10897,11 @@ function ofApply() {
   const tabs = { acorn: [SQ_ART, sqArt, 'SQ_ART'], stairs: [RB_ART, rbArt, 'RB_ART'], merge: [FM_ART, fmArt, 'FM_ART'], pebble: [PB_ART, pbArt, 'PB_ART'],
     mushroom: [MS_ART, msMole, 'MS_ART'], owlpost: [OP_ART, opArt, 'OP_ART'], chameleon: [CM_ART, cmArt, 'CM_ART'], beaver: [BV_ART, bvArt, 'BV_ART'],
     hedgehog: [HH_ART, hhArt, 'HH_ART'] };
-  for (const [g, [tab, got, name]] of Object.entries(tabs)) for (const [k, pic] of Object.entries(OF_ROLE[g])) { tab[k] = G ? ofPic(pic) : K[name][k]; delete got[k]; }
+  for (const [g, [tab, got, name]] of Object.entries(tabs)) for (const [k, pic] of Object.entries(OF_ROLE[g])) {
+    const v = G ? ofPic(pic) : K[name][k];   // (a picture only a skin has, as the stairs' jumpL: none on the animal)
+    if (v) tab[k] = v; else delete tab[k];
+    delete got[k];
+  }
   sqReady = rbReady = fmReady = pbReady = msArtReady = opReady = cmReady = bvReady = hhReady = null;
   MG.img = ST.img = FM.img = PB.img = MS.img = OP.img = CM.img = BV.img = HH.img = CU.img = null;
   if (!G) {
@@ -10900,7 +10920,7 @@ function ofApply() {
   ofPut(SQD, { w: b.w / u, h: b.h / u, mid: b.basket[0] / u, foot: b.sy / u, feet: b.fx / u });
   ofPut(SQH, { w: d4.w / u, h: d4.h / u, ax: d4.fx / u, ay: d4.sy / u });
   // stairs: the feet (falling: the middle)
-  ofPut(RB_AT, { idle: at('p01'), jump: at('jump'), panic: at('p05'), fall: [G.p08.w / 2, G.p08.h / 2] }); RB_H = G.p01.h / Z('stairs');
+  ofPut(RB_AT, { idle: at('p01'), jump: at('jump'), jumpL: at('jump-l'), panic: at('p05'), fall: [G.p08.w / 2, G.p08.h / 2] }); RB_H = G.p01.h / Z('stairs');
   // merge: the fruit held as high over the feet as the raccoon held it (it drops from there)
   FM_RAC_H = G.p02.h / Z('merge'); ofPut(FM_RAC, { hold: [G.p02.hx, G.p02.sy], cry: [G.p03.hx, G.p03.sy] });
   FM_RAC_TOP = G.p02.sy - (K.FM_RAC.hold[1] - K.FM_RAC_TOP) / K.FM_RAC_H * FM_RAC_H;
@@ -10908,13 +10928,15 @@ function ofApply() {
   ofPut(PB_PAW, G.p09.fist); ofPut(PB_OT, { aim: at('p09'), throw: at('p10'), cry: at('p03'), joy: at('p02') });
   PB_OT_H = G.p09.h / Z('pebble'); PB_OT_REACH = G.p09.w - G.p09.fist[0];
   // mushroom, owl post, beaver, hedgehog, cups
-  ofPut(MS_MOLE, Object.fromEntries([['idle', 'p01'], ['joy', 'p02'], ['sad', 'p03']].map(([k, p]) => [k, [G[p].h, G[p].fx / G[p].w]])));
-  MS_SOLE = 1; MS_TALL = Z('mushroom') / K.MS_SOLE;
+  // (the mushroom game and the cups: standing holding a basket of mushrooms, a cup, as the mole and the fox do; the poses
+  // drawn against the standing one's height, so the size taken from pose 1 as before)
+  ofPut(MS_MOLE, Object.fromEntries([['idle', 'hold-shroom'], ['joy', 'p02'], ['sad', 'p03']].map(([k, p]) => [k, [G[p].h, G[p].fx / G[p].w]])));
+  MS_SOLE = 1; MS_TALL = Z('mushroom') / K.MS_SOLE * G['hold-shroom'].h / G.p01.h;
   ofPut(OP_OWL, { hold: at('hold-parcel'), joy: at('p02'), oops: at('p04') }); OP_OWL_H = G['hold-parcel'].h / Z('owlpost');
   ofPut(BV_POSE, { idle: under('p01'), walk1: under('p05'), walk2: under('p06'), joy1: under('p02'), joy2: under('p07') }); BV_TALL = G.p01.h / Z('beaver');
   ofPut(HH_POSE, { idle: feetOf('p01'), throw: feetOf('p02'), sad: feetOf('p03') }); HH_TALL = G.p01.h / Z('hedgehog');
-  ofPut(CU_FOX, Object.fromEntries([['idle', 'p01'], ['joy', 'p02'], ['sad', 'p03']].map(([k, p]) => [k, [ofPic(p), G[p].h, G[p].hx / G[p].w, 1]])));
-  CU_K = Z('cups'); cuFoxLoad();
+  ofPut(CU_FOX, Object.fromEntries([['idle', 'hold-cup'], ['joy', 'p02'], ['sad', 'p03']].map(([k, p]) => [k, [ofPic(p), G[p].h, G[p].hx / G[p].w, 1]])));
+  CU_K = Z('cups') * G['hold-cup'].h / G.p01.h; cuFoxLoad();
   // caterpillar: the player's head and body (the others stay caterpillars)
   cpOf = null;
   const face = (p, f) => [f[0] / G[p].w, f[1] / G[p].h, f[2] / G[p].w / OF_CP_FACE], set = {};
