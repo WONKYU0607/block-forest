@@ -1077,10 +1077,11 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
 html[lang="en"] #shop .sh-tabs button span { top: 0.05em; }
 #shop .sh-n, #shop .sh-price, #shop .sh-buy { padding-top: 0.13em; }
 #shop .sh-card .sh-buy { padding-top: 0.2em; }   /* (the cards' small buttons: their words measured higher still) */
-html[lang="en"] #shop .sk-name { padding-top: 0.04em; font-size: calc(var(--k) * 36); }   /* (English names: capitals and g, y reaching down, with the outline taller than the plate holds at its size: a little smaller) */
-#shop .sh-price, #shop .sk-cash { padding-top: 0.04em; }   /* (the big price buttons: their figures were nearly in the middle already) */
+html[lang="en"] #shop .sk-name { padding-top: 0.14em; font-size: calc(var(--k) * 32); }   /* (English names: capitals and g, y reaching down, with the outline taller than the plate holds at its size: a little smaller) */
+#shop .sh-price, #shop .sk-cash { padding-top: 0.07em; }   /* (the big price buttons: their figures were nearly in the middle already) */
 #shop .sk-coin { padding-top: 0; }
 #shop .sk-coin span { position: relative; top: 0.02em; }
+@media (max-height: 680px) { #shop .sh-price, #shop .sk-cash { padding-top: 0.23em; } #shop .sk-coin span { top: 0.11em; } }   /* (a short phone's smaller price buttons: their figures sat a pixel high) */
 #shop .sh-have .num { position: relative; top: 0.065em; }
 .ic-btn img.gold-ic { width: 30px; height: 30px; flex: none; display: block; }
 /* a game's end: the continue card, the stand-in ad, the result */
@@ -1234,6 +1235,54 @@ html.tall-art .scr-box .ext { display: none; }
   .touch, .flies i, .toast { animation: none; }
   .flies i { opacity: 0.8; }
 }
+/* ===== Lettering set down to the middle of its box (the shop's has its own, above): Jua draws its letters a little high in
+   their line, so a label centred by its line sits 1.5 to 3.4px above the middle of its button, plank or tab. Each kind of
+   box moved by what its own lettering measured (forest-src/test/text_fit.py: the letters' ink from the font, against the
+   box's inside). Text alone in its box: its top padding up and its bottom padding down by the same (the box keeps its
+   size); text beside a picture or in a box of its own: the text alone moved (translate, or top when it is inline). ===== */
+/* buttons with only words in them (a button with a picture or a count keeps its padding: its words move instead) */
+.btn:not(:has(> *)) { padding-top: calc(13px + 0.085em); padding-bottom: calc(13px - 0.085em); }
+.btn.plain:not(:has(> *)) { padding-top: calc(10px + 0.085em); padding-bottom: calc(10px - 0.085em); }
+.fr-add .btn:not(:has(> *)) { padding-top: calc(6px + 0.11em); padding-bottom: calc(6px - 0.11em); }
+.quit-row .btn:not(:has(> *)) { padding-top: calc(12px + 0.1em); padding-bottom: calc(12px - 0.1em); }
+.btn > span:not(.cont-n), .btn > b { translate: 0 0.085em; }   /* (not the golden acorns' count: a pill of its own) */
+.hub-go { padding-top: 0.18em; }
+/* the boards' signs and the cards' ribbons */
+.fs-sign { padding-top: calc(8px + 0.11em); padding-bottom: calc(10px - 0.11em); }
+@media (max-height: 680px) { .fs-sign { padding-top: calc(6px + 0.11em); padding-bottom: calc(8px - 0.11em); } }
+html[lang="en"] .fs-sign { padding-top: calc(8px + 0.17em); padding-bottom: calc(10px - 0.17em); }   /* (English capitals: further) */
+@media (max-height: 680px) { html[lang="en"] .fs-sign { padding-top: calc(6px + 0.17em); padding-bottom: calc(8px - 0.17em); } }
+.card .ribbon h1, .card .ribbon h2 { position: relative; top: 0.085em; }
+@media (max-height: 680px) { .card .ribbon h1, .card .ribbon h2 { top: 0.11em; } }   /* (a short screen's smaller ribbon: a little further) */
+/* tabs, options, chips and counts */
+.fs-tabs button span[data-t] { position: relative; top: 0.1em; }
+.opt > b:only-child { position: relative; top: 0.1em; }
+#opt-ko > b { top: 0.13em; }
+.hub-chip b { translate: 0 0.09em; }
+#hm-gold { translate: 0 0.08em; }
+.prof-fr-n { translate: 0 0.1em; }
+.chip > span { translate: 0 0.1em; }
+.rotbox b { translate: 0 0.08em; }
+.fs-bar.big > span { translate: 0 0.11em; }   /* (not the thin bars: their figures already fill them, outline and all) */
+.hub-badge { padding-top: 0.12em; }
+.ms-get b { translate: 0 0.08em; }
+#ms-undo b { translate: 0 0.07em; }
+.mission .m-text { position: relative; top: 0.1em; }
+html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the score and its word on one line; English has the word over it) */
+/* the best-score lines: the word, the name, the score, the place */
+.rk-rec > .lab { translate: 0 0.13em; }
+.rk-rec > .nm, .rk-rec > .sc { translate: 0 0.08em; }
+.rk-rec > .res-place { translate: 0 0.1em; }
+/* small plates: how to start, a new best, the titles' number, share, worn, the head's title */
+.tut-go { padding-top: calc(5px + 0.15em); padding-bottom: calc(5px - 0.15em); }
+#res-new { padding-top: calc(4px + 0.11em); padding-bottom: calc(4px - 0.11em); }
+.ttl-no b { box-sizing: border-box; padding-top: 3.2px; }
+.ttl-pct { line-height: 22px; }
+.ttl-worn { padding-top: 3px; }
+.ttl-worn::before { translate: 0 -1.5px; }
+.ttl-head .ttl-tag { padding-top: 6px; line-height: 21px; }   /* (the line 6px lower, as tall as the room left: nothing cut) */
+.inv-steps li { padding-top: 9px; padding-bottom: 5px; }
+.inv-steps li:before { translate: 0 -2px; }
 </style>
 </head>
 <body>
