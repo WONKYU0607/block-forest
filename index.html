@@ -1027,6 +1027,8 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
 .sh-sklist { position: absolute; left: calc(var(--k) * var(--cl)); right: calc(var(--k) * var(--cl)); top: calc(var(--k) * 1226); height: calc(var(--k) * 362); box-sizing: border-box;
   padding: calc(var(--k) * 2) 0 calc(var(--k) * 16); display: flex; flex-direction: column; gap: calc(var(--k) * 12); }
 .sk-desc { flex: none; margin: 0; text-align: center; font-family: var(--num); font-size: calc(var(--k) * 30); line-height: 1.25; color: #fff; -webkit-text-stroke: calc(var(--k) * 9) var(--ol); paint-order: stroke fill; white-space: nowrap; }
+.sk-desc + .sk-perk { margin-top: calc(var(--k) * -8); }
+.sk-perk { flex: none; margin: 0; text-align: center; font-family: var(--num); font-size: calc(var(--k) * 26); line-height: 1.25; color: #ffe14d; -webkit-text-stroke: calc(var(--k) * 8) var(--ol); paint-order: stroke fill; white-space: nowrap; }   /* (a skin owned: the score +5%, in the bonus's yellow) */
 .sk-tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: center; align-items: start; gap: calc(var(--k) * 12); }   /* (the tiles as tall as what is in them, the row in the middle of the room left) */
 .sk-tile { appearance: none; margin: 0; cursor: pointer; min-width: 0; min-height: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: calc(var(--k) * 6);
   padding: calc(var(--k) * 10) calc(var(--k) * 4) calc(var(--k) * 8); background: linear-gradient(#f7d295, #e8ad62); border: calc(var(--k) * 6) solid #5a3315; border-radius: calc(var(--k) * 26);
@@ -1067,6 +1069,19 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
   border-radius: 22px; box-shadow: 0 3px 0 var(--ol); }
 .sh-have img { width: 30px; height: 30px; display: block; }
 .sh-have .num { font-family: var(--num); font-weight: 400; font-size: 22px; line-height: 1; color: #fff; -webkit-text-stroke: 6px var(--ol); paint-order: stroke fill; }
+/* the shop's lettering set down to the middle of its box: Jua draws its letters a little high in their line. Each kind of
+   box by what its own text measured (with and without the lettering, the difference's middle against the box's): the tabs'
+   words, the plates and the small buttons with words or figures (a count, a name, '받기'), the big price buttons hardly.
+   Text alone in its box: by its top padding (twice the shift); beside a picture: the text by itself (the picture stays) */
+#shop .sh-tabs button span { position: relative; top: 0.07em; }
+html[lang="en"] #shop .sh-tabs button span { top: 0.05em; }
+#shop .sh-n, #shop .sh-price, #shop .sh-buy { padding-top: 0.13em; }
+#shop .sh-card .sh-buy { padding-top: 0.2em; }   /* (the cards' small buttons: their words measured higher still) */
+html[lang="en"] #shop .sk-name { padding-top: 0; }   /* (four of the five English names reach down: g, y) */
+#shop .sh-price, #shop .sk-cash { padding-top: 0.04em; }   /* (the big price buttons: their figures were nearly in the middle already) */
+#shop .sk-coin { padding-top: 0; }
+#shop .sk-coin span { position: relative; top: 0.02em; }
+#shop .sh-have .num { position: relative; top: 0.065em; }
 .ic-btn img.gold-ic { width: 30px; height: 30px; flex: none; display: block; }
 /* a game's end: the continue card, the stand-in ad, the result */
 #cont, #result { z-index: 34; }
@@ -1844,7 +1859,7 @@ const STR = {
       caterpillar: ['아무 데나 대고 끌면 그쪽으로 가요', '잎을 먹고, 나보다 짧은 애벌레의 머리를 먹어요'],
       cups: ['도토리가 든 컵을 잘 보세요', '다 섞이면 그 컵을 눌러요'] },
     shop: '상점', shopHave: '내 황금 도토리', shopHaveCoin: '내 코인', packN: n => `${n}개`, adGift: '광고 보고 받기', adGiftSub: n => `오늘 ${n}번 남음`, adGiftGo: '받기', adGiftDone: '황금 도토리 1개를 받았어요', noads: '광고 제거', noadsSub: '모든 광고가 사라져요',
-    tabSkin: '스킨', skinWear: '착용', skinOff: '착용 해제', skinOwned: '보유', skinOn: '착용 중', skinBuy: '사기',
+    tabSkin: '스킨', skinPerk: '스킨을 하나라도 가지면 모든 게임 점수 +5%', skinWear: '착용', skinOff: '착용 해제', skinOwned: '보유', skinOn: '착용 중', skinBuy: '사기',
     skinAsk: (n, c) => `${c}코인으로 ${n}${josa(n, '을', '를')} 살까요?`,
     sk_wizard: '별빛 마법사', sk_knight: '도토리 기사', sk_fairy: '꽃잎 요정', sk_dragon: '아기 용', sk_prince: '눈꽃 왕자',
     skd_wizard: '모든 게임을 별빛 마법사로 플레이해요', skd_knight: '모든 게임을 도토리 기사로 플레이해요', skd_fairy: '모든 게임을 꽃잎 요정으로 플레이해요',
@@ -1916,7 +1931,7 @@ const STR = {
       caterpillar: ['Drag anywhere to steer', 'Eat leaves, and the heads of shorter caterpillars'],
       cups: ['Watch the cup with the acorn', 'Tap it when the shuffling stops'] },
     shop: 'Shop', shopHave: 'My golden acorns', shopHaveCoin: 'My coins', packN: n => `×${n}`, adGift: 'Watch an ad', adGiftSub: n => `${n} left today`, adGiftGo: 'Get', adGiftDone: 'You got a golden acorn', noads: 'Remove ads', noadsSub: 'No more ads',
-    tabSkin: 'Skins', skinWear: 'Wear', skinOff: 'Take off', skinOwned: 'Owned', skinOn: 'Wearing', skinBuy: 'Buy',
+    tabSkin: 'Skins', skinPerk: 'Own any skin: +5% score in every game', skinWear: 'Wear', skinOff: 'Take off', skinOwned: 'Owned', skinOn: 'Wearing', skinBuy: 'Buy',
     skinAsk: (n, c) => `Buy the ${n} for ${c} coins?`,
     sk_wizard: 'Starlight Wizard', sk_knight: 'Acorn Knight', sk_fairy: 'Petal Fairy', sk_dragon: 'Baby Dragon', sk_prince: 'Snowflake Prince',
     skd_wizard: 'Play every game as the Starlight Wizard', skd_knight: 'Play every game as the Acorn Knight', skd_fairy: 'Play every game as the Petal Fairy',
@@ -6433,7 +6448,7 @@ function skinBuild() {
     + `<button class="sh-buy sk-cash" type="button"></button><button class="sh-buy sk-coin" type="button"><img src="coin-1.webp" alt=""><span>${SKIN_COINS.toLocaleString()}</span></button>`
     + `<button class="sh-buy sk-wear" type="button"></button></div>`;
   list.className = 'sh-sklist'; list.id = 'sh-sklist';
-  list.innerHTML = `<p class="sk-desc"></p><div class="sk-tiles">${SKINS.map(k => `<button class="sk-tile" type="button" data-id="${k}"><img src="outfit/${k}/p01.webp" alt=""><span class="sk-st"></span></button>`).join('')}</div>`;
+  list.innerHTML = `<p class="sk-desc"></p><p class="sk-perk" data-t="skinPerk">${tr('skinPerk')}</p><div class="sk-tiles">${SKINS.map(k => `<button class="sk-tile" type="button" data-id="${k}"><img src="outfit/${k}/p01.webp" alt=""><span class="sk-st"></span></button>`).join('')}</div>`;
   st.append(box, list);
   for (const a of box.querySelectorAll('.sk-arrow')) a.addEventListener('click', () => { sfx('pick'); skinSel = SKINS[(SKINS.indexOf(skinSel) + +a.dataset.d + SKINS.length) % SKINS.length]; shopUI(); });
   for (const t of list.querySelectorAll('.sk-tile')) t.addEventListener('click', () => { if (t.dataset.id !== skinSel) { sfx('pick'); skinSel = t.dataset.id; shopUI(); } });
@@ -6466,7 +6481,7 @@ function skinUI() {
     e.textContent = on === k ? tr('skinOn') : skinHas(k) ? tr('skinOwned') : '';
     e.classList.toggle('on', on === k);
   }
-  if (shopTab === 'skin') fitLine([box.querySelector('.sk-name'), list.querySelector('.sk-desc')]);
+  if (shopTab === 'skin') fitLine([box.querySelector('.sk-name'), list.querySelector('.sk-desc'), list.querySelector('.sk-perk')]);
 }
 // buying with coins: asked first (50,000 is days of coins)
 let skinAsking = '';
