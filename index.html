@@ -1077,7 +1077,7 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
 html[lang="en"] #shop .sh-tabs button span { top: 0.05em; }
 #shop .sh-n, #shop .sh-price, #shop .sh-buy { padding-top: 0.13em; }
 #shop .sh-card .sh-buy { padding-top: 0.2em; }   /* (the cards' small buttons: their words measured higher still) */
-html[lang="en"] #shop .sk-name { padding-top: 0; }   /* (four of the five English names reach down: g, y) */
+html[lang="en"] #shop .sk-name { padding-top: 0.04em; font-size: calc(var(--k) * 36); }   /* (English names: capitals and g, y reaching down, with the outline taller than the plate holds at its size: a little smaller) */
 #shop .sh-price, #shop .sk-cash { padding-top: 0.04em; }   /* (the big price buttons: their figures were nearly in the middle already) */
 #shop .sk-coin { padding-top: 0; }
 #shop .sk-coin span { position: relative; top: 0.02em; }
@@ -3953,7 +3953,10 @@ const PROF_GAMES = [['block', () => Math.max(bestFor(16), bestFor(32))], ['acorn
   ['hedgehog', () => hhBest()], ['caterpillar', () => cpBest()], ['cups', () => cuBest()]];
 function openProfile() { profileUI(); profFrUI(); $('#profile').hidden = false; $('#prof-best').scrollTop = 0; profFit(); frLoad(); ttlCheck(); }
 // the best-score boxes' lines on one line each, smaller when long (English on a narrow phone): mine and a friend's card, those on the screen
-function profFit() { fitLine([...document.querySelectorAll('#prof-best .prof-row :is(small, b, i), #frc-best .prof-row :is(small, b, i)')]); }
+function profFit() {
+  fitLine([...document.querySelectorAll('#prof-best .prof-row :is(small, b, i), #frc-best .prof-row :is(small, b, i)')]);
+  fitLine([$('#prof-name'), $('#frc-name')], 14);   // a long nickname (10 letters) smaller rather than cut with ... (down to 14px)
+}
 try { document.fonts.addEventListener('loadingdone', profFit); } catch (e) { /* old browsers */ }
 function profileUI() {
   $('#prof-name').textContent = ME ? ME.name : '';
@@ -4248,6 +4251,7 @@ async function rkIntroFill(game) {
   const mine = RK_LOCAL[game]();
   if (me && me.score >= mine) { $('#rki-me').textContent = numTxt(me.score); $('#rki-me-rank').textContent = tr('rkPlace', me.rank); if (rkKeep(game, me.score)) { minisInfo(); if (!$('#profile').hidden) profileUI(); } }
   for (const id of ['top', 'wk', 'me']) fitEnd($('#rki-' + id));
+  fitLine([$('#rki-top-nm'), $('#rki-wk-nm')], 10);   // the leaders' nicknames smaller rather than cut (down to 10px: English on a narrow phone)
 }
 function rkStart() {
   if (rkGo && !heartUse()) { heartNoneOpen(); return; }   // no heart: the start card stays
@@ -4677,6 +4681,7 @@ function rkFit(list) {
     const over = row.scrollWidth - row.clientWidth + Math.max(0, 64 - nm.clientWidth);
     if (over > 0) sc.style.fontSize = (parseFloat(getComputedStyle(sc).fontSize) * Math.max(0.5, 1 - over / sc.scrollWidth)).toFixed(1) + 'px';
   }
+  fitLine([...list.querySelectorAll('.rank-row .nm')], 11);   // then the nicknames smaller rather than cut (down to 11px)
 }
 for (const k of ['32', '16']) $('#rkb-' + k).addEventListener('click', () => { if (rkbGame !== 'block' + k) { sfx('pick'); rkbGame = 'block' + k; rkbFill(); } });
 $('#rkb-all').addEventListener('click', () => { if (!rkbAll || rkbFr) { sfx('pick'); rkbAll = true; rkbFr = false; rkbFill(); } });
@@ -5931,6 +5936,7 @@ function frUI() {
     for (const w of waiting) out.push(frRow(w.uid, tr('frWait'), [frBtn(tr('frCancel'), '', () => frDrop(w.uid))]));
   }
   list.replaceChildren(...out); list.scrollTop = top;
+  fitLine([...list.querySelectorAll('.fr-tx b')], 12);   // long nicknames smaller rather than cut (down to 12px)
 }
 // one change at a time; what went wrong said in a line
 let frActing = false;
