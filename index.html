@@ -671,12 +671,18 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 /* the result's score as base + bonus, on the score's plank under it (the big number counts up to the one, then on with the other) */
 .res-split { margin: 0; align-self: stretch; display: flex; justify-content: center; align-items: baseline; gap: 10px; font-family: var(--num); font-size: 15px; line-height: 1.25; color: #fff; -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; white-space: nowrap; }
 .res-split[hidden] { display: none; }
-.res-split > span { display: inline-flex; align-items: baseline; gap: 5px; }
+.res-split > span, .rs-adds > span { display: inline-flex; align-items: baseline; gap: 5px; }
+.res-split > .rs-adds { gap: 10px; }
+.res-split .rs-add[hidden] { display: none; }
+/* too long for one line: the base over the shares (the shares' line made smaller if it still does not fit) */
+.res-split.two { flex-direction: column; align-items: center; gap: 0; }
+.res-split.two > .rs-adds { align-self: stretch; justify-content: center; }
+.res-split.wrap > .rs-adds { flex-wrap: wrap; row-gap: 0; }
 .res-split b { font-weight: 400; font-size: 1.3em; letter-spacing: 0.02em; }
 .res-split i { font-style: normal; font-size: 1.3em; }
 .res-split .rs-add { color: #ffe14d; }
-.res-split > .off { visibility: hidden; }   /* (its room kept: nothing moves when it comes) */
-.res-split > .pop { animation: rs-pop 0.34s cubic-bezier(0.2, 1.6, 0.4, 1) both; transform-origin: 50% 70%; }
+.res-split .off { visibility: hidden; }   /* (its room kept: nothing moves when it comes) */
+.res-split .pop { animation: rs-pop 0.34s cubic-bezier(0.2, 1.6, 0.4, 1) both; transform-origin: 50% 70%; }
 @keyframes rs-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (max-height: 680px) {   /* short screens: the card as tall as before the line came */
   #result .bigscore { padding-top: 6px; padding-bottom: 8px; }
@@ -1771,7 +1777,7 @@ html.tall-art .scr-box .ext { display: none; }
   <div class="card">
     <div class="ribbon"><h2 id="res-name"></h2></div>
     <div class="rk-pic" id="res-pic" aria-hidden="true"></div>
-    <div class="bigscore"><span class="label" data-t="score">점수</span><span id="res-score" class="num">0</span><p class="res-split" id="res-split" hidden><span class="rs-base"><span data-t="resBase">기본</span><b id="res-base">0</b></span><span class="rs-add" id="res-add"><i>+</i><span data-t="resBonus">보너스</span><b id="res-bonus">0</b></span></p></div>
+    <div class="bigscore"><span class="label" data-t="score">점수</span><span id="res-score" class="num">0</span><p class="res-split" id="res-split" hidden><span class="rs-base"><span data-t="resBase">기본</span><b id="res-base">0</b></span><span class="rs-adds"><span class="rs-add" data-k="hero" hidden><i>+</i><span data-t="bnHero">강화</span><b>0</b></span><span class="rs-add" data-k="ttl" hidden><i>+</i><span data-t="bnTtl">칭호</span><b>0</b></span><span class="rs-add" data-k="skin" hidden><i>+</i><span data-t="bnSkin">스킨</span><b>0</b></span></span></p></div>
     <p class="hero-plus" id="res-hero" hidden></p>
     <p id="res-new" class="gap hot" hidden data-t="newBest">새 최고 기록!</p>
     <div class="rk-recs">
@@ -1822,7 +1828,7 @@ const STR = {
     misAny: n => `게임 ${n}판 플레이`, misPlay: g => `${g} 1판 플레이`, misScore: (g, s) => `${g} ${s}점\u00a0넘기`, misAll: n => `${n}개 모두 깨기`, misGot: '받음', misAllGet: '한번에 받기', hearts: '하트', heartNone: '하트가 없어요', heartNext: t => `다음 하트까지 ${t}`, heartFull: '하트가 가득 찼어요', adCoin: '광고 보고 코인 받기', adHeart: '광고 보고 하트 받기', freeGift: '황금 도토리 받기', freeCoin: '코인 받기', freeHeart: '하트 받기', gotHeart: '하트 1개를 받았어요', itemBack: n => `안 쓴 아이템 ${n}코인을 돌려받았어요`,
     gotCoins: n => `코인 ${n}개를 받았어요`, gotGold: (n = 1) => `황금 도토리 ${n}개를 받았어요`, gotAll: (g, c) => `황금 도토리 ${g}개, 코인 ${c.toLocaleString()}개를 받았어요`, noCoins: '코인이 모자라요',
     heroUp: '강화', heroMax: '최대', heroStage: (s, l) => `${s}단계 강화 ${l} / 100`, heroBuff: g => `${g} 점수`, heroEvolve: s => `${s}단계로 진화했어요`, evolveTitle: '진화!',
-    heroBonus: p => `캐릭터 보너스 +${p}%`, resBase: '기본', resBonus: '보너스', prev: '이전', next: '다음',
+    resBase: '기본', bnHero: '강화', bnTtl: '칭호', bnSkin: '스킨', bonusOne: (n, p) => `${n} 보너스 +${p}%`, bonusPart: (n, p) => `${n} +${p}%`, prev: '이전', next: '다음',
     heroName: g => ({ block: '곰', acorn: '다람쥐', stairs: '토끼', merge: '너구리', pebble: '수달', mushroom: '두더지', owlpost: '부엉이', chameleon: '카멜레온', beaver: '비버', hedgehog: '고슴도치', caterpillar: '애벌레', cups: '여우' })[g],
     tut: '게임 방법', tutGo: '화면을 누르면 시작해요', tutLines: {
       block: ['아래 블록을 끌어다 판 위에 놓아요', '가로 한 줄을 채우면 깨져요'],
@@ -1855,7 +1861,7 @@ const STR = {
     delAsk: '본인 확인을 위해 구글 계정을 한 번 더 골라 주세요', delWait: '지우는 중…', delDone: '계정을 지웠어요',
     delFail: '지우지 못했어요. 다시 해 주세요', delOff: '인터넷 연결을 확인하고 다시 해 주세요', privacy: '개인정보처리방침', terms: '이용약관',
     titles: '칭호', ttlNone: '칭호 없음', ttlGotN: n => `${n}/50`, ttlNote: '칭호를 달면 그 퍼센트만큼 모든 게임 점수가 올라요',
-    ttlGot: t => `칭호를 얻었어요: ${t}`, ttlGotMany: n => `칭호 ${n}개를 얻었어요`, ttlBonus: p => `칭호 보너스 +${p}%`, bonusBoth: (h, t) => `캐릭터 +${h}% · 칭호 +${t}%`,
+    ttlGot: t => `칭호를 얻었어요: ${t}`, ttlGotMany: n => `칭호 ${n}개를 얻었어요`,
     ttlDone: '완료', ttlWorn: '다는 중', ttlScore: p => `점수 +${p}%`, ttlHave: '얻은 칭호',
     friends: '친구', frAddPh: '친구 닉네임', frAsk: '신청', frAsks: n => `받은 신청 ${n}`, frList: (n, m) => `친구 ${n}/${m}`, frWaiting: n => `보낸 신청 ${n}`,
     frAccept: '수락', frDecline: '거절', frCancel: '취소', frWait: '수락을 기다리는 중', frNone: '아직 친구가 없어요. 닉네임으로 친구 신청을 보내 보세요',
@@ -1894,7 +1900,7 @@ const STR = {
     misAny: n => `Play ${n} games`, misPlay: g => `Play ${g}`, misScore: (g, s) => `${s} in ${g}`, misAll: n => `Clear all ${n}`, misGot: 'Got', misAllGet: 'Claim all', hearts: 'Hearts', heartNone: 'Out of hearts', heartNext: t => `Next heart in ${t}`, heartFull: 'Hearts are full', adCoin: 'Watch an ad for coins', adHeart: 'Watch an ad for a heart', freeGift: 'Get a golden acorn', freeCoin: 'Get coins', freeHeart: 'Get a heart', gotHeart: 'You got a heart', itemBack: n => `Unused items: ${n} coins back`,
     gotCoins: n => `+${n} coins`, gotGold: (n = 1) => `+${n} golden acorn${n > 1 ? 's' : ''}`, gotAll: (g, c) => `+${g} golden acorn${g > 1 ? 's' : ''}, +${c.toLocaleString()} coins`, noCoins: 'Not enough coins',
     heroUp: 'Upgrade', heroMax: 'Max', heroStage: (s, l) => `Stage ${s} · ${l} / 100`, heroBuff: g => `${g} score`, heroEvolve: s => `Evolved to stage ${s}`, evolveTitle: 'Evolved!',
-    heroBonus: p => `Hero bonus +${p}%`, resBase: 'Base', resBonus: 'Bonus', prev: 'Previous', next: 'Next',
+    resBase: 'Base', bnHero: 'Upgrade', bnTtl: 'Title', bnSkin: 'Skin', bonusOne: (n, p) => `${n} bonus +${p}%`, bonusPart: (n, p) => `${n} +${p}%`, prev: 'Previous', next: 'Next',
     heroName: g => ({ block: 'Bear', acorn: 'Squirrel', stairs: 'Rabbit', merge: 'Raccoon', pebble: 'Otter', mushroom: 'Mole', owlpost: 'Owl', chameleon: 'Chameleon', beaver: 'Beaver', hedgehog: 'Hedgehog', caterpillar: 'Caterpillar', cups: 'Fox' })[g],
     tut: 'How to play', tutGo: 'Tap to start', tutLines: {
       block: ['Drag a block from below onto the board', 'Fill a row to break it'],
@@ -1927,7 +1933,7 @@ const STR = {
     delAsk: 'Choose your Google account once more to confirm it is you', delWait: 'Deleting…', delDone: 'Account deleted',
     delFail: 'Could not delete. Please try again', delOff: 'Check your connection and try again', privacy: 'Privacy policy', terms: 'Terms',
     titles: 'Titles', ttlNone: 'No title', ttlGotN: n => `${n}/50`, ttlNote: 'Wear a title you have earned, and every game score goes up by its percent',
-    ttlGot: t => `New title: ${t}`, ttlGotMany: n => `${n} new titles`, ttlBonus: p => `Title bonus +${p}%`, bonusBoth: (h, t) => `Hero +${h}% · Title +${t}%`,
+    ttlGot: t => `New title: ${t}`, ttlGotMany: n => `${n} new titles`,
     ttlDone: 'Done', ttlWorn: 'Wearing', ttlScore: p => `Score +${p}%`, ttlHave: 'Earned',
     friends: 'Friends', frAddPh: "Friend's nickname", frAsk: 'Add', frAsks: n => `Requests ${n}`, frList: (n, m) => `Friends ${n}/${m}`, frWaiting: n => `Sent ${n}`,
     frAccept: 'Accept', frDecline: 'Decline', frCancel: 'Cancel', frWait: 'Waiting for an answer', frNone: 'No friends yet. Send a request by nickname',
@@ -4737,7 +4743,7 @@ function goldOnSignIn() {
 }
 const CONT_PER_GAME = 1, END_CONT = {};   // going on: once a game
 // a game starts: its best before it (for "new best"), its continue not used yet; the ad for going on is fetched ahead
-const endBest = game => { END_BEST[game] = RK_LOCAL[game](); END_CONT[game] = 0; HERO_ADD[game] = 0; adsAhead(); };
+const endBest = game => { END_BEST[game] = RK_LOCAL[game](); END_CONT[game] = 0; HERO_ADD[game] = 0; BONUS_OF[game] = {}; adsAhead(); };
 const endUsed = game => (END[game].used ? END[game].used() : END_CONT[game] || 0);
 let endGame = null, resN = 0;   // the game whose continue card or result is up
 function endPic(box, game, good) {   // (with a skin on: the skin, glad or sad)
@@ -4760,10 +4766,11 @@ function gameEnd(game) {
   $('#cont').hidden = false;
   fitEnd($('#cont-score'));
 }
-function heroPlus(el, game) {   // the bonus line: the hero's, the worn title's, or both
-  const g = heroOf(game), h = heroLv(g) > 0, t = ttlOn();
-  el.hidden = !h && !t;
-  el.textContent = h && t ? tr('bonusBoth', heroPctTxt(g), ttlPctOf(t)) : t ? tr('ttlBonus', ttlPctOf(t)) : tr('heroBonus', heroPctTxt(g));
+function heroPlus(el, game) {   // the bonus line: the shares that apply (the hero's upgrades, the worn title, a skin owned)
+  const g = heroOf(game), t = ttlOn();
+  const on = [heroLv(g) > 0 && ['bnHero', heroPctTxt(g)], t && ['bnTtl', ttlPctOf(t)], skinPct() > 0 && ['bnSkin', String(skinPct())]].filter(Boolean);
+  el.hidden = !on.length;
+  el.textContent = on.length === 1 ? tr('bonusOne', tr(on[0][0]), on[0][1]) : on.map(([k, p]) => tr('bonusPart', tr(k), p)).join(' · ');
 }
 function contUI() {
   $('#cont-n').textContent = contN; $('#btn-cont-item').disabled = contN <= 0;
@@ -5068,33 +5075,66 @@ function showResult(game) {
   if (isBest && e.best) gsfx(e.best[0], 1, e.best[1]);
   resRanks(game);
 }
-// the score counting up: to the points before the bonus (shown under it as it gets there), then (the bonus shown beside
-// them) on to the score with it.
-// No bonus (no hero upgrades, no title worn): straight to the score. At once with reduced motion. The number keeps still
-// while its figures change (rollPut: the lettering's figures are not all one width), and is plain lettering at the end
-const RES_ROLL = { up: 700, hold: 260, add: 520 };   // ms: up to the points before the bonus, a pause, the bonus on
+// the score counting up: to the points before the bonus (shown under it as it gets there), then the bonus's shares one by
+// one (the hero's upgrades, the worn title, a skin owned: each shown beside them as the count goes on by it), on to the score.
+// No bonus (no hero upgrades, no title worn, no skin): straight to the score. At once with reduced motion. The number keeps
+// still while its figures change (rollPut: the lettering's figures are not all one width), and is plain lettering at the end
+const RES_ROLL = { up: 700, hold: 260, add: 520, each: 400, gap: 120 };   // ms: up to the base, a pause, one share (several: each, a gap between)
 let resRollN = 0;
+// the card kept on the screen: with the score's split on two or three lines a small phone can have too little room for
+// it; then the picture is made smaller by what is over (down to 48px tall) rather than the card scrolling
+function resFit(on) {
+  const ov = $('#result'), pic = $('#res-pic');
+  pic.style.width = pic.style.height = '';
+  if (!on) return;
+  const over = ov.scrollHeight - ov.clientHeight;
+  if (over <= 0) return;
+  const r = pic.getBoundingClientRect(), h = Math.max(48, r.height - over);
+  pic.style.height = h + 'px'; pic.style.width = (r.width * h / r.height) + 'px';
+}
+// the split on one line if it fits; else the base over the shares (that line made smaller to fit, down to 12px); else the
+// shares over two lines (big scores on a small phone)
+function splitFit(sp) {
+  const ad = sp.querySelector('.rs-adds'), rg = document.createRange();
+  const wide = e => { rg.selectNodeContents(e); return rg.getBoundingClientRect().width > textRoom(e) + 0.01; };
+  sp.classList.remove('two', 'wrap'); ad.style.fontSize = '';
+  if (!wide(sp)) return;
+  sp.classList.add('two'); fitLine([ad], 12);
+  if (wide(ad)) { sp.classList.add('wrap'); ad.style.fontSize = ''; }
+}
 function resRoll(game, score) {
-  const n = ++resRollN, el = $('#res-score'), sp = $('#res-split'), bs = sp.querySelector('.rs-base'), ad = $('#res-add');
-  const add = Math.max(0, Math.min(score, HERO_ADD[game] || 0)), base = score - add, split = !$('#res-hero').hidden && score > 0;
+  const n = ++resRollN, el = $('#res-score'), sp = $('#res-split'), bs = sp.querySelector('.rs-base');
+  const add = Math.max(0, Math.min(score, HERO_ADD[game] || 0)), base = score - add, pt = BONUS_OF[game] || {};
+  const on = BONUS_K.filter(k => pt[k] != null), split = !$('#res-hero').hidden && score > 0 && on.length > 0;
+  const ads = on.map(k => sp.querySelector(`.rs-add[data-k="${k}"]`));
   el.classList.remove('rolling'); el.textContent = numTxt(score); fitEnd(el);
-  sp.hidden = !split; for (const e of [bs, ad]) e.classList.remove('pop', 'off');
-  if (split) { $('#res-base').textContent = numTxt(base); $('#res-bonus').textContent = numTxt(add); fitLine([sp]); }
+  sp.hidden = !split;
+  for (const e of sp.querySelectorAll('.rs-base, .rs-add')) e.classList.remove('pop', 'off');
+  for (const e of sp.querySelectorAll('.rs-add')) e.hidden = !split || !ads.includes(e);
+  if (split) { $('#res-base').textContent = numTxt(base); ads.forEach((e, i) => { e.querySelector('b').textContent = numTxt(pt[on[i]]); }); splitFit(sp); }
+  resFit(split && sp.classList.contains('two'));
   const fin = el.textContent, ws = rollWidths(el, fin);
   if (REDUCE || !(score > 0) || !ws || rollTxt(0, score) === null) return;
-  if (split) { bs.classList.add('off'); ad.classList.add('off'); }
-  const ease = x => 1 - (1 - x) ** 3, A = RES_ROLL.up, H = split ? RES_ROLL.hold : 0, B = split ? RES_ROLL.add : 0, to1 = split ? base : score;
+  if (split) { bs.classList.add('off'); for (const e of ads) e.classList.add('off'); }
+  const seg = split ? on.map(k => pt[k]) : [], D = seg.length > 1 ? RES_ROLL.each : RES_ROLL.add, G = RES_ROLL.gap;
+  const ease = x => 1 - (1 - x) ** 3, A = RES_ROLL.up, H = split ? RES_ROLL.hold : 0, to1 = split ? base : score;
+  const B = seg.length ? seg.length * D + (seg.length - 1) * G : 0;   // the shares' time
+  const at = u => {   // the count u ms into the shares: the ones before in full, this one on its way
+    let v = base;
+    for (let i = 0; i < seg.length; i++) { const s0 = i * (D + G); if (u < s0) break; v += u >= s0 + D ? seg[i] : seg[i] * ease((u - s0) / D); }
+    return v;
+  };
   let t0 = null, shown = rollTxt(0, score);
   const step = now => {
     if (n !== resRollN || $('#result').hidden) return;
     if (t0 === null) t0 = now;
     const t = now - t0;
-    if (t >= A + H + B) { el.classList.remove('rolling'); el.textContent = fin; bs.classList.remove('off'); ad.classList.remove('off'); return; }
-    const on = e => { if (e.classList.contains('off')) { e.classList.remove('off'); e.classList.add('pop'); } };
-    if (split && t >= A) on(bs);
-    if (split && t >= A + H) on(ad);
-    const txt = rollTxt(t < A ? to1 * ease(t / A) : t < A + H ? to1 : base + add * ease((t - A - H) / B), score);
-    if (txt !== shown) { shown = txt; rollTick(t < A ? 0.6 * t / A : 0.6 + 0.4 * Math.min(1, (t - A - H) / B)); }
+    if (t >= A + H + B) { el.classList.remove('rolling'); el.textContent = fin; bs.classList.remove('off'); for (const e of ads) e.classList.remove('off'); return; }
+    const pop = e => { if (e.classList.contains('off')) { e.classList.remove('off'); e.classList.add('pop'); } };
+    if (split && t >= A) pop(bs);
+    ads.forEach((e, i) => { if (t >= A + H + i * (D + G)) pop(e); });
+    const txt = rollTxt(t < A ? to1 * ease(t / A) : t < A + H ? to1 : at(t - A - H), score);
+    if (txt !== shown) { shown = txt; rollTick(t < A ? 0.6 * t / A : 0.6 + 0.4 * Math.min(1, (t - A - H) / (B || 1))); }
     rollPut(el, txt, ws);
     requestAnimationFrame(step);
   };
@@ -5503,11 +5543,18 @@ const heroPctTxt = g => (Math.round(heroPct(g) * 100) / 100).toFixed(2);
 // chameleon, the beaver, the hedgehog, the fox (the caterpillar's stage 1 is its sheet's: the game has no picture of all of it;
 // the chameleon's too, its surprised face as on stages 2 to 5)
 const HERO_SKIN = Object.fromEntries(['block', 'acorn', 'stairs', 'merge', 'pebble', 'mushroom', 'owlpost', 'chameleon', 'beaver', 'hedgehog', 'caterpillar', 'cups'].map(g => [g, [1, 2, 3, 4, 5].map(k => `skin-${g}-${k}.webp`)]));
-const HERO_ADD = {};   // what the hero has added to the score of the game being played (again on top after going on)
-// a game ends: its hero's share and the worn title's added to its score (to the points since the last time, after going on)
+const HERO_ADD = {};   // what the bonus has added to the score of the game being played (again on top after going on)
+const BONUS_OF = {};   // and its shares, those that apply: { hero, ttl, skin } (the result shows them one by one)
+const BONUS_K = ['hero', 'ttl', 'skin'];
+// a game ends: its hero's share, the worn title's and a skin owner's added to its score (worked out on all its points again
+// after going on). The whole as one sum (as before the shares were shown); what rounding leaves goes to the biggest share
 function heroScore(game, X, key = 'score') {
-  const had = HERO_ADD[game] || 0, raw = X[key] - had, add = Math.floor(raw * (heroPct(heroOf(game)) + ttlPct()) / 100);
-  X[key] = raw + add; HERO_ADD[game] = add;
+  const had = HERO_ADD[game] || 0, raw = X[key] - had, pc = { hero: heroPct(heroOf(game)), ttl: ttlPct(), skin: skinPct() };
+  const add = Math.floor(raw * (pc.hero + pc.ttl + pc.skin) / 100), part = {};
+  let sum = 0, big = null;
+  for (const k of BONUS_K) if (pc[k] > 0) { part[k] = Math.floor(raw * pc[k] / 100); sum += part[k]; if (big === null || part[k] > part[big]) big = k; }
+  if (big !== null) part[big] += add - sum;
+  X[key] = raw + add; HERO_ADD[game] = add; BONUS_OF[game] = part;
 }
 function heroUp(g, quiet = false) {   // quiet: no click sound (a fast hold sounds at most every HOLD_SND ms)
   const L = heroLv(g);
@@ -6252,6 +6299,8 @@ const packPic = (src, p) => `<img src="${src}" alt="" style="height:calc(var(--k
 const SKINS = ['wizard', 'knight', 'fairy', 'dragon', 'prince'], SKIN_COINS = 50000;   // (3,900 won each on Google Play)
 const skinProd = id => 'skin_' + id, skinOfProd = p => (String(p).startsWith('skin_') && SKINS.includes(String(p).slice(5)) ? String(p).slice(5) : '');
 const skinOwn = () => (WAL.skins && Array.isArray(WAL.skins.own) ? WAL.skins.own : []);
+const SKIN_PCT = 5;   // a skin owned (bought, with money or coins; one or more, worn or not): every game's score +5%
+const skinPct = () => (skinOwn().length ? SKIN_PCT : 0);
 const skinHas = id => skinOwn().includes(id);
 const skinOnNow = () => { const o = WAL.skins && WAL.skins.on; return o && skinHas(o) ? o : ''; };
 let skinSel = SKINS[0];
@@ -12142,7 +12191,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { bonus: (g, X) => { HERO_ADD[g] = 0; heroScore(g, X); const pt = BONUS_OF[g]; HERO_ADD[g] = 0; BONUS_OF[g] = {}; return pt; }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
