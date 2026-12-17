@@ -427,6 +427,12 @@ body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 #dandelion .mini-hud, #frog .mini-hud { flex: none; margin: max(10px, var(--sa-t)) 10px 0; }
 #dd-cv, #fg-cv { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; margin-bottom: var(--sa-b); }
 #dandelion .overlay, #frog .overlay { z-index: 3; }
+#fg-cv { margin-bottom: 0; }   /* the buttons' row under it keeps clear of the phone's bar */
+/* Frog Hop's four buttons, one under each lane (2026-12-17: tapping the lane itself was not seen); the sides and the gaps
+   are set by fgResize so each button is centred under its lane */
+.st-pad.fg-pad { padding: 8px 24px max(14px, calc(var(--sa-b) + 8px)); gap: 8px; }   /* (8px clear of the phone's bar, its shadow too) */
+.st-btn.fg-btn { flex: 1 1 0; height: clamp(54px, 8vh, 68px); padding: 0; background: linear-gradient(#9ad8ff, #4ea9f0); }   /* (over .st-btn, which comes later) */
+.st-btn.fg-btn img { width: min(76%, 56px); height: auto; pointer-events: none; -webkit-user-drag: none; }
 #cups[hidden] { display: none; }
 #cups .mini-hud { flex: none; margin: max(10px, var(--sa-t)) 10px 0; }
 #cu-cv { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; margin-bottom: var(--sa-b); }
@@ -1596,6 +1602,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="stat best"><span class="label" data-t="best">최고</span><span id="fg-best" class="num">0</span></div>
   </header>
   <canvas id="fg-cv"></canvas>
+  <div class="st-pad fg-pad" id="fg-pad"><button class="st-btn fg-btn" type="button" data-lane="0" data-ta="fgLane1"><img src="fg-stone1.webp" alt="" draggable="false"></button><button class="st-btn fg-btn" type="button" data-lane="1" data-ta="fgLane2"><img src="fg-stone1.webp" alt="" draggable="false"></button><button class="st-btn fg-btn" type="button" data-lane="2" data-ta="fgLane3"><img src="fg-stone1.webp" alt="" draggable="false"></button><button class="st-btn fg-btn" type="button" data-lane="3" data-ta="fgLane4"><img src="fg-stone1.webp" alt="" draggable="false"></button></div>
   <section id="fg-menu" class="overlay" hidden>
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
@@ -1969,7 +1976,7 @@ const STR = {
       caterpillar: ['아무 데나 대고 끌면 그쪽으로 가요', '잎을 먹고, 나보다 짧은 애벌레의 머리를 먹어요'],
       cups: ['도토리가 든 컵을 잘 보세요', '다 섞이면 그 컵을 눌러요'],
       dandelion: ['화면을 누를 때마다 민들레가 떠올라요', '통나무 사이 틈으로 지나가요'],
-      frog: ['다음 돌이 있는 줄을 누르면 건너뛰어요', '물살에 밀려 내려가기 전에 건너요'] },
+      frog: ['다음 돌 아래쪽 버튼을 누르면 건너뛰어요', '물살에 밀려 내려가기 전에 건너요'] },
     shop: '상점', shopHave: '내 황금 도토리', shopHaveCoin: '내 코인', packN: n => `${n}개`, adGift: '광고 보고 받기', adGiftSub: n => `오늘 ${n}번 남음`, adGiftGo: '받기', adGiftDone: '황금 도토리 1개를 받았어요', noads: '광고 제거', noadsSub: '모든 광고가 사라져요',
     tabSkin: '스킨', skinPerk: '스킨을 하나라도 가지면 모든 게임 점수 +5%', skinWear: '착용', skinOff: '착용 해제', skinOwned: '보유', skinOn: '착용 중', skinBuy: '사기',
     skinAsk: (n, c) => `${c}코인으로 ${n}${josa(n, '을', '를')} 살까요?`,
@@ -2000,7 +2007,7 @@ const STR = {
     mailHearts: '친구가 보낸 하트', mailHeartsN: (a, n) => (n > 1 ? `${a} 외 ${n - 1}명` : a), mailAsk: '친구 신청', rkFr: '친구', heartGiftFull: n => `친구 하트는 ${n}개까지 쌓여요. 하트를 쓰고 다시 받아 주세요`,
     webOnlyText: '미니게임 포레스트는 안드로이드 앱으로 즐길 수 있어요.', webOnlyGo: 'Google Play에서 받기',
      rank: '순위표', myName: '내 닉네임', rankEmpty: '아직 기록이 없어요',
-    merge: '과일 합치기', mergeShort: '과일', pebble: '조약돌 깨기', pebbleShort: '조약돌', mushroom: '버섯 정리', mushroomShort: '버섯', owlpost: '부엉이 우체국', owlpostShort: '우체국', chameleon: '카멜레온 찾기', chameleonShort: '카멜레온', beaver: '비버 다리 놓기', beaverShort: '비버', hedgehog: '가시 꽂기', hedgehogShort: '가시', caterpillar: '애벌레 잎 먹기', caterpillarShort: '애벌레', cups: '도토리 컵 찾기', cupsShort: '컵 찾기', dandelion: '민들레 비행', dandelionShort: '민들레', frog: '개구리 징검다리', frogShort: '징검다리', ddMeters: n => `${n}m`, fgStones: n => `돌 ${n}개`, opLose: n => `-${n}초`, msUndo: '되돌리기', msLevel: n => `${n}판`, msBonus: n => `+${n}초`, stairs: '토끼 계단', stairsShort: '계단', stTurn: '방향 바꾸기', acorn: '도토리 받기', acornShort: '도토리', blockGame: '블록 포레스트', rkTop: '1위', rkAllTop: '전체 1위', rkWeekTop: '주간 1위', rkMine: '내 최고', rkPlace: n => `${n}위`, rkUp: '순위 상승!', rkUpFrom: (a, b) => `${a}위 → ${b}위`, rkUpIn: n => `${n}위로 진입!`, mail: '우편함', mailRank: '주간 랭킹', mailInv: '친구 초대 보상', mailInvN: n => `친구 ${n}명이 왔어요`, rkAll: '전체', rkWeek: '주간', rkNone: '아직 없어요', rkTopOf: (nm, sc) => `1위 ${nm} ${sc}`, rkMineOf: sc => `내 최고 ${sc}`, minis: '미니게임', toList: '목록으로', mgBest: n => `최고 ${n}`, go: '시작!', comboN: n => `콤보 ${n}`,
+    merge: '과일 합치기', mergeShort: '과일', pebble: '조약돌 깨기', pebbleShort: '조약돌', mushroom: '버섯 정리', mushroomShort: '버섯', owlpost: '부엉이 우체국', owlpostShort: '우체국', chameleon: '카멜레온 찾기', chameleonShort: '카멜레온', beaver: '비버 다리 놓기', beaverShort: '비버', hedgehog: '가시 꽂기', hedgehogShort: '가시', caterpillar: '애벌레 잎 먹기', caterpillarShort: '애벌레', cups: '도토리 컵 찾기', cupsShort: '컵 찾기', dandelion: '민들레 비행', dandelionShort: '민들레', frog: '개구리 징검다리', frogShort: '징검다리', fgLane1: '첫째 줄 돌로', fgLane2: '둘째 줄 돌로', fgLane3: '셋째 줄 돌로', fgLane4: '넷째 줄 돌로', ddMeters: n => `${n}m`, fgStones: n => `돌 ${n}개`, opLose: n => `-${n}초`, msUndo: '되돌리기', msLevel: n => `${n}판`, msBonus: n => `+${n}초`, stairs: '토끼 계단', stairsShort: '계단', stTurn: '방향 바꾸기', acorn: '도토리 받기', acornShort: '도토리', blockGame: '블록 포레스트', rkTop: '1위', rkAllTop: '전체 1위', rkWeekTop: '주간 1위', rkMine: '내 최고', rkPlace: n => `${n}위`, rkUp: '순위 상승!', rkUpFrom: (a, b) => `${a}위 → ${b}위`, rkUpIn: n => `${n}위로 진입!`, mail: '우편함', mailRank: '주간 랭킹', mailInv: '친구 초대 보상', mailInvN: n => `친구 ${n}명이 왔어요`, rkAll: '전체', rkWeek: '주간', rkNone: '아직 없어요', rkTopOf: (nm, sc) => `1위 ${nm} ${sc}`, rkMineOf: sc => `내 최고 ${sc}`, minis: '미니게임', toList: '목록으로', mgBest: n => `최고 ${n}`, go: '시작!', comboN: n => `콤보 ${n}`,
     sound: '소리·진동', soundAria: '소리와 진동', music: '배경음', sfx: '효과음', vib: '진동', on: '켜짐', off: '꺼짐', language: '언어', close: '닫기',
   },
   en: {
@@ -2043,7 +2050,7 @@ const STR = {
       caterpillar: ['Drag anywhere to steer', 'Eat leaves, and the heads of shorter caterpillars'],
       cups: ['Watch the cup with the acorn', 'Tap it when the shuffling stops'],
       dandelion: ['Each tap lifts the dandelion', 'Fly through the gaps between the logs'],
-      frog: ['Tap the lane of the next stone to hop', 'Keep up before the stream carries you off'] },
+      frog: ['Tap the button under the next stone to hop', 'Keep up before the stream carries you off'] },
     shop: 'Shop', shopHave: 'My golden acorns', shopHaveCoin: 'My coins', packN: n => `×${n}`, adGift: 'Watch an ad', adGiftSub: n => `${n} left today`, adGiftGo: 'Get', adGiftDone: 'You got a golden acorn', noads: 'Remove ads', noadsSub: 'No more ads',
     tabSkin: 'Skins', skinPerk: 'Own any skin: +5% score in every game', skinWear: 'Wear', skinOff: 'Take off', skinOwned: 'Owned', skinOn: 'Wearing', skinBuy: 'Buy',
     skinAsk: (n, c) => `Buy the ${n} for ${c} coins?`,
@@ -2074,7 +2081,7 @@ const STR = {
     mailHearts: 'Hearts from friends', mailHeartsN: (a, n) => (n > 1 ? `${a} and ${n - 1} more` : a), mailAsk: 'Friend request', rkFr: 'Friends', heartGiftFull: n => `Friends' hearts stack up to ${n}. Use some, then take the rest`,
     webOnlyText: 'Mini Game Forest is played in the Android app.', webOnlyGo: 'Get it on Google Play',
      rank: 'Ranking', myName: 'My nickname', rankEmpty: 'No records yet',
-    merge: 'Fruit Merge', mergeShort: 'Fruit', pebble: 'Pebble Break', pebbleShort: 'Pebbles', mushroom: 'Mushroom Sort', mushroomShort: 'Sort', owlpost: 'Owl Post', owlpostShort: 'Post', chameleon: 'Chameleon', chameleonShort: 'Hunt', beaver: 'Beaver Bridge', beaverShort: 'Bridge', hedgehog: 'Quill Toss', hedgehogShort: 'Quills', caterpillar: 'Leaf Munch', caterpillarShort: 'Munch', cups: 'Acorn Cups', cupsShort: 'Cups', dandelion: 'Dandelion Flight', dandelionShort: 'Dandelion', frog: 'Frog Hop', frogShort: 'Stones', ddMeters: n => `${n}m`, fgStones: n => `${n} stones`, opLose: n => `-${n}s`, msUndo: 'Undo', msLevel: n => `Round ${n}`, msBonus: n => `+${n}s`, stairs: 'Bunny Stairs', stairsShort: 'Stairs', stTurn: 'Turn', acorn: 'Acorn Catch', acornShort: 'Acorns', blockGame: 'Block Forest', rkTop: '1st', rkAllTop: 'Overall 1st', rkWeekTop: 'Weekly 1st', rkMine: 'My best', rkPlace: n => `#${n}`, rkUp: 'Up the board!', rkUpFrom: (a, b) => `#${a} → #${b}`, rkUpIn: n => `In at #${n}!`, mail: 'Mailbox', mailRank: 'Weekly ranking', mailInv: 'Invite reward', mailInvN: n => `${n} friend${n > 1 ? 's' : ''} joined`, rkAll: 'Overall', rkWeek: 'Weekly', rkNone: 'None yet', rkTopOf: (nm, sc) => `1st ${nm} ${sc}`, rkMineOf: sc => `My best ${sc}`, minis: 'Mini Games', toList: 'Game list', mgBest: n => `Best ${n}`, go: 'GO!', comboN: n => `COMBO ${n}`,
+    merge: 'Fruit Merge', mergeShort: 'Fruit', pebble: 'Pebble Break', pebbleShort: 'Pebbles', mushroom: 'Mushroom Sort', mushroomShort: 'Sort', owlpost: 'Owl Post', owlpostShort: 'Post', chameleon: 'Chameleon', chameleonShort: 'Hunt', beaver: 'Beaver Bridge', beaverShort: 'Bridge', hedgehog: 'Quill Toss', hedgehogShort: 'Quills', caterpillar: 'Leaf Munch', caterpillarShort: 'Munch', cups: 'Acorn Cups', cupsShort: 'Cups', dandelion: 'Dandelion Flight', dandelionShort: 'Dandelion', frog: 'Frog Hop', frogShort: 'Stones', fgLane1: 'To the stone in lane 1', fgLane2: 'To the stone in lane 2', fgLane3: 'To the stone in lane 3', fgLane4: 'To the stone in lane 4', ddMeters: n => `${n}m`, fgStones: n => `${n} stones`, opLose: n => `-${n}s`, msUndo: 'Undo', msLevel: n => `Round ${n}`, msBonus: n => `+${n}s`, stairs: 'Bunny Stairs', stairsShort: 'Stairs', stTurn: 'Turn', acorn: 'Acorn Catch', acornShort: 'Acorns', blockGame: 'Block Forest', rkTop: '1st', rkAllTop: 'Overall 1st', rkWeekTop: 'Weekly 1st', rkMine: 'My best', rkPlace: n => `#${n}`, rkUp: 'Up the board!', rkUpFrom: (a, b) => `#${a} → #${b}`, rkUpIn: n => `In at #${n}!`, mail: 'Mailbox', mailRank: 'Weekly ranking', mailInv: 'Invite reward', mailInvN: n => `${n} friend${n > 1 ? 's' : ''} joined`, rkAll: 'Overall', rkWeek: 'Weekly', rkNone: 'None yet', rkTopOf: (nm, sc) => `1st ${nm} ${sc}`, rkMineOf: sc => `My best ${sc}`, minis: 'Mini Games', toList: 'Game list', mgBest: n => `Best ${n}`, go: 'GO!', comboN: n => `COMBO ${n}`,
     sound: 'Sound & Vibration', soundAria: 'Sound and vibration', music: 'Music', sfx: 'Sounds', vib: 'Vibrate', on: 'On', off: 'Off', language: 'Language', close: 'Close',
   },
 };
@@ -4521,7 +4528,7 @@ const ITEM_TXT = {
       'owlpost.hourglass': '시작할 때 제한 시간이 10초 늘어나요', 'owlpost.boost': '10초 동안 아무 데나 눌러도 알맞은 동물에게 가요', 'chameleon.glass': '다른 잎이 있는 구역을 알려줘요',
       'beaver.tape': '다음 다리 5개는 딱 맞는 길이에 표시선이 떠요', 'hedgehog.guard': '가시에 부딪혀도 한 번 봐줘요',
       'caterpillar.magnet': '30초 동안 주변 잎을 끌어당겨요', 'caterpillar.speed': '15초 동안 1.5배 빨라져요', 'cups.xray': '섞은 뒤 도토리가 든 컵이 잠깐 빛나요',
-      'dandelion.guard': '통나무나 땅에 부딪혀도 한 번 봐줘요', 'frog.wing': '줄을 잘못 눌러도 한 번 봐줘요' },
+      'dandelion.guard': '통나무나 땅에 부딪혀도 한 번 봐줘요', 'frog.wing': '버튼을 잘못 눌러도 한 번 봐줘요' },
     title: '아이템',
     stuck: '놓을 곳이 없어요', stuckSub: '아이템으로 자리를 만들어요', giveUp: '끝내기',
   },
@@ -4537,7 +4544,7 @@ const ITEM_TXT = {
       'owlpost.hourglass': 'Starts with 10 more seconds on the clock', 'owlpost.boost': 'For 10 seconds any tap sends it to the right friend', 'chameleon.glass': 'Shows the part where the odd leaf is',
       'beaver.tape': 'Marks the exact length for the next 5 logs', 'hedgehog.guard': 'Saves you once from hitting a quill',
       'caterpillar.magnet': 'Pulls in nearby leaves for 30 seconds', 'caterpillar.speed': '1.5x speed for 15 seconds', 'cups.xray': 'After a shuffle the cup with the acorn glows',
-      'dandelion.guard': 'Saves you once from a log or the ground', 'frog.wing': 'Forgives one wrong lane' },
+      'dandelion.guard': 'Saves you once from a log or the ground', 'frog.wing': 'Forgives one wrong button' },
     title: 'Items',
     stuck: 'No room left', stuckSub: 'Use an item to make room', giveUp: 'End game',
   },
@@ -5127,7 +5134,7 @@ function tutSpot(game) {
     case 'caterpillar': return { kind: 'curve', a: at('#cp-cv', CP.W * 0.5, CP.H * 0.66), r: Math.min(CP.W, CP.H) * 0.2 };
     case 'cups': { const g = cuGeo(), cup = CU.cups[CU.ac]; return { kind: 'tap', a: at('#cu-cv', cuSlotX(g, cup ? cup.slot : 0), g.y) }; }
     case 'dandelion': return { kind: 'tap', a: at('#dd-cv', DD.W * 0.62, DD.H * 0.6) };
-    case 'frog': { const g = fgGeo(), nx = FG.rows[FG.at + 1]; return { kind: 'tap', a: at('#fg-cv', fgX(g, nx ? nx.lane : 1), fgY(g, FG.at + 1)) }; }
+    case 'frog': { const nx = FG.rows[FG.at + 1], r = document.querySelectorAll('.fg-btn')[nx ? nx.lane : 1].getBoundingClientRect(); return { kind: 'tap', a: [r.left + r.width / 2, r.top + r.height / 2] }; }
   }
   return null;
 }
@@ -11547,6 +11554,8 @@ function fgResize() {
   const r = fgcv.getBoundingClientRect();
   FG.W = Math.max(1, Math.round(r.width)); FG.H = Math.max(1, Math.round(r.height));
   fgcv.width = Math.round(FG.W * dpr); fgcv.height = Math.round(FG.H * dpr);
+  const g = fgGeo(), gap = Math.round(8 * g.s), pad = $('#fg-pad');   // each button as wide as its lane less a gap, centred under it
+  pad.style.gap = gap + 'px'; pad.style.paddingLeft = pad.style.paddingRight = (g.bank + gap / 2) + 'px';
 }
 function fgHud() {
   $('#fg-score').textContent = numTxt(FG.score); fitNum($('#fg-score'));
@@ -11840,13 +11849,11 @@ function fgDraw(now) {
     c.restore();
   }
 }
-// tap a lane (anywhere up and down it); keys 1 to 4 or D F J K
-fgcv.addEventListener('pointerdown', e => {
-  if (FG.st !== 'play') return;
-  e.preventDefault();
-  const r = fgcv.getBoundingClientRect(), g = fgGeo(), x = e.clientX - r.left;
-  fgTap(Math.max(0, Math.min(FG_LANES - 1, Math.floor((x - g.bank) / g.lw))));
-});
+// the button under a lane (before 2026-12-17 a tap anywhere up and down the lane, which nothing showed); keys 1 to 4 or D F J K
+for (const b of document.querySelectorAll('.fg-btn')) {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('down'); fgTap(+b.dataset.lane); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => b.classList.remove('down'));
+}
 addEventListener('keydown', e => {
   if (FG.st !== 'play' || e.repeat) return;
   const i = ['1', '2', '3', '4'].indexOf(e.key), j = ['d', 'f', 'j', 'k'].indexOf(e.key.toLowerCase());
