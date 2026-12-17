@@ -11049,7 +11049,7 @@ const DD_ART = { idle: 'mouse-idle.webp', up: 'mouse-up.webp', down: 'mouse-down
 // each flying picture: the body's middle and the puff's middle, as parts of the picture's width and height; drawn so that
 // the two are DD_HIT.py apart. The user's mouse (2026-12-17), holding a puff by two stems (forest-src/outfit/add_mouse.py:
 // up arms up, down arms up with its legs hanging, hit dizzy under the puff blown bald; idle standing, joy laughing, sad crying)
-let DD_POSE = { up: [0.5324, 0.8672, 0.5324, 0.2328], down: [0.5113, 0.8363, 0.5113, 0.2245], hit: [0.4854, 0.8587, 0.4854, 0.2288] };
+let DD_POSE = { up: [0.5092, 0.8694, 0.5092, 0.2454], down: [0.4977, 0.8389, 0.4977, 0.2368], hit: [0.4854, 0.854, 0.4854, 0.2033] };
 const ddArt = {};
 let ddReady = null;
 function loadDandelionArt() {
@@ -11064,8 +11064,41 @@ function loadDandelionArt() {
   }
   return ddReady;
 }
+// The scene as pictures (forest-src/scene/dd_scene.py, 2026-12-17): far mountains, clouds, hills, a tree line and the meadow
+// ground, layers going by slower the further off; a log's bark, its cut end, a leaf; a seed drifting. Until they are in
+// (or if they cannot be had) the scene drawn in code as before
+const DD_SCENE = { far: 'dd-far.webp', clouds: 'dd-clouds.webp', hills: 'dd-hills.webp', trees: 'dd-trees.webp', ground: 'dd-ground.webp',
+  bark: 'dd-bark.webp', cap: 'dd-cap.webp', leaf: 'dd-leaf.webp', seed: 'dd-seed.webp' };
+const ddSc = {};
+let ddScReady = null;
+function scenePics(names, store) {
+  return Promise.all(Object.entries(names).map(([k, url]) => store[k] ? true : new Promise(res => {
+    const im = new Image(); im.onload = () => { store[k] = im; res(true); }; im.onerror = () => res(false); im.src = url;
+  })));
+}
+const loadDdScene = () => ddScReady || (ddScReady = scenePics(DD_SCENE, ddSc).then(ok => { DD.sc = null; if (!ok.every(Boolean)) ddScReady = null; return ok; }));
+const ddSceneOk = () => Object.keys(DD_SCENE).every(k => ddSc[k]);
+// the scene pictures at their size on screen, made again when the screen changes (sizes at a 390 screen times s)
+function ddScene(g) {
+  if (!ddSceneOk()) return null;
+  const key = [DD.W, DD.H, dpr].join('|');
+  if (DD.sc && DD.sc.key === key) return DD.sc;
+  const s = g.s, L = (n, w, h) => artPic(ddSc[n], w * s, h * s), lw = DD_LOGW * s;
+  return (DD.sc = { key, far: L('far', 780, 230), clouds: L('clouds', 780, 250), hills: L('hills', 780, 210), trees: L('trees', 780, 190), ground: L('ground', 390, 124),
+    bark: artPic(ddSc.bark, lw, lw * 220 / 66), cap: artPic(ddSc.cap, lw * 80 / 66, lw * 28 / 66), leaf: L('leaf', 30, 18), seed: L('seed', 24, 30) });
+}
+// a layer going by sideways, repeating, its top at y
+function ddTile(c, pic, off, y) {
+  const w = pic.width / dpr, h = pic.height / dpr;
+  for (let x = -(((off % w) + w) % w); x < DD.W; x += w) c.drawImage(pic, x, y, w, h);
+}
+// a seed (the picture), its parachute up, turned a
+function ddSeedPic(c, S, x, y, a, k, alpha) {
+  const w = S.seed.width / dpr * k, h = S.seed.height / dpr * k;
+  c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a); c.drawImage(S.seed, -w / 2, -h * 0.34, w, h); c.restore();
+}
 const DD = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, y: 0, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: 0, prot: 0,
-  flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null };
+  flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null };
 const ddcv = $('#dd-cv'), ddctx = ddcv.getContext('2d');
 function ddBest() { try { return parseInt(localStorage.getItem(DD_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
 // sizes on screen: s scales to a 390px screen; the ground's top; where the mouse flies across
@@ -11097,9 +11130,9 @@ function openDandelion() {
   el.hidden = false; el.classList.add('out'); void el.offsetWidth; el.classList.remove('out');
   try { document.fonts.load(`20px ${SUB_LOOK.font}`, '0123456789m+').then(() => textCache.clear()).catch(() => {}); } catch (e) { /* old browsers */ }
   const go = () => { ddStart(); musicRate(1); musicStart(true); };
-  if (Object.keys(DD_ART).every(k => ddArt[k])) return rkGate('dandelion', go);
+  if (Object.keys(DD_ART).every(k => ddArt[k]) && ddSceneOk()) return rkGate('dandelion', go);
   DD.st = 'off';
-  Promise.race([loadDandelionArt(), new Promise(res => setTimeout(res, 3000))]).then(() => { if (!el.hidden && DD.st === 'off') rkGate('dandelion', go); });
+  Promise.race([Promise.all([loadDandelionArt(), loadDdScene()]), new Promise(res => setTimeout(res, 3000))]).then(() => { if (!el.hidden && DD.st === 'off') rkGate('dandelion', go); });
 }
 function ddStart() {
   $('#dd-menu').hidden = true;
@@ -11303,6 +11336,21 @@ function ddMouse(c, k, pose = 'up', t = 0) {
 function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy) {
   const s = g.s, top = Math.min(y0, y1), h = Math.abs(y1 - y0);
   if (h <= 0) return;
+  const S = ddScene(g);
+  if (S) {   // the pictures: bark from the cut end away (so it does not slide), the outline, the cut end, two leaves by it
+    const bw = S.bark.width / dpr, bh = S.bark.height / dpr, ey = fromTop ? y1 : y0;
+    c.save(); rr(c, x, top, w, h, 6 * s); c.clip();
+    if (fromTop) for (let yy = ey - bh; yy > top - bh; yy -= bh) c.drawImage(S.bark, x, yy, bw, bh);
+    else for (let yy = ey; yy < top + h; yy += bh) c.drawImage(S.bark, x, yy, bw, bh);
+    c.restore();
+    rr(c, x, top, w, h, 6 * s); c.lineWidth = 4 * s; c.strokeStyle = MOL; c.stroke();
+    const lw = S.leaf.width / dpr, lh = S.leaf.height / dpr, ly = fromTop ? ey - 12 * s : ey + 12 * s, d = fromTop ? 1 : -1;
+    for (const [lx, a, k] of [[x + 3 * s, Math.PI - 0.45 * d, 1], [x + w - 3 * s, 0.45 * d, 1], [leafy > 0.5 ? x + w - 4 * s : x + 4 * s, (leafy > 0.5 ? 0.95 : Math.PI - 0.95) * d, 0.75]]) {
+      c.save(); c.translate(lx, ly + (k < 1 ? 7 * s * d : 0)); c.rotate(a); c.drawImage(S.leaf, -lw * k * 0.07, -lh * k / 2, lw * k, lh * k); c.restore();
+    }
+    const cw = S.cap.width / dpr, ch = S.cap.height / dpr; c.drawImage(S.cap, x + w / 2 - cw / 2, ey - ch / 2, cw, ch);
+    return;
+  }
   const bg = c.createLinearGradient(x, 0, x + w, 0); bg.addColorStop(0, '#9a5a2c'); bg.addColorStop(0.45, '#c07c44'); bg.addColorStop(1, '#84471f');
   rr(c, x, top, w, h, 6 * s); c.fillStyle = bg; c.fill();
   c.save(); rr(c, x, top, w, h, 6 * s); c.clip(); c.strokeStyle = 'rgba(70,30,8,0.45)'; c.lineWidth = 2.5 * s;
@@ -11322,8 +11370,22 @@ function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy) {
   }
 }
 // the sky, clouds, far hills and near trees going by more slowly than the logs, seeds drifting
-function ddBack(c, g) {
-  const s = g.s, sc = DD.dist;
+function ddBack(c, g, now = performance.now()) {
+  const s = g.s, sc = DD.dist, S = ddScene(g);
+  if (S) {
+    const sky = c.createLinearGradient(0, 0, 0, g.ground); sky.addColorStop(0, '#5bb8f0'); sky.addColorStop(0.55, '#a6dff7'); sky.addColorStop(1, '#e8f7f0');
+    c.fillStyle = sky; c.fillRect(0, 0, g.W, g.ground);
+    const sun = c.createRadialGradient(g.W * 0.84, 64 * s, 4 * s, g.W * 0.84, 64 * s, 190 * s);   // the sun's warmth, top right
+    sun.addColorStop(0, 'rgba(255,251,225,0.75)'); sun.addColorStop(0.25, 'rgba(255,248,215,0.35)'); sun.addColorStop(1, 'rgba(255,248,215,0)');
+    c.fillStyle = sun; c.fillRect(0, 0, g.W, g.ground);
+    ddTile(c, S.far, sc * 0.06, g.ground - 300 * s);
+    ddTile(c, S.clouds, sc * 0.12 + now / 1000 * 5 * s, 16 * s);
+    ddTile(c, S.hills, sc * 0.25, g.ground - 204 * s);
+    ddTile(c, S.trees, sc * 0.45, g.ground - 180 * s);
+    const t = now / 1000, wrap = (x, span) => ((x % span) + span) % span;
+    for (const a of DD.amb) ddSeedPic(c, S, wrap(a.x - sc * 0.4 * a.k - t * 12 * s, g.W + 40 * s) - 20 * s, a.y + Math.sin(t * 1.3 + a.ph) * 8 * s, -0.5 + Math.sin(t * 0.9 + a.ph) * 0.35, a.k * 0.8, 0.85);
+    return;
+  }
   const sky = c.createLinearGradient(0, 0, 0, g.ground); sky.addColorStop(0, '#7fcdf6'); sky.addColorStop(0.7, '#c9eefc'); sky.addColorStop(1, '#e8f8e0');
   c.fillStyle = sky; c.fillRect(0, 0, g.W, g.ground);
   const wrap = (x, span) => ((x % span) + span) % span;
@@ -11346,7 +11408,8 @@ function ddBack(c, g) {
   for (const a of DD.amb) ddSeed(c, wrap(a.x - sc * 0.4 * a.k, g.W), a.y + Math.sin(DD.t * 1.3 + a.ph) * 8 * s, -0.6 + Math.sin(DD.t + a.ph) * 0.3, 9 * a.k * s, 0.7);
 }
 function ddGround(c, g) {
-  const s = g.s, sc = DD.dist, h = g.H - g.ground;
+  const s = g.s, sc = DD.dist, h = g.H - g.ground, S = ddScene(g);
+  if (S) { ddTile(c, S.ground, sc, g.ground - 20 * s); return; }
   const gr = c.createLinearGradient(0, g.ground, 0, g.H); gr.addColorStop(0, '#7fcc4f'); gr.addColorStop(Math.min(0.5, 22 * s / h), '#5fae3a'); gr.addColorStop(Math.min(0.51, 22 * s / h + 0.01), '#a8703f'); gr.addColorStop(1, '#7c4e28');
   c.fillStyle = gr; c.fillRect(0, g.ground, g.W, h);
   c.beginPath(); c.moveTo(0, g.ground); c.lineTo(g.W, g.ground); c.lineWidth = 4 * s; c.strokeStyle = MOL; c.stroke();
@@ -11364,10 +11427,11 @@ function ddPics() {
 function ddDraw(now) {
   const c = ddctx, g = ddGeo(), P = ddPics(), s = g.s;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ddBack(c, g);
+  ddBack(c, g, now);
   for (const l of DD.logs) { ddLogDraw(c, g, l.x, -20, l.top, true, l.w, l.leaf); ddLogDraw(c, g, l.x, l.bot, g.ground + 8 * s, false, l.w, 1 - l.leaf); }
   ddGround(c, g);
-  for (const sd of DD.seeds) ddSeed(c, sd.x, sd.y, sd.a, 10 * s, Math.max(0, 1 - sd.t / 2.5));
+  const SC = ddScene(g);
+  for (const sd of DD.seeds) { if (SC) ddSeedPic(c, SC, sd.x, sd.y, sd.a, 0.7, Math.max(0, 1 - sd.t / 2.5)); else ddSeed(c, sd.x, sd.y, sd.a, 10 * s, Math.max(0, 1 - sd.t / 2.5)); }
   // the mouse: hovering in the countdown, tilting with its speed, blinking while the guard lets it through
   const pose = DD.st === 'dying' || DD.st === 'over' ? 'hit' : DD.vy < 0 ? 'up' : 'down', bob = DD.phase === 'count' && DD.st === 'play' ? Math.sin(now / 260) * 6 * s : 0;
   if (!(DD.prot > 0 && Math.floor(DD.prot * 10) % 2)) {
@@ -11401,7 +11465,7 @@ function ddDraw(now) {
 // tap anywhere (or space) to lift
 ddcv.addEventListener('pointerdown', e => { if (DD.st !== 'play') return; e.preventDefault(); ddFlap(); });
 addEventListener('keydown', e => { if (DD.st === 'play' && (e.key === ' ' || e.key === 'ArrowUp') && !e.repeat) { ddFlap(); e.preventDefault(); } });
-addEventListener('resize', () => { if (DD.st !== 'off') { ddResize(); DD.img = null; } });
+addEventListener('resize', () => { if (DD.st !== 'off') { ddResize(); DD.img = null; DD.sc = null; } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && DD.st === 'play') ddPause(); });
 $('#mg-dandelion').addEventListener('click', () => { sfx('pick'); openDandelion(); });
 $('#btn-dd-pause').addEventListener('click', () => { sfx('pick'); ddPause(); });
@@ -11441,8 +11505,32 @@ function loadFrogArt() {
 }
 // rows: the stone's lane in each row (row i is i rows up from the first); at: the row the frog is on; cam: how far the
 // stream has carried the rows down (px); hop: a hop going on; sink: a fall going on
+// The scene as pictures (forest-src/scene/fg_scene.py, 2026-12-17): the water (a shimmer over it going a little faster),
+// the banks (the right one the left turned over), three kinds of stone, what floats by. Until they are in, the code's
+const FG_SCENE = { water: 'fg-water.webp', shimmer: 'fg-shimmer.webp', bank: 'fg-bank.webp', stone1: 'fg-stone1.webp', stone2: 'fg-stone2.webp', stone3: 'fg-stone3.webp',
+  pad: 'fg-pad.webp', lily: 'fg-lily.webp', leaf1: 'fg-leaf1.webp', leaf2: 'fg-leaf2.webp' };
+const FG_FLOAT = ['pad', 'leaf1', 'pad', 'leaf2', 'lily', 'leaf1', 'pad', 'leaf2', 'leaf1'];   // what each of the nine floating things is
+const fgSc = {};
+let fgScReady = null;
+const loadFgScene = () => fgScReady || (fgScReady = scenePics(FG_SCENE, fgSc).then(ok => { FG.sc = null; if (!ok.every(Boolean)) fgScReady = null; return ok; }));
+const fgSceneOk = () => Object.keys(FG_SCENE).every(k => fgSc[k]);
+function fgScene(g) {
+  if (!fgSceneOk()) return null;
+  const key = [FG.W, FG.H, dpr].join('|');
+  if (FG.sc && FG.sc.key === key) return FG.sc;
+  const s = g.s, rw = g.W - g.bank * 2, k = rw / 342;
+  const bankR = miniPic(46 * s, 480 * s, x => { x.translate(46 * s, 0); x.scale(-1, 1); x.imageSmoothingQuality = 'high'; x.drawImage(fgSc.bank, 0, 0, 46 * s, 480 * s); });
+  return (FG.sc = { key, water: artPic(fgSc.water, rw, 480 * k), shimmer: artPic(fgSc.shimmer, rw, 360 * k), bank: artPic(fgSc.bank, 46 * s, 480 * s), bankR,
+    stones: [1, 2, 3].map(i => artPic(fgSc['stone' + i], 80 * s, 58 * s)),
+    float: { pad: artPic(fgSc.pad, 27 * s, 27 * s), lily: artPic(fgSc.lily, 29 * s, 29 * s), leaf1: artPic(fgSc.leaf1, 17 * s, 10 * s), leaf2: artPic(fgSc.leaf2, 17 * s, 10 * s) } });
+}
+// a picture going by downwards, repeating, at x
+function fgTile(c, pic, off, x) {
+  const w = pic.width / dpr, h = pic.height / dpr;
+  for (let y = (((off % h) + h) % h) - h; y < FG.H; y += h) c.drawImage(pic, x, y, w, h);
+}
 const FG = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, n: 0, score: 0, best: 0, sink: null,
-  leaves: [], splash: [], pops: [], shake: 0, landAt: -1, raf: 0, last: 0, img: null };
+  leaves: [], splash: [], pops: [], shake: 0, landAt: -1, raf: 0, last: 0, img: null, sc: null };
 const fgcv = $('#fg-cv'), fgctx = fgcv.getContext('2d');
 function fgBest() { try { return parseInt(localStorage.getItem(FG_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
 // sizes on screen: s scales to a 390px screen; the banks; each lane's width; where the frog's row sits
@@ -11474,9 +11562,9 @@ function openFrog() {
   el.hidden = false; el.classList.add('out'); void el.offsetWidth; el.classList.remove('out');
   try { document.fonts.load(`20px ${SUB_LOOK.font}`, '0123456789+' + tr('fgStones', 0)).then(() => textCache.clear()).catch(() => {}); } catch (e) { /* old browsers */ }
   const go = () => { fgStart(); musicRate(1); musicStart(true); };
-  if (Object.keys(FG_ART).every(k => fgArt[k])) return rkGate('frog', go);
+  if (Object.keys(FG_ART).every(k => fgArt[k]) && fgSceneOk()) return rkGate('frog', go);
   FG.st = 'off';
-  Promise.race([loadFrogArt(), new Promise(res => setTimeout(res, 3000))]).then(() => { if (!el.hidden && FG.st === 'off') rkGate('frog', go); });
+  Promise.race([Promise.all([loadFrogArt(), loadFgScene()]), new Promise(res => setTimeout(res, 3000))]).then(() => { if (!el.hidden && FG.st === 'off') rkGate('frog', go); });
 }
 function fgStart() {
   $('#fg-menu').hidden = true;
@@ -11628,8 +11716,20 @@ function fgFrog(c, k, pose = 'sit', t = 0) {
   c.restore();
 }
 // the stream: lanes faintly, streaks and leaves going down with it, the banks with reeds
-function fgStream(c, g) {
-  const s = g.s, W = g.W, H = g.H;
+function fgStream(c, g, now = performance.now()) {
+  const s = g.s, W = g.W, H = g.H, S = fgScene(g);
+  if (S) {   // the water (the current always running: a little more than the stones go by), the shimmer, what floats, the banks
+    const t = now / 1000;
+    fgTile(c, S.water, FG.cam + t * 22 * s, g.bank);
+    fgTile(c, S.shimmer, FG.cam + t * 46 * s, g.bank);
+    FG.leaves.forEach((lf, i) => {
+      const pic = S.float[FG_FLOAT[i % FG_FLOAT.length]], w = pic.width / dpr * lf.k, h = pic.height / dpr * lf.k;
+      const y = ((lf.y + FG.cam * 1.1 + t * 16 * s) % (H + 60 * s)) - 30 * s;
+      c.save(); c.translate(lf.x, y); c.rotate(lf.a + t * 0.25 * (i % 2 ? 1 : -1)); c.drawImage(pic, -w / 2, -h / 2, w, h); c.restore();
+    });
+    fgTile(c, S.bank, FG.cam, 0); fgTile(c, S.bankR, FG.cam, W - S.bankR.width / dpr);
+    return;
+  }
   const wg = c.createLinearGradient(0, 0, W, 0); wg.addColorStop(0, '#3d9fd0'); wg.addColorStop(0.5, '#5cc0e8'); wg.addColorStop(1, '#3d9fd0');
   c.fillStyle = wg; c.fillRect(0, 0, W, H);
   c.fillStyle = 'rgba(255,255,255,0.05)'; for (const l of [1, 3]) c.fillRect(g.bank + g.lw * l, 0, g.lw, H);
@@ -11657,7 +11757,15 @@ function fgStream(c, g) {
 }
 // a stepping stone: foam round it at the water, the rock, moss on top (as the bunny stairs' stones)
 function fgStone(c, g, x, y, wob, now) {
-  const s = g.s, w = 68 * s, h = 40 * s;
+  const s = g.s, w = 68 * s, h = 40 * s, S = fgScene(g);
+  if (S) {   // foam round it at the water (a ring going out now and then), the stone (one of three)
+    const fw = (42 + Math.sin(now / 300 + wob) * 1.5) * s, q = ((now / 1000 + wob) % 1.8) / 1.8;
+    c.fillStyle = 'rgba(255,255,255,0.3)'; c.beginPath(); c.ellipse(x, y + 21 * s, fw, 12 * s, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = `rgba(255,255,255,${(0.55 * (1 - q)).toFixed(3)})`; c.lineWidth = 2 * s; c.beginPath(); c.ellipse(x, y + 21 * s, fw + 12 * q * s, (12 + 5 * q) * s, 0, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 2.2 * s; c.beginPath(); c.ellipse(x, y + 21 * s, fw - 3 * s, 10 * s, 0, 0, Math.PI * 2); c.stroke();
+    c.drawImage(S.stones[Math.floor(wob) % 3], x - 40 * s, y - 25 * s, 80 * s, 58 * s);
+    return;
+  }
   c.fillStyle = 'rgba(255,255,255,0.55)'; c.beginPath(); c.ellipse(x, y + 14 * s, (40 + Math.sin(now / 250 + wob) * 2) * s, 13 * s, 0, 0, Math.PI * 2); c.fill();
   rr(c, x - w / 2, y - h / 2, w, h, 16 * s); c.fillStyle = '#a8a8a0'; c.fill();
   c.save(); rr(c, x - w / 2, y - h / 2, w, h, 16 * s); c.clip();
@@ -11684,7 +11792,7 @@ function fgFrogAt(c, g, P, x, y, pose, now) {
 function fgDraw(now) {
   const c = fgctx, g = fgGeo(), P = fgPics(), s = g.s;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  fgStream(c, g);
+  fgStream(c, g, now);
   const lo = Math.max(0, FG.at - 4);
   for (let i = lo; i < FG.rows.length; i++) { const y = fgY(g, i); if (y < -60 * s || y > g.H + 60 * s) continue; fgStone(c, g, fgX(g, FG.rows[i].lane), y, FG.rows[i].wob, now); }
   // the frog: sitting (shaking off a wrong tap the wings saved), hopping in an arc, or going under
@@ -11740,7 +11848,7 @@ addEventListener('keydown', e => {
   const i = ['1', '2', '3', '4'].indexOf(e.key), j = ['d', 'f', 'j', 'k'].indexOf(e.key.toLowerCase());
   if (i >= 0 || j >= 0) { fgTap(i >= 0 ? i : j); e.preventDefault(); }
 });
-addEventListener('resize', () => { if (FG.st !== 'off') { fgResize(); FG.img = null; } });
+addEventListener('resize', () => { if (FG.st !== 'off') { fgResize(); FG.img = null; FG.sc = null; } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && FG.st === 'play') fgPause(); });
 $('#mg-frog').addEventListener('click', () => { sfx('pick'); openFrog(); });
 $('#btn-fg-pause').addEventListener('click', () => { sfx('pick'); fgPause(); });
@@ -11782,8 +11890,8 @@ const OF_GEO = {
     'hold-parcel': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
     'hold-cup': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
     'hold-shroom': { w: 281, h: 352, fx: 144.5, sy: 352, hx: 147 },
-    'dd-fly': { w: 319, h: 664, fx: 172, sy: 664, hx: 159.5, body: [159.5, 576.8], puff: [159.5, 159.9] },
-    'dd-hit': { w: 301, h: 656, fx: 132, sy: 656, hx: 147.5, body: [147.5, 568.8], puff: [147.5, 151.9] },
+    'dd-fly': { w: 335, h: 668, fx: 179, sy: 668, hx: 166.5, body: [166.5, 580.8], puff: [166.5, 163.9] },
+    'dd-hit': { w: 289, h: 634, fx: 136, sy: 634, hx: 151.5, body: [151.5, 546.8], puff: [151.5, 129.9] },
     'cp-dead': { w: 265, h: 213, face: [161.5, 178, 59.5] } },
   knight: {
     p01: { w: 260, h: 321, fx: 143.5, sy: 321, hx: 143.5 },
@@ -11804,8 +11912,8 @@ const OF_GEO = {
     'hold-parcel': { w: 255, h: 313, fx: 140.5, sy: 313, hx: 148 },
     'hold-cup': { w: 255, h: 313, fx: 141, sy: 313, hx: 148 },
     'hold-shroom': { w: 255, h: 313, fx: 140.5, sy: 313, hx: 148 },
-    'dd-fly': { w: 319, h: 664, fx: 164, sy: 664, hx: 159.5, body: [159.5, 576.8], puff: [159.5, 160] },
-    'dd-hit': { w: 304, h: 655, fx: 157, sy: 655, hx: 151, body: [151, 567.8], puff: [151, 151] },
+    'dd-fly': { w: 335, h: 668, fx: 171, sy: 668, hx: 166.5, body: [166.5, 580.8], puff: [166.5, 164] },
+    'dd-hit': { w: 290, h: 634, fx: 158, sy: 634, hx: 152, body: [152, 546.8], puff: [152, 130] },
     'cp-dead': { w: 243, h: 215, face: [151, 167.5, 73] } },
   fairy: {
     p01: { w: 263, h: 315, fx: 133.5, sy: 315, hx: 135 },
@@ -11826,8 +11934,8 @@ const OF_GEO = {
     'hold-parcel': { w: 270, h: 316, fx: 134, sy: 316, hx: 128 },
     'hold-cup': { w: 270, h: 316, fx: 134, sy: 316, hx: 128 },
     'hold-shroom': { w: 270, h: 316, fx: 134, sy: 316, hx: 128 },
-    'dd-fly': { w: 336, h: 697, fx: 166, sy: 697, hx: 168, body: [168, 605.4], puff: [168, 167.9] },
-    'dd-hit': { w: 315, h: 688, fx: 155, sy: 688, hx: 154.5, body: [154.5, 596.4], puff: [154.5, 158.9] },
+    'dd-fly': { w: 352, h: 701, fx: 173, sy: 701, hx: 175, body: [175, 609.4], puff: [175, 171.9] },
+    'dd-hit': { w: 304, h: 665, fx: 160, sy: 665, hx: 159.5, body: [159.5, 573.4], puff: [159.5, 135.9] },
     'cp-dead': { w: 263, h: 214, face: [151.5, 150, 78.5] } },
   dragon: {
     p01: { w: 303, h: 315, fx: 158.5, sy: 315, hx: 172 },
@@ -11848,8 +11956,8 @@ const OF_GEO = {
     'hold-parcel': { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5 },
     'hold-cup': { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5 },
     'hold-shroom': { w: 261, h: 322, fx: 157, sy: 322, hx: 153.5 },
-    'dd-fly': { w: 340, h: 697, fx: 140, sy: 697, hx: 172, body: [172, 605.4], puff: [172, 167.9] },
-    'dd-hit': { w: 326, h: 688, fx: 151, sy: 688, hx: 165.5, body: [165.5, 596.4], puff: [165.5, 158.9] },
+    'dd-fly': { w: 352, h: 701, fx: 143, sy: 701, hx: 175, body: [175, 609.4], puff: [175, 171.9] },
+    'dd-hit': { w: 310, h: 665, fx: 151, sy: 665, hx: 165.5, body: [165.5, 573.4], puff: [165.5, 135.9] },
     'cp-dead': { w: 231, h: 206, face: [133.5, 148.5, 87.5] } },
   prince: {
     p01: { w: 256, h: 335, fx: 133, sy: 335, hx: 127.5 },
@@ -11870,8 +11978,8 @@ const OF_GEO = {
     'hold-parcel': { w: 254, h: 330, fx: 144, sy: 330, hx: 134 },
     'hold-cup': { w: 254, h: 330, fx: 144, sy: 330, hx: 134 },
     'hold-shroom': { w: 254, h: 330, fx: 144, sy: 330, hx: 134 },
-    'dd-fly': { w: 341, h: 708, fx: 173, sy: 708, hx: 170.5, body: [170.5, 614.9], puff: [170.5, 170.3] },
-    'dd-hit': { w: 321, h: 699, fx: 180.5, sy: 699, hx: 157.5, body: [157.5, 605.9], puff: [157.5, 161.3] },
+    'dd-fly': { w: 357, h: 712, fx: 180, sy: 712, hx: 177.5, body: [177.5, 618.9], puff: [177.5, 174.3] },
+    'dd-hit': { w: 309, h: 676, fx: 184.5, sy: 676, hx: 161.5, body: [161.5, 582.9], puff: [161.5, 138.3] },
     'cp-dead': { w: 241, h: 214, face: [135.5, 153, 83.5] } } };
 // each game's pictures: which pose plays which (the keys are the game's own picture names); the end card: pose 2, glad,
 // and pose 3, sad, or the one here
