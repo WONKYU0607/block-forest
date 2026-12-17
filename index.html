@@ -11047,8 +11047,9 @@ const DD_PROT = 1.4;   // s the guard (or going on) lets it through logs, blinki
 const DD_HIT = { r: 16, py: -86, pr: 13, foot: 18 };
 const DD_ART = { idle: 'mouse-idle.webp', up: 'mouse-up.webp', down: 'mouse-down.webp', hit: 'mouse-hit.webp', joy: 'mouse-joy.webp', sad: 'mouse-sad.webp' };
 // each flying picture: the body's middle and the puff's middle, as parts of the picture's width and height; drawn so that
-// the two are DD_HIT.py apart
-let DD_POSE = { up: [0.5, 0.87, 0.5, 0.2491], down: [0.5, 0.8183, 0.5, 0.2343], hit: [0.5, 0.8177, 0.5, 0.2317] };
+// the two are DD_HIT.py apart. The user's mouse (2026-12-17), holding a puff by two stems (forest-src/outfit/add_mouse.py:
+// up arms up, down arms up with its legs hanging, hit dizzy under the puff blown bald; idle standing, joy laughing, sad crying)
+let DD_POSE = { up: [0.5324, 0.8672, 0.5324, 0.2328], down: [0.5113, 0.8363, 0.5113, 0.2245], hit: [0.4854, 0.8587, 0.4854, 0.2288] };
 const ddArt = {};
 let ddReady = null;
 function loadDandelionArt() {
@@ -11420,8 +11421,10 @@ const FG_AT = 0.64, FG_LOSE = 64;   // the frog no higher than this part of the 
 const FG_ART = { sit: 'frog-sit.webp', jump: 'frog-jump.webp', land: 'frog-land.webp', fall: 'frog-fall.webp', joy: 'frog-joy.webp', sad: 'frog-sad.webp' };
 // each frog picture: where it sits (the middle between its feet, its soles), as parts of the picture; all of them at one
 // scale, sitting FG_TALL px from the top of its eyes to its soles
-let FG_POSE = { sit: [0.5, 0.894], jump: [0.5, 0.6507], land: [0.5, 0.8508], fall: [0.5, 0.6507] };
-let FG_TALL = 208;   // (the stand-ins: drawn by fgFrog at 4x, 52 a size unit)
+// The user's frog (2026-12-17, its leaf hat on): sit, jump (the point where it would sit: its eyes as high over it as
+// sitting), land (squashed), fall (its eyes so too), joy, sad; FG_TALL: as wide on its stone as the stand-in was
+let FG_POSE = { sit: [0.5305, 0.9892], jump: [0.49, 0.804], land: [0.5069, 0.9884], fall: [0.52, 0.915] };
+let FG_TALL = 250;   // (the stand-ins: 208, drawn by fgFrog at 4x, 52 a size unit)
 const fgArt = {};
 let fgReady = null;
 function loadFrogArt() {
@@ -11883,7 +11886,7 @@ const OF_ROLE = {
 const OF_END_BAD = { acorn: 'p04', stairs: 'p08', owlpost: 'p04' };
 // how tall a skin is drawn against each game's animal (at the same height its hat would leave it looking small); the
 // acorn game's comes from its basket (its rim where the squirrel's is), the caterpillar's head: OF_CP_FACE
-const OF_SIZE = { stairs: 1.15, merge: 1.15, pebble: 1.15, mushroom: 1, owlpost: 1.15, beaver: 1.35, hedgehog: 1.15, cups: 1.1, frog: 1.25 };
+const OF_SIZE = { stairs: 1.15, merge: 1.15, pebble: 1.15, mushroom: 1, owlpost: 1.15, beaver: 1.35, hedgehog: 1.15, cups: 1.1, frog: 1.45 };   // (frog: as tall as the frog with its leaf hat)
 // each skin against the wizard (OF_SIZE was set by it): the others have no tall hat, so at one height their faces and
 // bodies come out bigger; measured by face and body on pose 1, then looked at in every game
 const OF_TALL = { wizard: 1, knight: 0.92, fairy: 0.86, dragon: 0.86, prince: 0.9 };
