@@ -11540,6 +11540,8 @@ function fgGeo() {
 }
 const fgX = (g, lane) => g.bank + g.lw * (lane + 0.5);
 const fgY = (g, i) => g.at - i * g.row + FG.cam;   // a row's place on screen
+// where the frog is up and down (the arc not counted): its row's place, or on a hop, that far between the two rows
+const fgFrogY = g => FG.hop ? fgY(g, FG.hop.from) + (fgY(g, FG.hop.to) - fgY(g, FG.hop.from)) * Math.min(1, FG.hop.t / FG_HOP) : fgY(g, FG.at);
 const fgFlow = g => (FG_R0 + (FG_R1 - FG_R0) * Math.min(1, FG.t / FG_RAMP)) * g.row;   // px a second
 function fgResize() {
   const r = fgcv.getBoundingClientRect();
@@ -11655,7 +11657,9 @@ function fgUpdate(dt) {
         if (FG.n % 10 === 0) gsfx('fgCroak', 1, 'pick'); else gsfx('fgLand', 1, 'land');
       }
     }
-    const fy = fgY(g, FG.at); if (fy < g.at) FG.cam += g.at - fy;   // ahead of the stream: the view keeps up
+    // ahead of the stream: the view keeps up, with the hop as it goes (the frog stays at its height and the stream slides
+    // down under it a row; before 2026-12-17 the view caught up only on landing, the whole screen dropping a row at once)
+    const fy = fgFrogY(g); if (fy < g.at) FG.cam += g.at - fy;
     while (FG.rows.length < FG.at + 14) fgRow();
     if (!FG.hop && fgY(g, FG.at) > g.lose) fgFall();
   } else if (FG.st === 'dying') {
@@ -11803,7 +11807,7 @@ function fgDraw(now) {
     fgFrogAt(c, g, P, x, y, 'fall', now); c.restore(); c.globalAlpha = 1;
   } else if (FG.hop) {
     const k = Math.min(1, FG.hop.t / FG_HOP), a = FG.rows[FG.hop.from], b = FG.rows[FG.hop.to];
-    const x = fgX(g, a.lane) + (fgX(g, b.lane) - fgX(g, a.lane)) * k, y = fgY(g, FG.hop.from) + (fgY(g, FG.hop.to) - fgY(g, FG.hop.from)) * k - 4 * s - Math.sin(k * Math.PI) * 30 * s;
+    const x = fgX(g, a.lane) + (fgX(g, b.lane) - fgX(g, a.lane)) * k, y = fgFrogY(g) - 4 * s - Math.sin(k * Math.PI) * 30 * s;
     fgFrogAt(c, g, P, x, y, 'jump', now);
   } else {
     const land = FG.st === 'play' && FG.phase === 'run' && FG.landAt >= 0 && FG.t - FG.landAt < 0.09;   // squashed for a moment on landing
