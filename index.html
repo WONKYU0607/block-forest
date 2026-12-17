@@ -5578,7 +5578,7 @@ const heroCost = L => Math.round((20 + L * 380 / (HERO_MAX - 1)) / 10) * 10;
 const ATT_COINS = 1000, MIS_COINS = 100, MIS_N = 3 + HERO_LIST.length, MIS_ALL_GOLD = 3, MIS_ALL_COINS = 1000;
 const MIS_V = 3;   // the list's make-up (1: five missions, two scores; 2: every game's score, 12 games; 3: 14 games)
 // the score a "score" mission asks for, game by game (the block game's: on 16 wide only)
-const MIS_SCORE = { block: 50000, acorn: 50000, stairs: 10000, merge: 30000, pebble: 30000, mushroom: 30000, owlpost: 100000, chameleon: 7000, beaver: 15000, hedgehog: 70000, caterpillar: 1000000, cups: 10000, dandelion: 3000, frog: 15000 };
+const MIS_SCORE = { block: 50000, acorn: 50000, stairs: 10000, merge: 30000, pebble: 30000, mushroom: 30000, owlpost: 100000, chameleon: 7000, beaver: 15000, hedgehog: 70000, caterpillar: 1000000, cups: 10000, dandelion: 5000, frog: 15000 };   // (the dandelion's 3000 made 5000 with its grains, 2026-12-18: a log 100 and its 7 grains up to 70)
 let WAL = { coins: 0, daily: {}, heroes: {} }, walOwner = null, walDirty = false, walT = 0;
 (function walletLoad() {
   try {
