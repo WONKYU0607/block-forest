@@ -1134,7 +1134,7 @@ html[lang="en"] #shop .sk-name { padding-top: 0.14em; font-size: calc(var(--k) *
 @keyframes tutBlink { 50% { opacity: 0.55; } }
 .tut-hand { position: absolute; left: 0; top: 0; width: 54px; height: 63px; pointer-events: none; transform-origin: 19.6px 3.4px; filter: drop-shadow(0 4px 0 rgba(20, 10, 0, 0.35)); will-change: transform; }
 .tut-hand svg { width: 100%; height: 100%; display: block; }
-.tut-ring { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 3px rgba(43, 26, 14, 0.5); pointer-events: none; opacity: 0; }
+.tut-ring { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -34px 0 0 -34px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 3px rgba(43, 26, 14, 0.5); pointer-events: none; opacity: 0; }
 .tut-prog { position: absolute; left: 0; top: 0; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; pointer-events: none; opacity: 0;
   background: conic-gradient(#ffd23f calc(var(--p, 0) * 1turn), rgba(255, 255, 255, 0.25) 0); -webkit-mask: radial-gradient(circle, transparent 19px, #000 20px); mask: radial-gradient(circle, transparent 19px, #000 20px); }
 .tut-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -4501,7 +4501,7 @@ $('#btn-rki-close').addEventListener('click', () => { sfx('pick'); rkLeave(); })
    The pictures are stand-ins drawn here until the drawn ones come (the bomb and the drill have theirs). ---------- */
 const ITEM_COST = 200, ITEM_COST_HI = 300;
 // the strong one of a game's two (the acorn game's and the caterpillar's magnet, the stairs' and the owl post's boost): 300
-const ITEM_HI = ['bomb', 'magnet', 'boost', 'hammer', 'rows', 'basket'];
+const ITEM_HI = ['bomb', 'magnet', 'boost', 'hammer', 'rows', 'basket', 'ddboost', 'fgstar'];
 const itemCost = id => (ITEM_HI.includes(id) ? ITEM_COST_HI : ITEM_COST);
 const pickCost = ids => [...ids].reduce((s, id) => s + itemCost(id), 0);
 // debugging: coins and hearts without end (nothing is spent, nothing is short; the chips show ∞). false before release
@@ -4510,15 +4510,15 @@ const FREE_COINS = false;
 const HEART_MAX = 5, HEART_MS = 10 * 60 * 1000;
 const coinsOK = n => FREE_COINS || WAL.coins >= n;
 const ITEMS_OF = { block: ['bomb', 'drill'], acorn: ['shield', 'magnet'], stairs: ['wing', 'boost'], merge: ['hammer', 'shake'], pebble: ['fire', 'rows'],
-  mushroom: ['basket', 'time'], owlpost: ['hourglass', 'boost'], chameleon: ['glass'], beaver: ['tape'], hedgehog: ['guard'], caterpillar: ['magnet', 'speed'], cups: ['xray'], dandelion: ['guard'], frog: ['wing'] };
-const ITEM_WAIT = ['shield', 'wing', 'guard'];   // on from the start, used up when their moment comes
-const ITEM_FILE = Object.fromEntries(['bomb', 'drill', 'shield', 'magnet', 'wing', 'boost', 'hammer', 'shake', 'fire', 'rows', 'basket', 'time', 'hourglass', 'glass', 'tape', 'speed', 'xray']
+  mushroom: ['basket', 'time'], owlpost: ['hourglass', 'boost'], chameleon: ['glass'], beaver: ['tape'], hedgehog: ['guard'], caterpillar: ['magnet', 'speed'], cups: ['xray'], dandelion: ['ddwing', 'ddboost'], frog: ['fgring', 'fgstar'] };
+const ITEM_WAIT = ['shield', 'wing', 'guard', 'ddwing', 'fgring'];   // on from the start, used up when their moment comes
+const ITEM_FILE = Object.fromEntries(['bomb', 'drill', 'shield', 'magnet', 'wing', 'boost', 'hammer', 'shake', 'fire', 'rows', 'basket', 'time', 'hourglass', 'glass', 'tape', 'speed', 'xray', 'ddboost', 'ddwing', 'fgstar', 'fgring']
   .map(k => [k, `item-${k}.webp`]));   // the pictures (the hedgehog's guard: the shield's)
 const itemPic = id => ITEM_FILE[id === 'guard' ? 'shield' : id];
 const ITEM_TXT = {
   ko: {
     name: { bomb: '폭탄', drill: '드릴', shield: '방패', magnet: '자석', wing: '날개', boost: '부스터', hammer: '망치', shake: '흔들기', fire: '불 조약돌', rows: '3줄 지우기',
-      basket: '빈 바구니', time: '시간 +10초', hourglass: '모래시계', glass: '돋보기', tape: '줄자', guard: '보호막', speed: '스피드 업', xray: '투시경' },
+      basket: '빈 바구니', time: '시간 +10초', hourglass: '모래시계', glass: '돋보기', tape: '줄자', guard: '보호막', speed: '스피드 업', xray: '투시경', ddboost: '부스터', ddwing: '날개', fgstar: '무적', fgring: '구명 튜브' },
     desc: { 'block.bomb': '판의 한 곳을 골라 5×5 칸을 터뜨려요', 'block.drill': '세로줄 하나를 골라 통째로 지워요',
       'acorn.shield': '돌에 처음 맞을 때 하트를 지켜 줘요', 'acorn.magnet': '10초 동안 모든 도토리를 끌어당겨요',
       'stairs.wing': '헛디딤을 한 번 봐줘요', 'stairs.boost': '10초 동안 2배 빠르기로 알아서 올라가요',
@@ -4528,13 +4528,14 @@ const ITEM_TXT = {
       'owlpost.hourglass': '시작할 때 제한 시간이 10초 늘어나요', 'owlpost.boost': '10초 동안 아무 데나 눌러도 알맞은 동물에게 가요', 'chameleon.glass': '다른 잎이 있는 구역을 알려줘요',
       'beaver.tape': '다음 다리 5개는 딱 맞는 길이에 표시선이 떠요', 'hedgehog.guard': '가시에 부딪혀도 한 번 봐줘요',
       'caterpillar.magnet': '30초 동안 주변 잎을 끌어당겨요', 'caterpillar.speed': '15초 동안 1.5배 빨라져요', 'cups.xray': '섞은 뒤 도토리가 든 컵이 잠깐 빛나요',
-      'dandelion.guard': '통나무나 땅에 부딪혀도 한 번 봐줘요', 'frog.wing': '버튼을 잘못 눌러도 한 번 봐줘요' },
+      'dandelion.ddboost': '15초 동안 3배 빠르기로 알아서 날아가요', 'dandelion.ddwing': '떨어져도 한 번 날개를 달고 다시 올라가요',
+      'frog.fgstar': '15초 동안 어느 버튼을 눌러도 건너가요', 'frog.fgring': '버튼을 잘못 눌러도 한 번 봐줘요' },
     title: '아이템',
     stuck: '놓을 곳이 없어요', stuckSub: '아이템으로 자리를 만들어요', giveUp: '끝내기',
   },
   en: {
     name: { bomb: 'Bomb', drill: 'Drill', shield: 'Shield', magnet: 'Magnet', wing: 'Wings', boost: 'Booster', hammer: 'Hammer', shake: 'Shake', fire: 'Fire Pebbles', rows: 'Clear 3 Rows',
-      basket: 'Extra Basket', time: '+10 Seconds', hourglass: 'Hourglass', glass: 'Magnifier', tape: 'Tape Measure', guard: 'Guard', speed: 'Speed Up', xray: 'X-Ray Goggles' },
+      basket: 'Extra Basket', time: '+10 Seconds', hourglass: 'Hourglass', glass: 'Magnifier', tape: 'Tape Measure', guard: 'Guard', speed: 'Speed Up', xray: 'X-Ray Goggles', ddboost: 'Booster', ddwing: 'Wings', fgstar: 'Invincible', fgring: 'Swim Ring' },
     desc: { 'block.bomb': 'Pick a spot: breaks a 5x5 square', 'block.drill': 'Pick a column: clears all of it',
       'acorn.shield': 'Saves a heart the first time a stone hits', 'acorn.magnet': 'Pulls in every acorn for 10 seconds',
       'stairs.wing': 'Saves you from one misstep', 'stairs.boost': 'Climbs by itself at double speed for 10 seconds',
@@ -4544,7 +4545,8 @@ const ITEM_TXT = {
       'owlpost.hourglass': 'Starts with 10 more seconds on the clock', 'owlpost.boost': 'For 10 seconds any tap sends it to the right friend', 'chameleon.glass': 'Shows the part where the odd leaf is',
       'beaver.tape': 'Marks the exact length for the next 5 logs', 'hedgehog.guard': 'Saves you once from hitting a quill',
       'caterpillar.magnet': 'Pulls in nearby leaves for 30 seconds', 'caterpillar.speed': '1.5x speed for 15 seconds', 'cups.xray': 'After a shuffle the cup with the acorn glows',
-      'dandelion.guard': 'Saves you once from a log or the ground', 'frog.wing': 'Forgives one wrong button' },
+      'dandelion.ddboost': 'Flies by itself at triple speed for 15 seconds', 'dandelion.ddwing': 'Wings lift you back up once after a fall',
+      'frog.fgstar': 'For 15 seconds any button hops you on', 'frog.fgring': 'Forgives one wrong button' },
     title: 'Items',
     stuck: 'No room left', stuckSub: 'Use an item to make room', giveUp: 'End game',
   },
@@ -4860,6 +4862,15 @@ ITEM_USE.caterpillar = {
 };
 // the cups: the x-ray goggles, once the shuffle is over (the acorn's cup glows for 1.5 s)
 ITEM_USE.cups = { xray: () => CU.st === 'play' && CU.ph === 'pick' && itemTake('cups', 'xray') && (CU.xray = 1.5, gsfx('cuRight', 1, 'pick'), true) };
+// the dandelion: the booster runs 15 s, three times the speed, flying by itself through the gaps (then safe a moment,
+// blinking); the wings wait for a fall (ddCrash)
+ITEM_USE.dandelion = { ddboost: () => {
+  if (DD.st !== 'play' || DD.phase !== 'run' || DD.rise || !itemStart('dandelion', 'ddboost', DD_BOOST_S)) return false;
+  DD.bt = 0; DD.b0 = DD.y; gsfx('stGo', 1, 'missionNew'); buzz(30); return true;
+} };
+ITEM_END.dandelion = { ddboost: () => { DD.prot = DD_PROT; DD.vy = 0; } };
+// the frog: the star runs 15 s, any button the right one (the swim ring waits for a wrong one: fgTap)
+ITEM_USE.frog = { fgstar: () => FG.st === 'play' && FG.phase === 'run' && itemStart('frog', 'fgstar', 15) && (gsfx('stGo', 1, 'missionNew'), buzz(25), true) };
 // fruit merge: the hammer aims first (a tap on its button again puts it back), the shake goes at once
 ITEM_USE.merge = {
   hammer: () => { if (FM.st !== 'play') return false; if (IT.st.hammer === 'aim') { IT.st.hammer = 'ready'; return true; } if (!FM.fruits.length) return false; IT.st.hammer = 'aim'; sfx('pick'); return true; },
@@ -11048,7 +11059,13 @@ const DD_V0 = 165, DD_V1 = 290, DD_RAMP = 120;   // the way's speed (px/s) at th
 const DD_GAP0 = 280, DD_GAP1 = 225;   // a gap's height at the start, after the ramp (the mouse and its puff take 115, a tap lifts it 65)
 const DD_SWING0 = 150, DD_SWING1 = 230;   // how far a gap's middle may be from the last one's
 const DD_SPACE = 245, DD_LOGW = 66;   // from one log to the next; a log's width
-const DD_PROT = 1.4;   // s the guard (or going on) lets it through logs, blinking
+const DD_PROT = 1.4;   // s after the booster or the wings (or going on) it goes through logs, blinking
+const DD_BOOST = 3, DD_BOOST_S = 15;   // the booster: three times the speed, for 15 s, flying by itself
+// the wings (2026-12-17): on a fall (a log or the ground) the way stops, wings come out on the mouse's back and it rises
+// (or comes down) to the next gap's middle, hovers, then goes on (safe a moment, blinking) as the wings fold away. The
+// wing: the item icon's right wing (forest-src/items/cut_wing.py), its root where the two meet, turned over for the left
+const DD_WING_UP = 0.85, DD_WING_HOLD = 0.35, DD_WING_OUT = 0.3;   // s rising, hovering, folding away
+const DD_WING_H = 70, DD_WING_ROOT = [0.16, 0.84], DD_WING_AT = [8, -2], DD_WING_TURN = 0.15;   // its height (px at a 390 screen); its root in it; where on the mouse (from its body's middle)
 // what hits: the mouse's body and its puff's middle (the fluff round it passes), circles about the body's middle (at a 390
 // screen): the same whoever flies (the skins are drawn over it)
 const DD_HIT = { r: 16, py: -86, pr: 13, foot: 18 };
@@ -11075,7 +11092,7 @@ function loadDandelionArt() {
 // ground, layers going by slower the further off; a log's bark, its cut end, a leaf; a seed drifting. Until they are in
 // (or if they cannot be had) the scene drawn in code as before
 const DD_SCENE = { far: 'dd-far.webp', clouds: 'dd-clouds.webp', hills: 'dd-hills.webp', trees: 'dd-trees.webp', ground: 'dd-ground.webp',
-  bark: 'dd-bark.webp', cap: 'dd-cap.webp', leaf: 'dd-leaf.webp', seed: 'dd-seed.webp' };
+  bark: 'dd-bark.webp', cap: 'dd-cap.webp', leaf: 'dd-leaf.webp', seed: 'dd-seed.webp', wing: 'dd-wing.webp' };
 const ddSc = {};
 let ddScReady = null;
 function scenePics(names, store) {
@@ -11092,7 +11109,8 @@ function ddScene(g) {
   if (DD.sc && DD.sc.key === key) return DD.sc;
   const s = g.s, L = (n, w, h) => artPic(ddSc[n], w * s, h * s), lw = DD_LOGW * s;
   return (DD.sc = { key, far: L('far', 780, 230), clouds: L('clouds', 780, 250), hills: L('hills', 780, 210), trees: L('trees', 780, 190), ground: L('ground', 390, 124),
-    bark: artPic(ddSc.bark, lw, lw * 220 / 66), cap: artPic(ddSc.cap, lw * 80 / 66, lw * 28 / 66), leaf: L('leaf', 30, 18), seed: L('seed', 24, 30) });
+    bark: artPic(ddSc.bark, lw, lw * 220 / 66), cap: artPic(ddSc.cap, lw * 80 / 66, lw * 28 / 66), leaf: L('leaf', 30, 18), seed: L('seed', 24, 30),
+    wing: artPic(ddSc.wing, DD_WING_H * s * ddSc.wing.naturalWidth / ddSc.wing.naturalHeight, DD_WING_H * s) });
 }
 // a layer going by sideways, repeating, its top at y
 function ddTile(c, pic, off, y) {
@@ -11105,7 +11123,7 @@ function ddSeedPic(c, S, x, y, a, k, alpha) {
   c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a); c.drawImage(S.seed, -w / 2, -h * 0.34, w, h); c.restore();
 }
 const DD = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, y: 0, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: 0, prot: 0,
-  flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null };
+  bt: 0, b0: 0, rise: null, wingOut: 0, flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null };
 const ddcv = $('#dd-cv'), ddctx = ddcv.getContext('2d');
 function ddBest() { try { return parseInt(localStorage.getItem(DD_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
 // sizes on screen: s scales to a 390px screen; the ground's top; where the mouse flies across
@@ -11115,6 +11133,18 @@ function ddGeo() {
 }
 const ddRamp = () => Math.min(1, DD.t / DD_RAMP);
 const ddSpeed = g => (DD_V0 + (DD_V1 - DD_V0) * ddRamp()) * g.s;
+const ddBoosting = () => itemRun('dandelion', 'ddboost');
+const ddV = g => ddSpeed(g) * (ddBoosting() ? DD_BOOST : 1);   // the way's speed now (the booster's three times)
+// the booster's way, the body's height at the mouse: through each gap's middle (level across a log and a body's width
+// either side of it, straight from one log to the next)
+function ddPathY(g) {
+  const off = 40 * g.s, r = DD_HIT.r * g.s, x = g.hx, mid = l => (l.top + l.bot) / 2 + off;
+  let prev = null, next = null;
+  for (const l of DD.logs) { if (l.x + l.w + r < x) prev = l; else { next = l; break; } }
+  if (next && next.x - r <= x) return mid(next);
+  if (prev && next) { const ax = prev.x + prev.w + r, bx = next.x - r; return mid(prev) + (mid(next) - mid(prev)) * (x - ax) / Math.max(1, bx - ax); }
+  return next ? mid(next) : prev ? mid(prev) : g.ground * 0.48;
+}
 function ddResize() {
   const r = ddcv.getBoundingClientRect();
   DD.W = Math.max(1, Math.round(r.width)); DD.H = Math.max(1, Math.round(r.height));
@@ -11147,7 +11177,7 @@ function ddStart() {
   endBest('dandelion');
   const g = ddGeo();
   Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, y: g.ground * 0.48, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: ddBest(),
-    prot: 0, flapT: 9, lastMid: g.ground * 0.48, seeds: [], pops: [], end: 0 });
+    prot: 0, bt: 0, b0: 0, rise: null, wingOut: 0, flapT: 9, lastMid: g.ground * 0.48, seeds: [], pops: [], end: 0 });
   DD.amb = Array.from({ length: 16 }, () => ({ x: Math.random() * g.W, y: 40 * g.s + Math.random() * (g.ground - 80 * g.s), k: 0.6 + Math.random() * 0.6, ph: Math.random() * 6 }));
   for (let x = g.W + 110 * g.s; x < g.W * 2.6; x += DD_SPACE * g.s) ddLog(g, x);
   gsfx('stTick', 1, 'pick');   // the countdown's first tick
@@ -11156,7 +11186,7 @@ function ddStart() {
 }
 // a tap: the puff catches the air (a few seeds blow off it)
 function ddFlap() {
-  if (DD.st !== 'play' || DD.phase !== 'run') return;
+  if (DD.st !== 'play' || DD.phase !== 'run' || DD.rise || ddBoosting()) return;
   const g = ddGeo();
   DD.vy = DD_LIFT * g.s; DD.flapT = 0;
   for (let i = 0; i < 2; i++) DD.seeds.push({ x: g.hx - 4 * g.s + Math.random() * 10 * g.s, y: DD.y + DD_HIT.py * g.s + Math.random() * 12 * g.s, vx: (-40 - Math.random() * 50) * g.s, vy: (-30 - Math.random() * 40) * g.s, a: Math.random() * 6, t: 0 });
@@ -11171,10 +11201,14 @@ function ddHits(g, l) {
     return false;
   });
 }
-// hit: saved once by the guard (through the logs for a moment, up off the ground), else it falls
+// hit: saved once by the wings (it rises to the gap of the log it is at, or the next), else it falls
 function ddCrash(ground) {
   if (DD.prot > 0) { if (ground) DD.vy = DD_LIFT * ddGeo().s; return; }
-  if (itemTake('dandelion', 'guard')) { DD.prot = DD_PROT; if (ground) DD.vy = DD_LIFT * ddGeo().s; gsfx('stTheme', 1, 'missionNew'); buzz(25); return; }
+  if (itemTake('dandelion', 'ddwing')) {
+    const g = ddGeo(), L = DD.logs.find(l => l.x + l.w + DD_HIT.r * g.s > g.hx);
+    DD.rise = { t: 0, y0: DD.y, y1: L ? (L.top + L.bot) / 2 + 40 * g.s : g.ground * 0.48 }; DD.vy = 0;
+    gsfx('stTheme', 1, 'missionNew'); buzz(25); return;
+  }
   DD.st = 'dying'; DD.end = 1.0; DD.vy = ground ? 0 : -260 * ddGeo().s;
   gsfx('ddHit', 1, 'hit'); buzz(40);
 }
@@ -11198,7 +11232,7 @@ function ddRevive() {
   const g = ddGeo();
   DD.logs = DD.logs.filter(l => l.x > g.hx + 150 * g.s);
   const next = DD.logs[0];
-  Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, y: next ? (next.top + next.bot) / 2 + 40 * g.s : g.ground * 0.48, vy: 0, rot: 0, end: 0, prot: 0 });
+  Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, y: next ? (next.top + next.bot) / 2 + 40 * g.s : g.ground * 0.48, vy: 0, rot: 0, end: 0, prot: 0, rise: null, wingOut: 0 });
   gsfx('stTick', 1, 'pick');
   ddHud();
 }
@@ -11227,9 +11261,15 @@ function ddUpdate(dt) {
   }
   if (DD.phase === 'run') DD.goT += dt;
   DD.flapT += dt;
-  if (DD.st === 'play' && DD.phase === 'run') {
+  DD.wingOut = Math.max(0, DD.wingOut - dt);
+  if (DD.st === 'play' && DD.phase === 'run' && DD.rise) {   // the wings: the way stopped, up (or down) to the gap, a hover, then on
+    const R = DD.rise; R.t += dt;
+    const k = Math.min(1, R.t / DD_WING_UP), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    DD.y = R.y0 + (R.y1 - R.y0) * e; DD.vy = 0; DD.rot = Math.max(-0.18, Math.min(0.35, DD.rot * 0.85));
+    if (R.t >= DD_WING_UP + DD_WING_HOLD) { DD.rise = null; DD.wingOut = DD_WING_OUT; DD.prot = DD_PROT; }
+  } else if (DD.st === 'play' && DD.phase === 'run') {
     DD.t += dt; musicTempo(Math.floor(DD.t / 60)); itemTick('dandelion', dt); DD.prot = Math.max(0, DD.prot - dt);   // the tune a step faster every minute
-    const v = ddSpeed(g) * dt;
+    const v = ddV(g) * dt;
     DD.dist += v;
     const m = Math.floor(DD.dist / (DD_M * g.s));
     if (m > DD.m) { pstAdd('dandelion', m - DD.m); DD.m = m; }   // metres flown
@@ -11244,12 +11284,18 @@ function ddUpdate(dt) {
     const lastX = DD.logs.length ? DD.logs[DD.logs.length - 1].x : g.W;
     if (lastX < g.W + 40 * g.s) ddLog(g, lastX + DD_SPACE * g.s);
     DD.logs = DD.logs.filter(l => l.x > -120 * g.s);
-    DD.vy += DD_GRAV * g.s * dt; DD.y += DD.vy * dt;
-    const top = -DD_HIT.py * g.s * 0.55;   // not out over the top of the screen
-    if (DD.y < top) { DD.y = top; DD.vy = Math.max(0, DD.vy); }
-    DD.rot = Math.max(-0.18, Math.min(0.35, DD.vy / (1400 * g.s)));
-    if (DD.y + DD_HIT.foot * g.s > g.ground) { DD.y = g.ground - DD_HIT.foot * g.s; ddCrash(true); }
-    else if (DD.prot <= 0 && DD.logs.some(l => ddHits(g, l))) ddCrash(false);
+    if (ddBoosting()) {   // the booster: along its way through the gaps (eased onto it in 0.4 s), nothing hits
+      DD.bt += dt; const q = Math.min(1, DD.bt / 0.4), w = q * q * (3 - 2 * q), ny = DD.b0 + (ddPathY(g) - DD.b0) * w;
+      DD.vy = (ny - DD.y) / Math.max(dt, 1e-4); DD.y = ny;
+      DD.rot = Math.max(-0.18, Math.min(0.35, DD.vy / (2800 * g.s)));
+    } else {
+      DD.vy += DD_GRAV * g.s * dt; DD.y += DD.vy * dt;
+      const top = -DD_HIT.py * g.s * 0.55;   // not out over the top of the screen
+      if (DD.y < top) { DD.y = top; DD.vy = Math.max(0, DD.vy); }
+      DD.rot = Math.max(-0.18, Math.min(0.35, DD.vy / (1400 * g.s)));
+      if (DD.y + DD_HIT.foot * g.s > g.ground) { DD.y = g.ground - DD_HIT.foot * g.s; ddCrash(true); }
+      else if (DD.prot <= 0 && DD.logs.some(l => ddHits(g, l))) ddCrash(false);
+    }
   } else if (DD.st === 'play') {   // the countdown: it hovers
     DD.vy = 0; DD.rot = 0;
   } else if (DD.st === 'dying') {   // down to the ground, turning over
@@ -11257,7 +11303,7 @@ function ddUpdate(dt) {
     DD.end -= dt;
     if (DD.end <= 0) { DD.end = 0; gsfx('ddLand', 1, 'land'); ddGameOver(); }
   }
-  for (const s of DD.seeds) { s.t += dt; s.x += s.vx * dt - (DD.st === 'play' && DD.phase === 'run' ? ddSpeed(g) * dt * 0.3 : 0); s.y += s.vy * dt; s.vy += 10 * g.s * dt; s.a += dt * 2; }
+  for (const s of DD.seeds) { s.t += dt; s.x += s.vx * dt - (DD.st === 'play' && DD.phase === 'run' && !DD.rise ? ddV(g) * dt * 0.3 : 0); s.y += s.vy * dt; s.vy += 10 * g.s * dt; s.a += dt * 2; }
   DD.seeds = DD.seeds.filter(s => s.t < 2.5);
   for (const p of DD.pops) p.t += dt;
   DD.pops = DD.pops.filter(p => p.t < p.life);
@@ -11423,6 +11469,20 @@ function ddGround(c, g) {
   c.fillStyle = '#4e9a2e';
   for (let x = -(sc % (22 * s)); x < g.W; x += 22 * s) { c.beginPath(); c.moveTo(x, g.ground + 2 * s); c.lineTo(x + 6 * s, g.ground - 9 * s); c.lineTo(x + 11 * s, g.ground + 2 * s); c.fill(); }
 }
+// the wings on the mouse's back (at its body's middle, turned with it), t s after they came out: out in 0.18 s with a
+// little overshoot, beating 4.5 times a second (quicker while rising), folding away over DD_WING_OUT at the end
+function ddWings(c, pic, s, t) {
+  const w = pic.width / dpr, h = pic.height / dpr, end = DD_WING_UP + DD_WING_HOLD;
+  const p = Math.min(1, t / 0.18), grow = t < 0.18 ? 1 - Math.pow(1 - p, 3) * (1 - 1.7 * Math.sin(p * Math.PI) * 0.12) : 1;
+  const k = t > end ? Math.max(0, 1 - (t - end) / DD_WING_OUT) : grow;
+  if (k <= 0) return;
+  const beat = Math.sin(t * Math.PI * 2 * (t < DD_WING_UP ? 5.5 : 4.5)) * 0.32;
+  for (const side of [-1, 1]) {
+    c.save(); c.translate(side * DD_WING_AT[0] * s, DD_WING_AT[1] * s); c.scale(side * k, k); c.rotate(DD_WING_TURN - beat);
+    c.globalAlpha = Math.min(1, k * 1.4);
+    c.drawImage(pic, -DD_WING_ROOT[0] * w, -DD_WING_ROOT[1] * h, w, h); c.restore();
+  }
+}
 // the mouse's pictures at their size on screen (the body's middle to the puff's middle DD_HIT.py), made again when the screen changes
 function ddPics() {
   const g = ddGeo(), key = [DD.W, DD.H, dpr, Object.keys(ddArt).length].join('|');
@@ -11439,10 +11499,12 @@ function ddDraw(now) {
   ddGround(c, g);
   const SC = ddScene(g);
   for (const sd of DD.seeds) { if (SC) ddSeedPic(c, SC, sd.x, sd.y, sd.a, 0.7, Math.max(0, 1 - sd.t / 2.5)); else ddSeed(c, sd.x, sd.y, sd.a, 10 * s, Math.max(0, 1 - sd.t / 2.5)); }
-  // the mouse: hovering in the countdown, tilting with its speed, blinking while the guard lets it through
-  const pose = DD.st === 'dying' || DD.st === 'over' ? 'hit' : DD.vy < 0 ? 'up' : 'down', bob = DD.phase === 'count' && DD.st === 'play' ? Math.sin(now / 260) * 6 * s : 0;
+  // the mouse: hovering in the countdown, tilting with its speed, blinking while safe (after the booster or the wings),
+  // its wings out behind it while they lift it (and folding away after)
+  const pose = DD.st === 'dying' || DD.st === 'over' ? 'hit' : DD.vy < 0 || DD.rise || ddBoosting() ? 'up' : 'down', bob = DD.phase === 'count' && DD.st === 'play' ? Math.sin(now / 260) * 6 * s : 0;
   if (!(DD.prot > 0 && Math.floor(DD.prot * 10) % 2)) {
     c.save(); c.translate(g.hx, DD.y + bob); c.rotate(DD.rot);
+    if (SC && (DD.rise || DD.wingOut > 0)) ddWings(c, SC.wing, s, DD.rise ? DD.rise.t : DD_WING_UP + DD_WING_HOLD + DD_WING_OUT - DD.wingOut);
     const pic = P[pose];
     if (pic) { const w = pic.width / dpr, h = pic.height / dpr, a = DD_POSE[pose]; c.drawImage(pic, -a[0] * w, -a[1] * h, w, h); }
     else ddMouse(c, s, pose, now / 1000);
@@ -11594,8 +11656,9 @@ function fgStart() {
 function fgTap(lane) {
   if (FG.st !== 'play' || FG.phase !== 'run' || FG.hop || lane < 0 || lane >= FG_LANES) return;
   const next = FG.rows[FG.at + 1];
+  if (itemRun('frog', 'fgstar')) lane = next.lane;   // the star: any button, the right stone
   if (next.lane === lane) { FG.hop = { from: FG.at, to: FG.at + 1, t: 0 }; gsfx('fgHop', 1, 'move'); return; }
-  if (itemTake('frog', 'wing')) { FG.shake = 0.35; gsfx('stTheme', 1, 'missionNew'); buzz(25); return; }   // saved: it stays on its stone
+  if (itemTake('frog', 'fgring')) { FG.shake = 0.35; gsfx('stTheme', 1, 'missionNew'); buzz(25); return; }   // saved: it stays on its stone
   fgFall(lane);
 }
 // into the water: where it jumped (a wrong lane, halfway to the next row) or where it sat (carried off the bottom)
