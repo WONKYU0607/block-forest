@@ -3203,8 +3203,8 @@ const MUSIC = {
   hedgehog: [{ url: 'bgm-hedgehog.mp3', loop: [13230, 1525230] }],
   caterpillar: [{ url: 'bgm-caterpillar.mp3', loop: [13230, 1641538] }],
   cups: [{ url: 'bgm-cups.mp3', loop: [13230, 1853926] }],
-  dandelion: [1, 2, 3, 4].map(k => ({ url: `bgm-dandelion-${k}.mp3`, loop: [13230, 13230] })),
-  frog: [1, 2, 3, 4].map(k => ({ url: `bgm-frog-${k}.mp3`, loop: [13230, 13230] })),
+  dandelion: [[1, 1473092], [2, 1316678], [3, 1181120], [4, 1055989]].map(([k, e]) => ({ url: `bgm-dandelion-${k}.mp3`, loop: [13230, e] })),
+  frog: [[1, 1296139], [2, 1158685], [3, 1039557], [4, 929594]].map(([k, e]) => ({ url: `bgm-frog-${k}.mp3`, loop: [13230, e] })),
 };
 const MUSIC_VOL = 0.45;
 SND.track = 'main'; SND.lvl = 0; SND.bufs = {}; SND.loads = {}; SND.posOf = {};
