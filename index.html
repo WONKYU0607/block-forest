@@ -942,6 +942,8 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
 .it-ck::after { content: ''; position: absolute; left: 5.5px; top: 2px; width: 5px; height: 9px; border: solid #fff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .it-chip.on .it-ck { display: block; }
 .it-note { margin: 0; min-height: 1.25em; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 12.5px; line-height: 1.25; color: #7a5a3a; text-align: center; }
+.miss-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 40, 40, 0) 52%, rgba(255, 34, 34, 0.26) 76%, rgba(225, 0, 0, 0.58) 100%), rgba(255, 0, 0, 0.05); }
 .itemdock { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
 .itemdock[hidden] { display: none; }
 .it-btn { position: relative; width: 54px; height: 54px; padding: 0; display: grid; place-items: center; box-sizing: border-box; border: 3px solid var(--ol); border-radius: 50%;
@@ -3315,7 +3317,7 @@ function musicStop() {
 // in two files (sfx.mp3; the dandelion's and the frog's in sfx2.mp3, made later: the first file left as it was). SFX_AT:
 // where each one sits, [start, length] in seconds, and 1 for the second file (forest-src/sound/make_sfx2.py)
 const SFX_URL = 'sfx.mp3', SFX2_URL = 'sfx2.mp3';
-const SFX_AT = { pick: [0.12, 0.2895], move: [0.5295, 0.12], back: [0.7695, 0.45], land: [1.3395, 0.4], rise: [1.8595, 0.3], line: [2.2795, 1.0], burst: [3.3995, 0.6999], combo: [4.2193, 0.8], fever: [5.1393, 1.6], feverEnd: [6.8593, 0.8], missionNew: [7.7793, 0.7], mission: [8.5993, 1.3], missionFail: [10.0193, 0.65], stage: [10.7893, 1.4], rot: [12.3093, 0.3], bomb: [12.7293, 1.1], bolt: [13.9493, 0.4], over: [14.4693, 2.4], catch: [16.9893, 0.3999], catchGold: [17.5092, 0.9], catchCube: [18.5292, 0.45], heart: [19.0992, 0.8], hit: [20.0192, 0.45], acCatch: [20.5892, 0.304], acGold: [21.0132, 1.0], acCube: [22.1332, 0.45], acHeart: [22.7032, 0.95], acHit: [23.7732, 0.45], acCombo: [24.3432, 0.6], acOver: [25.0632, 1.8], acBest: [26.9832, 1.5997], stHop: [28.7029, 0.1999], stTurn: [29.0228, 0.1388], stTick: [29.2816, 0.22], stGo: [29.6216, 0.9], stFall: [30.6416, 1.0], stTheme: [31.7616, 1.3], stOver: [33.1816, 2.4], stBest: [35.7016, 1.8], fmDrop: [37.6216, 0.2677], fmPop: [38.0093, 0.3862], fmBig: [38.5155, 1.0], fmMelon: [39.6355, 1.9], fmOver: [41.6555, 2.2], fmBest: [43.9755, 1.5022], pbThrow: [45.5977, 0.0851], pbHit: [45.8027, 0.2123], pbBreak: [46.1351, 0.2323], pbPlus: [46.4873, 0.7], pbShift: [47.3073, 0.45], pbOver: [47.8773, 2.2], pbBest: [50.1973, 1.7], msPick: [52.0173, 0.238], msDrop: [52.3754, 0.3], msWrong: [52.7954, 0.4], msDone: [53.3154, 0.8], msClear: [54.2354, 1.3], msTick: [55.6554, 0.1012], msOver: [55.8765, 2.0], msBest: [57.9965, 1.5993], opSend: [59.7158, 0.1577], opRight: [59.9935, 0.7], opWrong: [60.8135, 0.5], opShuffle: [61.4335, 0.6], opOver: [62.1535, 2.2], opBest: [64.4735, 1.7], cmFind: [66.2934, 0.75], cmWrong: [67.1634, 0.26], cmOver: [67.5434, 2.1], cmBest: [69.7634, 1.5344], bvLay: [71.4178, 0.2998], bvLand: [71.8376, 0.35], bvStep: [72.3076, 0.6], bvPerfect: [73.0276, 0.9], bvFall: [74.0476, 0.5], bvSplash: [74.6676, 0.6393], bvBest: [75.4269, 1.7], hhThrow: [77.2468, 0.1293], hhStick: [77.4962, 0.2999], hhBerry: [77.9161, 0.5], hhClear: [78.536, 1.2], hhFail: [79.856, 1.6], hhBest: [81.576, 1.5329], cpEat: [83.2289, 0.25], cpBump: [83.5989, 0.2], cpGulp: [83.9189, 0.9], cpOver: [84.9389, 2.2], cpBest: [87.2589, 1.7], cuSwap: [89.0789, 0.1592], cuRight: [89.3581, 0.9], cuWrong: [90.3781, 0.8], cuOver: [91.2981, 2.1], cuBest: [93.5181, 1.7] , ddFlap: [0.12, 0.3, 1], ddPass: [0.54, 0.7, 1], ddHit: [1.36, 1.0, 1], ddLand: [2.48, 0.5, 1], ddOver: [3.1, 2.4, 1], ddBest: [5.62, 2.0, 1], fgHop: [7.74, 0.3, 1], fgLand: [8.16, 0.2, 1], fgCroak: [8.48, 0.55, 1], fgSplash: [9.15, 0.7, 1], fgOver: [9.97, 2.4, 1], fgBest: [12.49, 2.0, 1] };
+const SFX_AT = { pick: [0.12, 0.2895], move: [0.5295, 0.12], back: [0.7695, 0.45], land: [1.3395, 0.4], rise: [1.8595, 0.3], line: [2.2795, 1.0], burst: [3.3995, 0.6999], combo: [4.2193, 0.8], fever: [5.1393, 1.6], feverEnd: [6.8593, 0.8], missionNew: [7.7793, 0.7], mission: [8.5993, 1.3], missionFail: [10.0193, 0.65], stage: [10.7893, 1.4], rot: [12.3093, 0.3], bomb: [12.7293, 1.1], bolt: [13.9493, 0.4], over: [14.4693, 2.4], catch: [16.9893, 0.3999], catchGold: [17.5092, 0.9], catchCube: [18.5292, 0.45], heart: [19.0992, 0.8], hit: [20.0192, 0.45], acCatch: [20.5892, 0.304], acGold: [21.0132, 1.0], acCube: [22.1332, 0.45], acHeart: [22.7032, 0.95], acHit: [23.7732, 0.45], acCombo: [24.3432, 0.6], acOver: [25.0632, 1.8], acBest: [26.9832, 1.5997], stHop: [28.7029, 0.1999], stTurn: [29.0228, 0.1388], stTick: [29.2816, 0.22], stGo: [29.6216, 0.9], stFall: [30.6416, 1.0], stTheme: [31.7616, 1.3], stOver: [33.1816, 2.4], stBest: [35.7016, 1.8], fmDrop: [37.6216, 0.2677], fmPop: [38.0093, 0.3862], fmBig: [38.5155, 1.0], fmMelon: [39.6355, 1.9], fmOver: [41.6555, 2.2], fmBest: [43.9755, 1.5022], pbThrow: [45.5977, 0.0851], pbHit: [45.8027, 0.2123], pbBreak: [46.1351, 0.2323], pbPlus: [46.4873, 0.7], pbShift: [47.3073, 0.45], pbOver: [47.8773, 2.2], pbBest: [50.1973, 1.7], msPick: [52.0173, 0.238], msDrop: [52.3754, 0.3], msWrong: [52.7954, 0.4], msDone: [53.3154, 0.8], msClear: [54.2354, 1.3], msTick: [55.6554, 0.1012], msOver: [55.8765, 2.0], msBest: [57.9965, 1.5993], opSend: [59.7158, 0.1577], opRight: [59.9935, 0.7], opWrong: [60.8135, 0.5], opShuffle: [61.4335, 0.6], opOver: [62.1535, 2.2], opBest: [64.4735, 1.7], cmFind: [66.2934, 0.75], cmWrong: [67.1634, 0.26], cmOver: [67.5434, 2.1], cmBest: [69.7634, 1.5344], bvLay: [71.4178, 0.2998], bvLand: [71.8376, 0.35], bvStep: [72.3076, 0.6], bvPerfect: [73.0276, 0.9], bvFall: [74.0476, 0.5], bvSplash: [74.6676, 0.6393], bvBest: [75.4269, 1.7], hhThrow: [77.2468, 0.1293], hhStick: [77.4962, 0.2999], hhBerry: [77.9161, 0.5], hhClear: [78.536, 1.2], hhFail: [79.856, 1.6], hhBest: [81.576, 1.5329], cpEat: [83.2289, 0.25], cpBump: [83.5989, 0.2], cpGulp: [83.9189, 0.9], cpOver: [84.9389, 2.2], cpBest: [87.2589, 1.7], cuSwap: [89.0789, 0.1592], cuRight: [89.3581, 0.9], cuWrong: [90.3781, 0.8], cuOver: [91.2981, 2.1], cuBest: [93.5181, 1.7] , ddFlap: [0.12, 0.3, 1], ddPass: [0.54, 0.7, 1], ddHit: [1.36, 1.0, 1], ddLand: [2.48, 0.5, 1], ddOver: [3.1, 2.4, 1], ddBest: [5.62, 2.0, 1], fgHop: [7.74, 0.3, 1], fgLand: [8.16, 0.2, 1], fgCroak: [8.48, 0.55, 1], fgSplash: [9.15, 0.7, 1], fgOver: [9.97, 2.4, 1], fgBest: [12.49, 2.0, 1], ddGrain: [14.61, 0.22, 1] };
 const SFXB = { url: SFX_URL, bytes: null, buf: null, fetching: false, decoding: false }, SFXB2 = { url: SFX2_URL, bytes: null, buf: null, fetching: false, decoding: false };
 function fetchSfx() {   // the bytes come in at start; they are decoded once there is an audio context
   for (const F of [SFXB, SFXB2]) {
@@ -4617,6 +4619,24 @@ function itemTake(g, id) { if (!itemHas(g, id)) return false; IT.st[id] = 'used'
 // one that runs for s seconds of the game's own time (itemTick counts them down from the game's frame)
 function itemStart(g, id, s) { if (!itemHas(g, id)) return false; IT.st[id] = 'run'; IT.left[id] = IT.len[id] = s; itemDockUI(); return true; }
 const ITEM_END = {};   // a game's running items' ends: ITEM_END[game][id]()
+// a miss an item saved (the frog's swim ring, the bunny's wings; 2026-12-18): the game's picture shakes and the screen
+// goes red at its edges in two flashes, as an ambulance's light, so the miss is plain (its frames from performance.now)
+const MISS_T = 0.9, MISS_SHAKE = 0.42;
+function missFx(scr, cv) {
+  let o = scr.querySelector('.miss-fx');
+  if (!o) { o = document.createElement('div'); o.className = 'miss-fx'; o.setAttribute('aria-hidden', 'true'); scr.append(o); }
+  cancelAnimationFrame(o.raf);
+  const t0 = performance.now();
+  const tick = () => {
+    const t = (performance.now() - t0) / 1000;
+    if (t >= MISS_T) { o.style.opacity = '0'; cv.style.transform = ''; return; }
+    o.style.opacity = (Math.pow(Math.sin(Math.PI * t / (MISS_T / 2)), 2) * (1 - 0.35 * t / MISS_T)).toFixed(3);   // two flashes, the second a little less
+    const a = t < MISS_SHAKE ? 11 * (1 - t / MISS_SHAKE) : 0;
+    cv.style.transform = a ? `translate(${(a * Math.sin(t * 2 * Math.PI * 17)).toFixed(1)}px, ${(a * 0.45 * Math.cos(t * 2 * Math.PI * 13)).toFixed(1)}px)` : '';
+    o.raf = requestAnimationFrame(tick);
+  };
+  o.raf = requestAnimationFrame(tick);
+}
 function itemTick(g, dt) {
   if (!IT || IT.game !== g) return;
   let ch = false;
@@ -7281,7 +7301,7 @@ function stFix(h) {
 function stSave(h) {
   if (!(itemRun('stairs', 'boost') || ST.prot > 0 || itemTake('stairs', 'wing'))) return false;
   stFix(h);
-  if (!itemRun('stairs', 'boost') && !(ST.prot > 0)) { gsfx('stTheme', 1, 'missionNew'); buzz(25); }   // the wings: heard and felt
+  if (!itemRun('stairs', 'boost') && !(ST.prot > 0)) { missFx($('#stairs'), $('#st-cv')); gsfx('stTheme', 1, 'missionNew'); buzz(25); }   // the wings: the miss seen, heard and felt
   return true;
 }
 function stFall() {
@@ -11060,6 +11080,9 @@ const DD_GAP0 = 280, DD_GAP1 = 225;   // a gap's height at the start, after the 
 const DD_SWING0 = 150, DD_SWING1 = 230;   // how far a gap's middle may be from the last one's
 const DD_SPACE = 245, DD_LOGW = 66;   // from one log to the next; a log's width
 const DD_PROT = 1.4;   // s after the booster or the wings (or going on) it goes through logs, blinking
+// grains on the way (2026-12-18, as a cookie runner's jellies): along a line through each gap's middle, curving from one
+// to the next, DD_GRAINS a log apart; flown through (the mouse from its body to its puff, give or take a grain), eaten: +10
+const DD_GRAIN_PTS = 10, DD_GRAINS = 7, DD_GRAIN_R = 7;
 const DD_BOOST = 3, DD_BOOST_S = 15;   // the booster: three times the speed, for 15 s, flying by itself
 // the wings (2026-12-17): on a fall (a log or the ground) the way stops, wings come out on the mouse's back and it rises
 // (or comes down) to the next gap's middle, hovers, then goes on (safe a moment, blinking) as the wings fold away. The
@@ -11123,7 +11146,7 @@ function ddSeedPic(c, S, x, y, a, k, alpha) {
   c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a); c.drawImage(S.seed, -w / 2, -h * 0.34, w, h); c.restore();
 }
 const DD = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, y: 0, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: 0, prot: 0,
-  bt: 0, b0: 0, rise: null, wingOut: 0, flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null };
+  bt: 0, b0: 0, rise: null, wingOut: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null };
 const ddcv = $('#dd-cv'), ddctx = ddcv.getContext('2d');
 function ddBest() { try { return parseInt(localStorage.getItem(DD_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
 // sizes on screen: s scales to a 390px screen; the ground's top; where the mouse flies across
@@ -11159,7 +11182,9 @@ function ddLog(g, x) {
   const f = ddRamp(), gap = (DD_GAP0 + (DD_GAP1 - DD_GAP0) * f) * g.s, sw = (DD_SWING0 + (DD_SWING1 - DD_SWING0) * f) * g.s;
   const lo = 40 * g.s + gap / 2 + (-DD_HIT.py + DD_HIT.pr) * g.s * 0.35, hi = g.ground - gap / 2 - 30 * g.s;
   const mid = Math.max(lo, Math.min(hi, DD.lastMid + (Math.random() * 2 - 1) * sw));
-  DD.lastMid = mid;
+  const cx = x + DD_LOGW * g.s / 2, px = DD.gx === null ? cx - DD_SPACE * g.s : DD.gx, py = DD.lastMid;   // the grains up to this gap's middle
+  for (let k = 1; k <= DD_GRAINS; k++) { const u = k / DD_GRAINS; DD.grains.push({ x: px + (cx - px) * u, y: py + (mid - py) * (1 - Math.cos(Math.PI * u)) / 2 }); }
+  DD.gx = cx; DD.lastMid = mid;
   DD.logs.push({ x, top: mid - gap / 2, bot: mid + gap / 2, w: DD_LOGW * g.s, passed: false, leaf: Math.random() });
 }
 function openDandelion() {
@@ -11177,7 +11202,7 @@ function ddStart() {
   endBest('dandelion');
   const g = ddGeo();
   Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, y: g.ground * 0.48, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: ddBest(),
-    prot: 0, bt: 0, b0: 0, rise: null, wingOut: 0, flapT: 9, lastMid: g.ground * 0.48, seeds: [], pops: [], end: 0 });
+    prot: 0, bt: 0, b0: 0, rise: null, wingOut: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: g.ground * 0.48, seeds: [], pops: [], end: 0 });
   DD.amb = Array.from({ length: 16 }, () => ({ x: Math.random() * g.W, y: 40 * g.s + Math.random() * (g.ground - 80 * g.s), k: 0.6 + Math.random() * 0.6, ph: Math.random() * 6 }));
   for (let x = g.W + 110 * g.s; x < g.W * 2.6; x += DD_SPACE * g.s) ddLog(g, x);
   gsfx('stTick', 1, 'pick');   // the countdown's first tick
@@ -11231,6 +11256,7 @@ function ddGameOver() {
 function ddRevive() {
   const g = ddGeo();
   DD.logs = DD.logs.filter(l => l.x > g.hx + 150 * g.s);
+  DD.grains = DD.grains.filter(r => r.x > g.hx + 150 * g.s - DD_SPACE * g.s / 2);
   const next = DD.logs[0];
   Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, y: next ? (next.top + next.bot) / 2 + 40 * g.s : g.ground * 0.48, vy: 0, rot: 0, end: 0, prot: 0, rise: null, wingOut: 0 });
   gsfx('stTick', 1, 'pick');
@@ -11281,6 +11307,19 @@ function ddUpdate(dt) {
         gsfx('ddPass', 1, 'pick');
       }
     }
+    const gr = (DD_HIT.r + DD_GRAIN_R) * g.s, top = DD.y + DD_HIT.py * g.s - gr, bot = DD.y + gr;
+    let ate = 0;
+    DD.grains = DD.grains.filter(r => {
+      r.x -= v;
+      if (r.x < -20 * g.s) return false;
+      if (Math.abs(r.x - g.hx) < gr && r.y > top && r.y < bot) { ate++; DD.gpops.push({ x: r.x, y: r.y, t: 0 }); return false; }
+      return true;
+    });
+    DD.gx -= v;
+    if (ate) {
+      DD.score += ate * DD_GRAIN_PTS; ddHud();
+      if (DD.t - DD.gSnd > 0.06) { DD.gSnd = DD.t; gsfx('ddGrain', 1, 'pick'); }
+    }
     const lastX = DD.logs.length ? DD.logs[DD.logs.length - 1].x : g.W;
     if (lastX < g.W + 40 * g.s) ddLog(g, lastX + DD_SPACE * g.s);
     DD.logs = DD.logs.filter(l => l.x > -120 * g.s);
@@ -11305,6 +11344,8 @@ function ddUpdate(dt) {
   }
   for (const s of DD.seeds) { s.t += dt; s.x += s.vx * dt - (DD.st === 'play' && DD.phase === 'run' && !DD.rise ? ddV(g) * dt * 0.3 : 0); s.y += s.vy * dt; s.vy += 10 * g.s * dt; s.a += dt * 2; }
   DD.seeds = DD.seeds.filter(s => s.t < 2.5);
+  for (const q of DD.gpops) { q.t += dt; if (DD.st === 'play' && DD.phase === 'run' && !DD.rise) q.x -= ddV(g) * dt; }
+  DD.gpops = DD.gpops.filter(q => q.t < 0.2);
   for (const p of DD.pops) p.t += dt;
   DD.pops = DD.pops.filter(p => p.t < p.life);
 }
@@ -11469,6 +11510,22 @@ function ddGround(c, g) {
   c.fillStyle = '#4e9a2e';
   for (let x = -(sc % (22 * s)); x < g.W; x += 22 * s) { c.beginPath(); c.moveTo(x, g.ground + 2 * s); c.lineTo(x + 6 * s, g.ground - 9 * s); c.lineTo(x + 11 * s, g.ground + 2 * s); c.fill(); }
 }
+// a grain: a round millet grain, golden, its dark outline and a shine (drawn once for the screen's size)
+function ddGrainPic(g) {
+  const key = [g.s, dpr].join('|');
+  if (DD.grainPic && DD.grainPic.key === key) return DD.grainPic.pic;
+  const r = DD_GRAIN_R * g.s, pad = 3 * g.s;
+  const pic = miniPic(2 * (r + pad), 2 * (r + pad), x => {
+    const cx = r + pad, cy = r + pad;
+    const gr = x.createRadialGradient(cx - r * 0.35, cy - r * 0.4, r * 0.1, cx, cy, r * 1.05);
+    gr.addColorStop(0, '#fff3a6'); gr.addColorStop(0.45, '#ffd23a'); gr.addColorStop(1, '#e89a12');
+    x.beginPath(); x.ellipse(cx, cy, r * 0.92, r, 0, 0, Math.PI * 2); x.fillStyle = gr; x.fill();
+    x.lineWidth = Math.max(1.5, 2 * g.s); x.strokeStyle = MOL; x.stroke();
+    x.beginPath(); x.ellipse(cx - r * 0.32, cy - r * 0.36, r * 0.28, r * 0.2, -0.6, 0, Math.PI * 2); x.fillStyle = 'rgba(255,255,255,0.9)'; x.fill();
+  });
+  DD.grainPic = { key, pic };
+  return pic;
+}
 // the wings on the mouse's back (at its body's middle, turned with it), t s after they came out: out in 0.18 s with a
 // little overshoot, beating 4.5 times a second (quicker while rising), folding away over DD_WING_OUT at the end
 function ddWings(c, pic, s, t) {
@@ -11496,6 +11553,9 @@ function ddDraw(now) {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   ddBack(c, g, now);
   for (const l of DD.logs) { ddLogDraw(c, g, l.x, -20, l.top, true, l.w, l.leaf); ddLogDraw(c, g, l.x, l.bot, g.ground + 8 * s, false, l.w, 1 - l.leaf); }
+  const GP = ddGrainPic(g), gw = GP.width / dpr, gh = GP.height / dpr;   // the grains, and the ones just eaten going (bigger, fading)
+  for (const r of DD.grains) if (r.x > -gw && r.x < g.W + gw) c.drawImage(GP, r.x - gw / 2, r.y - gh / 2, gw, gh);
+  for (const q of DD.gpops) { const k = q.t / 0.2, z = 1 + 0.8 * k; c.save(); c.globalAlpha = 1 - k; c.drawImage(GP, q.x - gw * z / 2, q.y - gh * z / 2, gw * z, gh * z); c.restore(); }
   ddGround(c, g);
   const SC = ddScene(g);
   for (const sd of DD.seeds) { if (SC) ddSeedPic(c, SC, sd.x, sd.y, sd.a, 0.7, Math.max(0, 1 - sd.t / 2.5)); else ddSeed(c, sd.x, sd.y, sd.a, 10 * s, Math.max(0, 1 - sd.t / 2.5)); }
@@ -11658,7 +11718,7 @@ function fgTap(lane) {
   const next = FG.rows[FG.at + 1];
   if (itemRun('frog', 'fgstar')) lane = next.lane;   // the star: any button, the right stone
   if (next.lane === lane) { FG.hop = { from: FG.at, to: FG.at + 1, t: 0 }; gsfx('fgHop', 1, 'move'); return; }
-  if (itemTake('frog', 'fgring')) { FG.shake = 0.35; gsfx('stTheme', 1, 'missionNew'); buzz(25); return; }   // saved: it stays on its stone
+  if (itemTake('frog', 'fgring')) { FG.shake = 0.35; missFx($('#frog'), fgcv); gsfx('stTheme', 1, 'missionNew'); buzz(25); return; }   // saved: it stays on its stone (the miss shown)
   fgFall(lane);
 }
 // into the water: where it jumped (a wrong lane, halfway to the next row) or where it sat (carried off the bottom)
