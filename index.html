@@ -3212,7 +3212,7 @@ const MUSIC = {
   hedgehog: [{ url: 'bgm-hedgehog.mp3', loop: [13230, 1525230] }],
   caterpillar: [{ url: 'bgm-caterpillar.mp3', loop: [13230, 1641538] }],
   cups: [{ url: 'bgm-cups.mp3', loop: [13230, 1853926] }],
-  dandelion: [[1, 1473092], [2, 1316678], [3, 1181120], [4, 1055989]].map(([k, e]) => ({ url: `bgm-dandelion-${k}.mp3`, loop: [13230, e] })),
+  dandelion: [[1, 1473092], [2, 1316678], [3, 1181120], [4, 1055989], [5, 955076], [6, 871972], [7, 802345], [8, 743161]].map(([k, e]) => ({ url: `bgm-dandelion-${k}.mp3`, loop: [13230, e] })),   // (x1 .. x2: 1.12, 1.25, 1.4, 1.55, 1.7, 1.85, 2, a step a minute)
   frog: [[1, 1296139], [2, 1158685], [3, 1039557], [4, 929594]].map(([k, e]) => ({ url: `bgm-frog-${k}.mp3`, loop: [13230, e] })),
 };
 const MUSIC_VOL = 0.45;
@@ -3231,7 +3231,8 @@ function loadTune(url) {
 }
 function loadMusic() {
   loadTune(musVar().url);
-  for (const v of MUSIC[SND.track]) loadTune(v.url);   // the faster ones in the background
+  const nx = MUSIC[SND.track][SND.lvl + 1]; if (nx) loadTune(nx.url);   // the next faster one in the background (2026-12-18: not all of
+  // them at once - the dandelion has eight now, decoded about 66 MB; each step loads the one after it)
 }
 function startSource() {
   const ctx = SND.ctx, v = musVar(), buf = SND.bufs[v.url], L = musLoop(v);
@@ -3299,6 +3300,7 @@ function musicTempo(lvl) {
   src.playbackRate.value = SND.rate || 1;
   src.connect(g); src.start(t, b.start + pos);
   Object.assign(SND, { src, musicGain: g, srcT: t, srcPos: pos, lvl });
+  const nx = MUSIC[SND.track][lvl + 1]; if (nx) loadTune(nx.url);   // the step after this one, ready ahead
 }
 function musicStop() {
   if (!SND.playing) return;
@@ -11076,6 +11078,10 @@ const DD_PTS = 100;   // a log passed
 const DD_M = 40;   // px a metre (at a 390 screen)
 const DD_GRAV = 1500, DD_LIFT = -440;   // px/s² and the lift a tap gives (px/s), at a 390 screen
 const DD_V0 = 165, DD_V1 = 290, DD_RAMP = 120;   // the way's speed (px/s) at the start and after DD_RAMP s
+// then on (2026-12-18): to DD_VMAX times the start's at DD_RAMP2 s, the same steady rise from 2 minutes on; past the 2
+// minutes the logs further apart as it goes faster (the time from one log to the next as at 2 minutes: else at 5 times the
+// speed a log every 0.3 s, a gap's height swinging too far for a flap to follow)
+const DD_VMAX = 5, DD_RAMP2 = 420;
 const DD_GAP0 = 280, DD_GAP1 = 225;   // a gap's height at the start, after the ramp (the mouse and its puff take 115, a tap lifts it 65)
 const DD_SWING0 = 150, DD_SWING1 = 230;   // how far a gap's middle may be from the last one's
 const DD_SPACE = 245, DD_LOGW = 66;   // from one log to the next; a log's width
@@ -11125,16 +11131,54 @@ function scenePics(names, store) {
 }
 const loadDdScene = () => ddScReady || (ddScReady = scenePics(DD_SCENE, ddSc).then(ok => { DD.sc = null; if (!ok.every(Boolean)) ddScReady = null; return ok; }));
 const ddSceneOk = () => Object.keys(DD_SCENE).every(k => ddSc[k]);
-// the scene pictures at their size on screen, made again when the screen changes (sizes at a 390 screen times s)
+// Five scenes (2026-12-18), one after another every DD_THEME_M metres and round again: the day, autumn, winter, sunset,
+// night (forest-src/scene/dd_themes.py: each its own far mountains, clouds, hills, tree line and ground; the sky's
+// gradient and the sun or the moon drawn here). The next one's pictures are fetched on the way to its turn; it comes in
+// over DD_THEME_FADE s once they are in (if not yet, the one before stays a little longer). Made to the screen's size only
+// for the one shown and the one fading out (a scene so made is about 26 MB on a 3x screen)
+const DD_THEME_M = 500, DD_THEME_FADE = 1.6, DD_LAYERS = ['far', 'clouds', 'hills', 'trees', 'ground'];
+const DD_THEMES = [
+  { key: 'day', sky: ['#5bb8f0', '#a6dff7', '#e8f7f0'], light: 'sun', glow: '255,251,225' },
+  { key: 'autumn', sky: ['#6fb0dc', '#bfdfec', '#f7ecd2'], light: 'sun', glow: '255,240,200' },
+  { key: 'winter', sky: ['#8db6d6', '#cfe1ee', '#f0f5f9'], light: 'sun', glow: '255,255,255' },
+  { key: 'sunset', sky: ['#5e4f9c', '#e0788c', '#ffc77e'], light: 'set', glow: '255,214,150' },
+  { key: 'night', sky: ['#0d1836', '#1f3566', '#3a5689'], light: 'moon', glow: '200,215,255' },
+];
+const ddThm = DD_THEMES.map(() => ({ img: null, load: null }));   // each scene's pictures (the day's: the scene's own, loaded with it)
+function ddThemeLoad(i) {
+  const T = ddThm[i];
+  if (i === 0 || T.img || T.load) return;
+  const names = Object.fromEntries(DD_LAYERS.map(n => [n, `dd-${DD_THEMES[i].key}-${n}.webp`])), store = {};
+  T.load = scenePics(names, store).then(ok => { T.load = null; if (ok.every(Boolean)) T.img = store; });
+}
+const ddThemeImg = i => (i === 0 ? (DD_LAYERS.every(n => ddSc[n]) ? ddSc : null) : ddThm[i].img);
+// the scene pictures at their size on screen, made again when the screen changes (sizes at a 390 screen times s): the
+// log, its leaf, the seed, the wings; each scene's layers as it is shown (ddThemeLayers)
 function ddScene(g) {
   if (!ddSceneOk()) return null;
   const key = [DD.W, DD.H, dpr].join('|');
   if (DD.sc && DD.sc.key === key) return DD.sc;
   const s = g.s, L = (n, w, h) => artPic(ddSc[n], w * s, h * s), lw = DD_LOGW * s;
-  return (DD.sc = { key, far: L('far', 780, 230), clouds: L('clouds', 780, 250), hills: L('hills', 780, 210), trees: L('trees', 780, 190), ground: L('ground', 390, 124),
+  return (DD.sc = { key, th: {},
     bark: artPic(ddSc.bark, lw, lw * 220 / 66), cap: artPic(ddSc.cap, lw * 80 / 66, lw * 28 / 66), leaf: L('leaf', 30, 18), seed: L('seed', 24, 30),
     wing: artPic(ddSc.wing, DD_WING_H * s * ddSc.wing.naturalWidth / ddSc.wing.naturalHeight, DD_WING_H * s) });
 }
+// a scene's layers made to the screen's size: all at once (to show it), or one a frame (the next one, ahead of its turn,
+// so its coming in does not stall a frame). Kept: the one shown, the one fading out, the one being made ahead
+const DD_LAYER_WH = { far: [780, 230], clouds: [780, 250], hills: [780, 210], trees: [780, 190], ground: [390, 124] };
+function ddThemeLayers(g, S, i, all = true) {
+  let L = S.th[i];
+  if (L && L.done) return L;
+  const im = ddThemeImg(i);
+  if (!im) { ddThemeLoad(i); return null; }
+  if (!L) { for (const k in S.th) if (+k !== DD.thm.cur && +k !== DD.thm.from && +k !== i) delete S.th[k]; L = S.th[i] = {}; }
+  const size = n => [DD_LAYER_WH[n][0] * g.s, DD_LAYER_WH[n][1] * g.s];
+  const fin = () => { if (DD_LAYERS.every(n => L[n])) { L.done = true; if (i !== 0) ddThm[i].img = null; } };   // (drawn to size: the pictures let go)
+  for (const n of DD_LAYERS) { if (L[n]) continue; L[n] = artPic(im[n], ...size(n)); if (!all) break; }
+  fin();
+  return L.done ? L : null;
+}
+const ddThemeReady = i => !!((DD.sc && DD.sc.th[i] && DD.sc.th[i].done) || ddThemeImg(i));
 // a layer going by sideways, repeating, its top at y
 function ddTile(c, pic, off, y) {
   const w = pic.width / dpr, h = pic.height / dpr;
@@ -11146,7 +11190,8 @@ function ddSeedPic(c, S, x, y, a, k, alpha) {
   c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a); c.drawImage(S.seed, -w / 2, -h * 0.34, w, h); c.restore();
 }
 const DD = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, y: 0, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: 0, prot: 0,
-  bt: 0, b0: 0, rise: null, wingOut: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null };
+  bt: 0, b0: 0, rise: null, wingOut: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null,
+  thm: { cur: 0, from: null, k: 1 } };   // the scene shown, the one fading out under it and how far in the new one is
 const ddcv = $('#dd-cv'), ddctx = ddcv.getContext('2d');
 function ddBest() { try { return parseInt(localStorage.getItem(DD_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
 // sizes on screen: s scales to a 390px screen; the ground's top; where the mouse flies across
@@ -11155,7 +11200,10 @@ function ddGeo() {
   return { W, H, s, ground: H - Math.round(86 * s), hx: Math.round(W * 0.3) };
 }
 const ddRamp = () => Math.min(1, DD.t / DD_RAMP);
-const ddSpeed = g => (DD_V0 + (DD_V1 - DD_V0) * ddRamp()) * g.s;
+const ddSpeedK = () => DD.t <= DD_RAMP ? 1 + (DD_V1 / DD_V0 - 1) * DD.t / DD_RAMP
+  : Math.min(DD_VMAX, DD_V1 / DD_V0 + (DD_VMAX - DD_V1 / DD_V0) * (DD.t - DD_RAMP) / (DD_RAMP2 - DD_RAMP));   // times the start's speed
+const ddSpeed = g => DD_V0 * ddSpeedK() * g.s;
+const ddSpace = g => DD_SPACE * g.s * Math.max(1, ddSpeedK() / (DD_V1 / DD_V0));   // from one log to the next
 const ddBoosting = () => itemRun('dandelion', 'ddboost');
 const ddV = g => ddSpeed(g) * (ddBoosting() ? DD_BOOST : 1);   // the way's speed now (the booster's three times)
 // the booster's way, the body's height at the mouse: through each gap's middle (level across a log and a body's width
@@ -11182,7 +11230,7 @@ function ddLog(g, x) {
   const f = ddRamp(), gap = (DD_GAP0 + (DD_GAP1 - DD_GAP0) * f) * g.s, sw = (DD_SWING0 + (DD_SWING1 - DD_SWING0) * f) * g.s;
   const lo = 40 * g.s + gap / 2 + (-DD_HIT.py + DD_HIT.pr) * g.s * 0.35, hi = g.ground - gap / 2 - 30 * g.s;
   const mid = Math.max(lo, Math.min(hi, DD.lastMid + (Math.random() * 2 - 1) * sw));
-  const cx = x + DD_LOGW * g.s / 2, px = DD.gx === null ? cx - DD_SPACE * g.s : DD.gx, py = DD.lastMid;   // the grains up to this gap's middle
+  const cx = x + DD_LOGW * g.s / 2, px = DD.gx === null ? cx - ddSpace(g) : DD.gx, py = DD.lastMid;   // the grains up to this gap's middle
   for (let k = 1; k <= DD_GRAINS; k++) { const u = k / DD_GRAINS; DD.grains.push({ x: px + (cx - px) * u, y: py + (mid - py) * (1 - Math.cos(Math.PI * u)) / 2 }); }
   DD.gx = cx; DD.lastMid = mid;
   DD.logs.push({ x, top: mid - gap / 2, bot: mid + gap / 2, w: DD_LOGW * g.s, passed: false, leaf: Math.random() });
@@ -11202,9 +11250,10 @@ function ddStart() {
   endBest('dandelion');
   const g = ddGeo();
   Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, y: g.ground * 0.48, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: ddBest(),
-    prot: 0, bt: 0, b0: 0, rise: null, wingOut: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: g.ground * 0.48, seeds: [], pops: [], end: 0 });
+    prot: 0, bt: 0, b0: 0, rise: null, wingOut: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: g.ground * 0.48, seeds: [], pops: [], end: 0,
+    thm: { cur: 0, from: null, k: 1 } });
   DD.amb = Array.from({ length: 16 }, () => ({ x: Math.random() * g.W, y: 40 * g.s + Math.random() * (g.ground - 80 * g.s), k: 0.6 + Math.random() * 0.6, ph: Math.random() * 6 }));
-  for (let x = g.W + 110 * g.s; x < g.W * 2.6; x += DD_SPACE * g.s) ddLog(g, x);
+  for (let x = g.W + 110 * g.s; x < g.W * 2.6; x += ddSpace(g)) ddLog(g, x);
   gsfx('stTick', 1, 'pick');   // the countdown's first tick
   ddHud();
   cancelAnimationFrame(DD.raf); DD.last = performance.now(); DD.raf = requestAnimationFrame(ddFrame);
@@ -11288,6 +11337,10 @@ function ddUpdate(dt) {
   if (DD.phase === 'run') DD.goT += dt;
   DD.flapT += dt;
   DD.wingOut = Math.max(0, DD.wingOut - dt);
+  if (DD.thm.from !== null) {   // the new scene coming in; in, the old one let go
+    DD.thm.k = Math.min(1, DD.thm.k + dt / DD_THEME_FADE);
+    if (DD.thm.k >= 1) { if (DD.sc && DD.thm.from !== DD.thm.cur) delete DD.sc.th[DD.thm.from]; DD.thm.from = null; }
+  }
   if (DD.st === 'play' && DD.phase === 'run' && DD.rise) {   // the wings: the way stopped, up (or down) to the gap, a hover, then on
     const R = DD.rise; R.t += dt;
     const k = Math.min(1, R.t / DD_WING_UP), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
@@ -11299,6 +11352,13 @@ function ddUpdate(dt) {
     DD.dist += v;
     const m = Math.floor(DD.dist / (DD_M * g.s));
     if (m > DD.m) { pstAdd('dandelion', m - DD.m); DD.m = m; }   // metres flown
+    const lap = Math.floor(DD.m / DD_THEME_M), want = lap % DD_THEMES.length, TH = DD.thm;   // the scenes: every 500 m the next
+    if (want !== TH.cur) { if (!ddThemeReady(want)) ddThemeLoad(want); }
+    else if (DD.m % DD_THEME_M > DD_THEME_M * 0.6) {   // on the way to the next: its pictures fetched, then made one a frame
+      const nx = (lap + 1) % DD_THEMES.length;
+      if (!ddThemeReady(nx)) ddThemeLoad(nx); else if (DD.sc && TH.from === null) ddThemeLayers(g, DD.sc, nx, false);
+    }
+    if (want !== TH.cur && TH.from === null && ddThemeReady(want)) Object.assign(TH, { from: TH.cur, cur: want, k: 0 });
     for (const l of DD.logs) {
       l.x -= v;
       if (!l.passed && l.x + l.w < g.hx - DD_HIT.r * g.s) {
@@ -11321,7 +11381,7 @@ function ddUpdate(dt) {
       if (DD.t - DD.gSnd > 0.06) { DD.gSnd = DD.t; gsfx('ddGrain', 1, 'pick'); }
     }
     const lastX = DD.logs.length ? DD.logs[DD.logs.length - 1].x : g.W;
-    if (lastX < g.W + 40 * g.s) ddLog(g, lastX + DD_SPACE * g.s);
+    if (lastX < g.W + 40 * g.s) ddLog(g, lastX + ddSpace(g));
     DD.logs = DD.logs.filter(l => l.x > -120 * g.s);
     if (ddBoosting()) {   // the booster: along its way through the gaps (eased onto it in 0.4 s), nothing hits
       DD.bt += dt; const q = Math.min(1, DD.bt / 0.4), w = q * q * (3 - 2 * q), ny = DD.b0 + (ddPathY(g) - DD.b0) * w;
@@ -11464,18 +11524,57 @@ function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy) {
   }
 }
 // the sky, clouds, far hills and near trees going by more slowly than the logs, seeds drifting
+// one scene going and the next coming: a soft edge sweeping from the right (ahead) to the left as k goes 0 to 1, the
+// old scene left of it, the new one right of it, the edge's band the new one in steps over the old (each part drawn
+// clipped, so the two together cost about one: a cross-fade of two whole scenes halved the frames on a slow device)
+function ddWipe(c, g, k, h, old, nu) {
+  const band = 110 * g.s, n = 12, x = g.W - k * (g.W + band);
+  c.save(); c.beginPath(); c.rect(0, 0, Math.max(0, x + band), h); c.clip(); old(); c.restore();
+  c.save(); c.beginPath(); c.rect(x + band, 0, g.W, h); c.clip(); nu(); c.restore();
+  for (let j = 0; j < n; j++) {
+    const x0 = x + band * j / n;
+    if (x0 + band / n < 0 || x0 > g.W) continue;
+    c.save(); c.globalAlpha = (j + 0.5) / n; c.beginPath(); c.rect(x0, 0, band / n + 0.5, h); c.clip(); nu(); c.restore();
+  }
+}
+// a scene's sky: its gradient, its light (the day's sun's warmth top right; the sunset's sun low, behind the far
+// mountains; the night's moon with its glow)
+function ddSky(c, g, T) {
+  const s = g.s, sky = c.createLinearGradient(0, 0, 0, g.ground);
+  sky.addColorStop(0, T.sky[0]); sky.addColorStop(0.55, T.sky[1]); sky.addColorStop(1, T.sky[2]);
+  c.fillStyle = sky; c.fillRect(0, 0, g.W, g.ground);
+  const glow = (x, y, r0, r, a0, a1) => {
+    const gr = c.createRadialGradient(x, y, r0, x, y, r); gr.addColorStop(0, `rgba(${T.glow},${a0})`); gr.addColorStop(0.25, `rgba(${T.glow},${a1})`); gr.addColorStop(1, `rgba(${T.glow},0)`);
+    c.fillStyle = gr; c.fillRect(0, 0, g.W, g.ground);
+  };
+  if (T.light === 'sun') { glow(g.W * 0.84, 64 * s, 4 * s, 190 * s, 0.75, 0.35); return; }
+  if (T.light === 'set') {
+    const x = g.W * 0.7, y = g.ground - 250 * s;
+    glow(x, y, 10 * s, 270 * s, 0.85, 0.42);
+    const d = c.createRadialGradient(x - 8 * s, y - 8 * s, 2 * s, x, y, 34 * s); d.addColorStop(0, '#fff6cf'); d.addColorStop(1, '#ffd27a');
+    c.beginPath(); c.arc(x, y, 34 * s, 0, Math.PI * 2); c.fillStyle = d; c.fill();
+    return;
+  }
+  const x = g.W * 0.8, y = 70 * s;   // the moon
+  glow(x, y, 20 * s, 130 * s, 0.4, 0.16);
+  const d = c.createRadialGradient(x - 7 * s, y - 7 * s, 2 * s, x, y, 22 * s); d.addColorStop(0, '#fffbe8'); d.addColorStop(1, '#f2e2b0');
+  c.beginPath(); c.arc(x, y, 22 * s, 0, Math.PI * 2); c.fillStyle = d; c.fill();
+  c.fillStyle = 'rgba(190,170,120,0.35)';
+  for (const [dx, dy, r] of [[-7, -4, 5], [6, 5, 4], [4, -9, 2.6], [-3, 9, 2.4]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); c.fill(); }
+}
 function ddBack(c, g, now = performance.now()) {
-  const s = g.s, sc = DD.dist, S = ddScene(g);
-  if (S) {
-    const sky = c.createLinearGradient(0, 0, 0, g.ground); sky.addColorStop(0, '#5bb8f0'); sky.addColorStop(0.55, '#a6dff7'); sky.addColorStop(1, '#e8f7f0');
-    c.fillStyle = sky; c.fillRect(0, 0, g.W, g.ground);
-    const sun = c.createRadialGradient(g.W * 0.84, 64 * s, 4 * s, g.W * 0.84, 64 * s, 190 * s);   // the sun's warmth, top right
-    sun.addColorStop(0, 'rgba(255,251,225,0.75)'); sun.addColorStop(0.25, 'rgba(255,248,215,0.35)'); sun.addColorStop(1, 'rgba(255,248,215,0)');
-    c.fillStyle = sun; c.fillRect(0, 0, g.W, g.ground);
-    ddTile(c, S.far, sc * 0.06, g.ground - 300 * s);
-    ddTile(c, S.clouds, sc * 0.12 + now / 1000 * 5 * s, 16 * s);
-    ddTile(c, S.hills, sc * 0.25, g.ground - 204 * s);
-    ddTile(c, S.trees, sc * 0.45, g.ground - 180 * s);
+  const s = g.s, sc = DD.dist, S = ddScene(g), TH = DD.thm;
+  const cur = S && ddThemeLayers(g, S, TH.cur), from = S && TH.from !== null ? ddThemeLayers(g, S, TH.from) : null;
+  if (S && (cur || from)) {
+    const scene = (i, L) => {
+      ddSky(c, g, DD_THEMES[i]);
+      ddTile(c, L.far, sc * 0.06, g.ground - 300 * s);
+      ddTile(c, L.clouds, sc * 0.12 + now / 1000 * 5 * s, 16 * s);
+      ddTile(c, L.hills, sc * 0.25, g.ground - 204 * s);
+      ddTile(c, L.trees, sc * 0.45, g.ground - 180 * s);
+    };
+    if (from && cur) ddWipe(c, g, TH.k, g.ground, () => scene(TH.from, from), () => scene(TH.cur, cur));
+    else scene(cur ? TH.cur : TH.from, cur || from);
     const t = now / 1000, wrap = (x, span) => ((x % span) + span) % span;
     for (const a of DD.amb) ddSeedPic(c, S, wrap(a.x - sc * 0.4 * a.k - t * 12 * s, g.W + 40 * s) - 20 * s, a.y + Math.sin(t * 1.3 + a.ph) * 8 * s, -0.5 + Math.sin(t * 0.9 + a.ph) * 0.35, a.k * 0.8, 0.85);
     return;
@@ -11502,8 +11601,14 @@ function ddBack(c, g, now = performance.now()) {
   for (const a of DD.amb) ddSeed(c, wrap(a.x - sc * 0.4 * a.k, g.W), a.y + Math.sin(DD.t * 1.3 + a.ph) * 8 * s, -0.6 + Math.sin(DD.t + a.ph) * 0.3, 9 * a.k * s, 0.7);
 }
 function ddGround(c, g) {
-  const s = g.s, sc = DD.dist, h = g.H - g.ground, S = ddScene(g);
-  if (S) { ddTile(c, S.ground, sc, g.ground - 20 * s); return; }
+  const s = g.s, sc = DD.dist, h = g.H - g.ground, S = ddScene(g), TH = DD.thm;
+  const cur = S && S.th[TH.cur], from = S && TH.from !== null ? S.th[TH.from] : null;
+  if (cur || from) {
+    const gr = L => () => ddTile(c, L.ground, sc, g.ground - 20 * s);
+    if (from && cur) { c.save(); c.translate(0, g.ground - 20 * s); ddWipe(c, g, TH.k, g.H, () => { c.translate(0, -(g.ground - 20 * s)); gr(from)(); }, () => { c.translate(0, -(g.ground - 20 * s)); gr(cur)(); }); c.restore(); }
+    else gr(cur || from)();
+    return;
+  }
   const gr = c.createLinearGradient(0, g.ground, 0, g.H); gr.addColorStop(0, '#7fcc4f'); gr.addColorStop(Math.min(0.5, 22 * s / h), '#5fae3a'); gr.addColorStop(Math.min(0.51, 22 * s / h + 0.01), '#a8703f'); gr.addColorStop(1, '#7c4e28');
   c.fillStyle = gr; c.fillRect(0, g.ground, g.W, h);
   c.beginPath(); c.moveTo(0, g.ground); c.lineTo(g.W, g.ground); c.lineWidth = 4 * s; c.strokeStyle = MOL; c.stroke();
