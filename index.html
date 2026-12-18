@@ -4532,7 +4532,7 @@ const ITEM_TXT = {
       'owlpost.hourglass': '시작할 때 제한 시간이 10초 늘어나요', 'owlpost.boost': '10초 동안 아무 데나 눌러도 알맞은 동물에게 가요', 'chameleon.glass': '다른 잎이 있는 구역을 알려줘요',
       'beaver.tape': '다음 다리 5개는 딱 맞는 길이에 표시선이 떠요', 'hedgehog.guard': '가시에 부딪혀도 한 번 봐줘요',
       'caterpillar.magnet': '30초 동안 주변 잎을 끌어당겨요', 'caterpillar.speed': '15초 동안 1.5배 빨라져요', 'cups.xray': '섞은 뒤 도토리가 든 컵이 잠깐 빛나요',
-      'dandelion.ddboost': '15초 동안 3배 빠르기로 알아서 날아가요', 'dandelion.ddwing': '떨어져도 한 번 날개를 달고 다시 올라가요',
+      'dandelion.ddboost': '15초 동안 3배 빠르기로 통나무를 부수며 날아요', 'dandelion.ddwing': '떨어져도 한 번 날개를 달고 다시 올라가요',
       'frog.fgstar': '15초 동안 어느 버튼을 눌러도 건너가요', 'frog.fgring': '버튼을 잘못 눌러도 한 번 봐줘요' },
     title: '아이템',
     stuck: '놓을 곳이 없어요', stuckSub: '아이템으로 자리를 만들어요', giveUp: '끝내기',
@@ -4549,7 +4549,7 @@ const ITEM_TXT = {
       'owlpost.hourglass': 'Starts with 10 more seconds on the clock', 'owlpost.boost': 'For 10 seconds any tap sends it to the right friend', 'chameleon.glass': 'Shows the part where the odd leaf is',
       'beaver.tape': 'Marks the exact length for the next 5 logs', 'hedgehog.guard': 'Saves you once from hitting a quill',
       'caterpillar.magnet': 'Pulls in nearby leaves for 30 seconds', 'caterpillar.speed': '1.5x speed for 15 seconds', 'cups.xray': 'After a shuffle the cup with the acorn glows',
-      'dandelion.ddboost': 'Flies by itself at triple speed for 15 seconds', 'dandelion.ddwing': 'Wings lift you back up once after a fall',
+      'dandelion.ddboost': 'Triple speed for 15 s, smashing through logs', 'dandelion.ddwing': 'Wings lift you back up once after a fall',
       'frog.fgstar': 'For 15 seconds any button hops you on', 'frog.fgring': 'Forgives one wrong button' },
     title: 'Items',
     stuck: 'No room left', stuckSub: 'Use an item to make room', giveUp: 'End game',
@@ -4884,13 +4884,13 @@ ITEM_USE.caterpillar = {
 };
 // the cups: the x-ray goggles, once the shuffle is over (the acorn's cup glows for 1.5 s)
 ITEM_USE.cups = { xray: () => CU.st === 'play' && CU.ph === 'pick' && itemTake('cups', 'xray') && (CU.xray = 1.5, gsfx('cuRight', 1, 'pick'), true) };
-// the dandelion: the booster runs 15 s, three times the speed, flying by itself through the gaps (then safe a moment,
-// blinking); the wings wait for a fall (ddCrash)
+// the dandelion: the booster runs 15 s, three times the speed, flown by the player as ever - a log it hits breaks, the
+// ground throws it up (then safe a moment, blinking); the wings wait for a fall (ddCrash)
 ITEM_USE.dandelion = { ddboost: () => {
   if (DD.st !== 'play' || DD.phase !== 'run' || DD.rise || !itemStart('dandelion', 'ddboost', DD_BOOST_S)) return false;
-  DD.bt = 0; DD.b0 = DD.y; gsfx('stGo', 1, 'missionNew'); buzz(30); return true;
+  gsfx('stGo', 1, 'missionNew'); buzz(30); return true;
 } };
-ITEM_END.dandelion = { ddboost: () => { DD.prot = DD_PROT; DD.vy = 0; } };
+ITEM_END.dandelion = { ddboost: () => { DD.prot = DD_PROT; } };
 // the frog: the star runs 15 s, any button the right one (the swim ring waits for a wrong one: fgTap)
 ITEM_USE.frog = { fgstar: () => FG.st === 'play' && FG.phase === 'run' && itemStart('frog', 'fgstar', 15) && (gsfx('stGo', 1, 'missionNew'), buzz(25), true) };
 // fruit merge: the hammer aims first (a tap on its button again puts it back), the shake goes at once
@@ -11092,7 +11092,7 @@ const DD_GRAIN_PTS = 10, DD_GRAINS = 7, DD_GRAIN_R = 7;
 const DD_BOOST = 3, DD_BOOST_S = 15;
 // the booster (2026-12-18): a magnet - grains within DD_MAG_R fly to the mouse (faster as they come) and are eaten; and a
 // log it runs into breaks: the piece it hit flies apart in chunks of bark with splinters and dust, a crack, a shake
-const DD_MAG_R = 170, DD_SHAKE = 0.28;   // the booster: three times the speed, for 15 s, flying by itself
+const DD_MAG_R = 170, DD_SHAKE = 0.28;   // the booster: three times the speed, for 15 s, flown by the player (the magnet's reach, the shake of a log broken)
 // the wings (2026-12-17): on a fall (a log or the ground) the way stops, wings come out on the mouse's back and it rises
 // (or comes down) to the next gap's middle, hovers, then goes on (safe a moment, blinking) as the wings fold away. The
 // wing: the item icon's right wing (forest-src/items/cut_wing.py), its root where the two meet, turned over for the left
@@ -11140,10 +11140,11 @@ const ddSceneOk = () => Object.keys(DD_SCENE).every(k => ddSc[k]);
 // over DD_THEME_FADE s once they are in (if not yet, the one before stays a little longer). Made to the screen's size only
 // for the one shown and the one fading out (a scene so made is about 26 MB on a 3x screen)
 const DD_THEME_M = 500, DD_THEME_FADE = 1.6, DD_LAYERS = ['far', 'clouds', 'hills', 'trees', 'ground'];
+const DD_LOGPICS = ['bark', 'cap', 'leaf'];   // (2026-12-18) each scene's logs too: their bark, cut end, leaves
 const DD_THEMES = [
   { key: 'day', sky: ['#5bb8f0', '#a6dff7', '#e8f7f0'], light: 'sun', glow: '255,251,225' },
   { key: 'autumn', sky: ['#6fb0dc', '#bfdfec', '#f7ecd2'], light: 'sun', glow: '255,240,200' },
-  { key: 'winter', sky: ['#8db6d6', '#cfe1ee', '#f0f5f9'], light: 'sun', glow: '255,255,255' },
+  { key: 'winter', sky: ['#8db6d6', '#cfe1ee', '#f0f5f9'], light: 'sun', glow: '255,255,255', logx: ['capu'] },   // (capu: a hanging log's end, frosted, no snow lying on it)
   { key: 'sunset', sky: ['#5e4f9c', '#e0788c', '#ffc77e'], light: 'set', glow: '255,214,150' },
   { key: 'night', sky: ['#0d1836', '#1f3566', '#3a5689'], light: 'moon', glow: '200,215,255' },
 ];
@@ -11151,7 +11152,7 @@ const ddThm = DD_THEMES.map(() => ({ img: null, load: null }));   // each scene'
 function ddThemeLoad(i) {
   const T = ddThm[i];
   if (i === 0 || T.img || T.load) return;
-  const names = Object.fromEntries(DD_LAYERS.map(n => [n, `dd-${DD_THEMES[i].key}-${n}.webp`])), store = {};
+  const names = Object.fromEntries([...DD_LAYERS, ...DD_LOGPICS, ...(DD_THEMES[i].logx || [])].map(n => [n, `dd-${DD_THEMES[i].key}-${n}.webp`])), store = {};
   T.load = scenePics(names, store).then(ok => { T.load = null; if (ok.every(Boolean)) T.img = store; });
 }
 const ddThemeImg = i => (i === 0 ? (DD_LAYERS.every(n => ddSc[n]) ? ddSc : null) : ddThm[i].img);
@@ -11162,7 +11163,7 @@ function ddScene(g) {
   const key = [DD.W, DD.H, dpr].join('|');
   if (DD.sc && DD.sc.key === key) return DD.sc;
   const s = g.s, L = (n, w, h) => artPic(ddSc[n], w * s, h * s), lw = DD_LOGW * s;
-  return (DD.sc = { key, th: {},
+  return (DD.sc = { key, th: {}, lg: {},
     bark: artPic(ddSc.bark, lw, lw * 220 / 66), cap: artPic(ddSc.cap, lw * 80 / 66, lw * 28 / 66), leaf: L('leaf', 30, 18), seed: L('seed', 24, 30),
     wing: artPic(ddSc.wing, DD_WING_H * s * ddSc.wing.naturalWidth / ddSc.wing.naturalHeight, DD_WING_H * s) });
 }
@@ -11175,12 +11176,27 @@ function ddThemeLayers(g, S, i, all = true) {
   const im = ddThemeImg(i);
   if (!im) { ddThemeLoad(i); return null; }
   if (!L) { for (const k in S.th) if (+k !== DD.thm.cur && +k !== DD.thm.from && +k !== i) delete S.th[k]; L = S.th[i] = {}; }
+  ddLogPics(g, S, i, im);
   const size = n => [DD_LAYER_WH[n][0] * g.s, DD_LAYER_WH[n][1] * g.s];
   const fin = () => { if (DD_LAYERS.every(n => L[n])) { L.done = true; if (i !== 0) ddThm[i].img = null; } };   // (drawn to size: the pictures let go)
   for (const n of DD_LAYERS) { if (L[n]) continue; L[n] = artPic(im[n], ...size(n)); if (!all) break; }
   fin();
   return L.done ? L : null;
 }
+// a scene's log pictures at their size (small, so kept for every scene once made; the day's are the scene's own)
+function ddLogPics(g, S, i, im) {
+  if (S.lg[i]) return S.lg[i];
+  if (i === 0) return (S.lg[0] = { bark: S.bark, cap: S.cap, leaf: S.leaf });
+  if (!im || !DD_LOGPICS.every(n => im[n])) return null;
+  const s = g.s, lw = DD_LOGW * s;
+  const L = { bark: artPic(im.bark, lw, lw * 220 / 66), cap: artPic(im.cap, lw * 80 / 66, lw * 28 / 66), leaf: artPic(im.leaf, 30 * s, 18 * s) };
+  if (im.capu) L.capu = artPic(im.capu, lw * 80 / 66, lw * 28 / 66);
+  return (S.lg[i] = L);
+}
+const ddLogLook = (S, th) => S.lg[th] || { bark: S.bark, cap: S.cap, leaf: S.leaf };   // (not made yet: the day's)
+// the scene behind x: while the next is wiped in (from the right), the old one left of the wipe's middle
+const ddWipeX = g => g.W - DD.thm.k * (g.W + 110 * g.s);
+const ddSceneAt = (g, x) => (DD.thm.from !== null && x < ddWipeX(g) + 55 * g.s ? DD.thm.from : DD.thm.cur);
 const ddThemeReady = i => !!((DD.sc && DD.sc.th[i] && DD.sc.th[i].done) || ddThemeImg(i));
 // a layer going by sideways, repeating, its top at y
 function ddTile(c, pic, off, y) {
@@ -11209,16 +11225,6 @@ const ddSpeed = g => DD_V0 * ddSpeedK() * g.s;
 const ddSpace = g => DD_SPACE * g.s * Math.max(1, ddSpeedK() / (DD_V1 / DD_V0));   // from one log to the next
 const ddBoosting = () => itemRun('dandelion', 'ddboost');
 const ddV = g => ddSpeed(g) * (ddBoosting() ? DD_BOOST : 1);   // the way's speed now (the booster's three times)
-// the booster's way, the body's height at the mouse: through each gap's middle (level across a log and a body's width
-// either side of it, straight from one log to the next)
-function ddPathY(g) {
-  const off = 40 * g.s, r = DD_HIT.r * g.s, x = g.hx, mid = l => (l.top + l.bot) / 2 + off;
-  let prev = null, next = null;
-  for (const l of DD.logs) { if (l.x + l.w + r < x) prev = l; else { next = l; break; } }
-  if (next && next.x - r <= x) return mid(next);
-  if (prev && next) { const ax = prev.x + prev.w + r, bx = next.x - r; return mid(prev) + (mid(next) - mid(prev)) * (x - ax) / Math.max(1, bx - ax); }
-  return next ? mid(next) : prev ? mid(prev) : g.ground * 0.48;
-}
 function ddResize() {
   const r = ddcv.getBoundingClientRect();
   DD.W = Math.max(1, Math.round(r.width)); DD.H = Math.max(1, Math.round(r.height));
@@ -11263,7 +11269,7 @@ function ddStart() {
 }
 // a tap: the puff catches the air (a few seeds blow off it)
 function ddFlap() {
-  if (DD.st !== 'play' || DD.phase !== 'run' || DD.rise || ddBoosting()) return;
+  if (DD.st !== 'play' || DD.phase !== 'run' || DD.rise) return;
   const g = ddGeo();
   DD.vy = DD_LIFT * g.s; DD.flapT = 0;
   for (let i = 0; i < 2; i++) DD.seeds.push({ x: g.hx - 4 * g.s + Math.random() * 10 * g.s, y: DD.y + DD_HIT.py * g.s + Math.random() * 12 * g.s, vx: (-40 - Math.random() * 50) * g.s, vy: (-30 - Math.random() * 40) * g.s, a: Math.random() * 6, t: 0 });
@@ -11290,7 +11296,7 @@ function ddBreak(g, l, k) {
   const hy = k === 'top' ? Math.min(l.top, DD.y + DD_HIT.py * s) : Math.max(l.bot, DD.y);   // where it struck
   for (let i = 0; i < n; i++) {
     const a = y0 + (y1 - y0) * i / n, b = y0 + (y1 - y0) * (i + 1) / n, cy = (a + b) / 2, near = 1 - Math.min(1, Math.abs(cy - hy) / (260 * s));
-    DD.chunks.push({ x: l.x, y: a, w: l.w, h: b - a, cap: k === 'top' ? i === n - 1 : i === 0, top: k === 'top', t: 0, r: 0,
+    DD.chunks.push({ x: l.x, y: a, w: l.w, h: b - a, cap: k === 'top' ? i === n - 1 : i === 0, top: k === 'top', t: 0, r: 0, th: ddSceneAt(g, l.x + l.w / 2),
       vx: (160 + 360 * near + Math.random() * 120) * s, vy: (Math.sign(cy - hy || 1) * (80 + 260 * near) - 120 + Math.random() * 80) * s, vr: (Math.random() < 0.5 ? -1 : 1) * (3 + 6 * near) });
   }
   for (let i = 0; i < 16; i++) {
@@ -11424,19 +11430,15 @@ function ddUpdate(dt) {
     const lastX = DD.logs.length ? DD.logs[DD.logs.length - 1].x : g.W;
     if (lastX < g.W + 40 * g.s) ddLog(g, lastX + ddSpace(g));
     DD.logs = DD.logs.filter(l => l.x > -120 * g.s);
-    if (ddBoosting()) {   // the booster: along its way through the gaps (eased onto it in 0.4 s); what it runs into breaks
-      DD.bt += dt; const q = Math.min(1, DD.bt / 0.4), w = q * q * (3 - 2 * q), ny = DD.b0 + (ddPathY(g) - DD.b0) * w;
-      DD.vy = (ny - DD.y) / Math.max(dt, 1e-4); DD.y = ny;
-      ddTilt(Math.max(-0.16, Math.min(0.28, DD.vy / (2800 * g.s))), dt);
+    DD.vy += DD_GRAV * g.s * dt; DD.y += DD.vy * dt;
+    const ceil = -DD_HIT.py * g.s * 0.55;   // not out over the top of the screen
+    if (DD.y < ceil) { DD.y = ceil; DD.vy = Math.max(0, DD.vy); }
+    ddTilt(Math.max(-0.16, Math.min(0.28, DD.vy / (1500 * g.s))), dt);
+    if (ddBoosting()) {   // the booster (flown as ever): a log it hits breaks, the ground throws it up
       for (const l of DD.logs) { const k = ddHitPiece(g, l); if (k) ddBreak(g, l, k); }
-    } else {
-      DD.vy += DD_GRAV * g.s * dt; DD.y += DD.vy * dt;
-      const top = -DD_HIT.py * g.s * 0.55;   // not out over the top of the screen
-      if (DD.y < top) { DD.y = top; DD.vy = Math.max(0, DD.vy); }
-      ddTilt(Math.max(-0.16, Math.min(0.28, DD.vy / (1500 * g.s))), dt);
-      if (DD.y + DD_HIT.foot * g.s > g.ground) { DD.y = g.ground - DD_HIT.foot * g.s; ddCrash(true); }
-      else if (DD.prot <= 0 && DD.logs.some(l => ddHits(g, l))) ddCrash(false);
-    }
+      if (DD.y + DD_HIT.foot * g.s > g.ground) { DD.y = g.ground - DD_HIT.foot * g.s; DD.vy = DD_LIFT * g.s; }
+    } else if (DD.y + DD_HIT.foot * g.s > g.ground) { DD.y = g.ground - DD_HIT.foot * g.s; ddCrash(true); }
+    else if (DD.prot <= 0 && DD.logs.some(l => ddHits(g, l))) ddCrash(false);
   } else if (DD.st === 'play') {   // the countdown: it hovers
     DD.vy = 0; DD.rot = 0; DD.rotV = 0;
   } else if (DD.st === 'dying') {   // down to the ground, turning over
@@ -11535,11 +11537,11 @@ function ddMouse(c, k, pose = 'up', t = 0) {
   c.restore();
 }
 // the logs: hanging from above and standing from below, bark down them, a light cut end at the gap, leaves by it
-function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy) {
+function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy, th) {
   const s = g.s, top = Math.min(y0, y1), h = Math.abs(y1 - y0);
   if (h <= 0) return;
-  const S = ddScene(g);
-  if (S) {   // the pictures: bark from the cut end away (so it does not slide), the outline, the cut end, two leaves by it
+  const S0 = ddScene(g), S = S0 && ddLogLook(S0, th);
+  if (S) {   // the pictures (its scene's): bark from the cut end away (so it does not slide), the outline, the cut end, two leaves by it
     const bw = S.bark.width / dpr, bh = S.bark.height / dpr, ey = fromTop ? y1 : y0;
     c.save(); rr(c, x, top, w, h, 6 * s); c.clip();
     if (fromTop) for (let yy = ey - bh; yy > top - bh; yy -= bh) c.drawImage(S.bark, x, yy, bw, bh);
@@ -11550,7 +11552,7 @@ function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy) {
     for (const [lx, a, k] of [[x + 3 * s, Math.PI - 0.45 * d, 1], [x + w - 3 * s, 0.45 * d, 1], [leafy > 0.5 ? x + w - 4 * s : x + 4 * s, (leafy > 0.5 ? 0.95 : Math.PI - 0.95) * d, 0.75]]) {
       c.save(); c.translate(lx, ly + (k < 1 ? 7 * s * d : 0)); c.rotate(a); c.drawImage(S.leaf, -lw * k * 0.07, -lh * k / 2, lw * k, lh * k); c.restore();
     }
-    const cw = S.cap.width / dpr, ch = S.cap.height / dpr; c.drawImage(S.cap, x + w / 2 - cw / 2, ey - ch / 2, cw, ch);
+    const cp = fromTop && S.capu || S.cap, cw = cp.width / dpr, ch = cp.height / dpr; c.drawImage(cp, x + w / 2 - cw / 2, ey - ch / 2, cw, ch);
     return;
   }
   const bg = c.createLinearGradient(x, 0, x + w, 0); bg.addColorStop(0, '#9a5a2c'); bg.addColorStop(0.45, '#c07c44'); bg.addColorStop(1, '#84471f');
@@ -11693,15 +11695,16 @@ function ddAura(c, g, now) {
 // a broken log's chunks (bark as the log's, an outline, the cut end on the one that had it, turning as they fly) and
 // its splinters and dust
 function ddChunks(c, g) {
-  const s = g.s, S = ddScene(g);
+  const s = g.s, S0 = ddScene(g);
   for (const q of DD.chunks) {
+    const S = S0 && ddLogLook(S0, q.th);
     const a = q.t > 0.85 ? Math.max(0, 1 - (q.t - 0.85) / 0.35) : 1;
     c.save(); c.globalAlpha = a; c.translate(q.x + q.w / 2, q.y + q.h / 2); c.rotate(q.r);
     rr(c, -q.w / 2, -q.h / 2, q.w, q.h, 6 * s);
     if (S) { c.save(); c.clip(); const bw = S.bark.width / dpr, bh = S.bark.height / dpr; c.drawImage(S.bark, -q.w / 2, -q.h / 2, bw, bh); c.restore(); }
     else { c.fillStyle = '#a8662f'; c.fill(); }
     rr(c, -q.w / 2, -q.h / 2, q.w, q.h, 6 * s); c.lineWidth = 4 * s; c.strokeStyle = MOL; c.stroke();
-    if (q.cap && S) { const cw = S.cap.width / dpr, ch = S.cap.height / dpr; c.drawImage(S.cap, -cw / 2, (q.top ? q.h / 2 : -q.h / 2) - ch / 2, cw, ch); }
+    if (q.cap && S) { const cp = q.top && S.capu || S.cap, cw = cp.width / dpr, ch = cp.height / dpr; c.drawImage(cp, -cw / 2, (q.top ? q.h / 2 : -q.h / 2) - ch / 2, cw, ch); }
     c.restore();
   }
   for (const q of DD.bits) {
@@ -11739,9 +11742,15 @@ function ddDraw(now) {
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (DD.shake > 0) { const a = 7 * s * DD.shake / DD_SHAKE, t = now / 1000; c.translate(a * Math.sin(t * 2 * Math.PI * 23), a * 0.6 * Math.cos(t * 2 * Math.PI * 17)); }   // a log broken
   ddBack(c, g, now);
+  const TH = DD.thm, wx = ddWipeX(g), pad = 24 * s;   // the logs in their scene's look: one the wipe is over, wiped with it
+  const logDraw = (l, th) => {
+    if (!l.brtop) ddLogDraw(c, g, l.x, -20, l.top, true, l.w, l.leaf, th);
+    if (!l.brbot) ddLogDraw(c, g, l.x, l.bot, g.ground + 8 * s, false, l.w, 1 - l.leaf, th);
+  };
   for (const l of DD.logs) {
-    if (!l.brtop) ddLogDraw(c, g, l.x, -20, l.top, true, l.w, l.leaf);
-    if (!l.brbot) ddLogDraw(c, g, l.x, l.bot, g.ground + 8 * s, false, l.w, 1 - l.leaf);
+    if (TH.from === null || l.x - pad >= wx + 110 * s) logDraw(l, TH.cur);
+    else if (l.x + l.w + pad <= wx) logDraw(l, TH.from);
+    else ddWipe(c, g, TH.k, g.H, () => logDraw(l, TH.from), () => logDraw(l, TH.cur));
   }
   const GP = ddGrainPic(g), gw = GP.width / dpr, gh = GP.height / dpr;   // the grains (the pulled ones with a streak), the ones just eaten going (bigger, fading)
   for (const r of DD.grains) {
@@ -11758,7 +11767,7 @@ function ddDraw(now) {
   for (const sd of DD.seeds) { if (SC) ddSeedPic(c, SC, sd.x, sd.y, sd.a, 0.7, Math.max(0, 1 - sd.t / 2.5)); else ddSeed(c, sd.x, sd.y, sd.a, 10 * s, Math.max(0, 1 - sd.t / 2.5)); }
   // the mouse: hovering in the countdown, tilting with its speed, blinking while safe (after the booster or the wings),
   // its wings out behind it while they lift it (and folding away after)
-  const pose = DD.st === 'dying' || DD.st === 'over' ? 'hit' : DD.vy < 0 || DD.rise || ddBoosting() ? 'up' : 'down', bob = DD.phase === 'count' && DD.st === 'play' ? Math.sin(now / 260) * 6 * s : 0;
+  const pose = DD.st === 'dying' || DD.st === 'over' ? 'hit' : DD.vy < 0 || DD.rise ? 'up' : 'down', bob = DD.phase === 'count' && DD.st === 'play' ? Math.sin(now / 260) * 6 * s : 0;
   ddChunks(c, g);
   if (ddBoosting()) ddAura(c, g, now);
   if (!(DD.prot > 0 && Math.floor(DD.prot * 10) % 2)) {
@@ -13760,7 +13769,7 @@ if (location.hostname === '127.0.0.1') window.__rise = { tr, bots: { on: botsOn,
                   hedgehog: { HH, geo: hhGeo, open: openHedgehog, throw: hhThrow, round: hhRound, spin: hhSpin, art: hhArt },
                   caterpillar: { CP, magnetR: cpMagnetR, rad: cpRad, art: cpArt, tints: cpTints, tintCanvases: cpTintCanvases, open: openCaterpillar, spawn: cpSpawnBot, worm: cpWormNew, gulp: cpGulp, len: cpLen, meet: cpMeet },
                   cups: { CU, geo: cuGeo, open: openCups, pick: cuPick, round: cuRound, pos: cuPos, art: cuArt },
-                  dandelion: { DD, geo: ddGeo, open: openDandelion, flap: ddFlap, hits: ddHits, art: ddArt, draw: ddMouse, HIT: DD_HIT, POSE: () => DD_POSE },
+                  dandelion: { DD, geo: ddGeo, open: openDandelion, flap: ddFlap, hits: ddHits, boosting: ddBoosting, sceneAt: ddSceneAt, art: ddArt, draw: ddMouse, HIT: DD_HIT, POSE: () => DD_POSE },
                   frog: { FG, geo: fgGeo, open: openFrog, tap: fgTap, x: fgX, y: fgY, art: fgArt, draw: fgFrog, POSE: () => FG_POSE },
                   chameleon: { CM, geo: cmGeo, open: openChameleon, tap: cmTap, round: cmRound, sizes: cmSizes, SIZE: CM_SIZE, EDGES: CM_EDGES, T0: CM_T0, LOSE: CM_LOSE },
                   stairs: { ST, bg: stBg, theme: stTheme, turn: d => stTurn(d), geo: stGeo, more: stMore, open: openStairs, speed: stSpeed, look: stLook },
