@@ -4362,11 +4362,15 @@ async function rkPull() {
    so a week's board fills up as the week goes. They count in every place shown: the boards, the start card, the result,
    and the week's prizes (one of them in the top 10 takes that place: the user's call). None before their first week
    (BOT_W0, the week of 2026-12-14). A real player cannot take one of their nicknames. ---------- */
-const BOT_NAMES = ['도토리왕', 'forestkid', '숲속요정', 'mintleaf', '다람쥐대장', 'Hazel_77', '콩알이', 'sunnyday', '말랑젤리', 'Moonie',
-  '별빛소녀', 'AcornLord', '감자튀김', 'Lucky7', '초코우유', 'jin_0421', '졸린고양이', 'mochimochi', '퇴근하고싶다', 'BlueBerry',
-  '귤까먹는중', 'kkami', '블록장인', 'ddory', '민트초코', 'Nari_99', '비오는날', 'SoyLatte', '노을빛', 'tofu_cat',
-  '떡볶이러버', 'Yuna0815', '냥냥펀치', 'zzzZz', '고구마라떼', 'pangpang', '토끼발자국', 'Ttori', '새벽감성', 'cocoa_bean',
-  '바삭바삭', '무지개떡', '호두과자', '꿀벌붕붕', '펭귄산책', '하늘이123', '지우맘', '만렙도전', '행복한하루', '1등할거야'];
+// The names as players pick their own (2026-12-18, the user: nothing that gives them away; the English ones as English
+// speakers would have them): no names out of the game's own world (acorns, the forest, blocks), names, nicknames and
+// birthdays, Korean typed on an English keyboard, a few words; 30 Korean, 20 English. Each within the nickname rule
+// (2-10 of 가-힣 A-Z a-z 0-9 _). The order only sets who is how good (by place in the list)
+const BOT_NAMES = ['민준0312', 'jake_m', '하루살이', 'jiwoo_k', 'Emily91', '김씨네', '서연이네', 'tylerb', '귀차니즘', '야근중',
+  'sarahk22', '곰돌이', '수원불주먹', 'mattyp', '철수아빠', 'hyun_99', 'Chloe_R', '도윤맘', '라면한그릇', 'bigmike',
+  '오늘도출근', '방구석고수', 'Kayla04', 'seojun07', '감자', 'dannyboy', '시험망함', '부산갈매기', 'jessie_b', '앙꼬',
+  'ethan_w', '빵떡이', '소금빵', 'oliviaaa', 'mj0815', 'Grandma_J', '정민', '이불밖은위험', 'notjosh', '쿨쿨',
+  'Ryan1987', 'dkssud', 'brookeee', '대충살자', 'Zach_T', '지호아빠', 'coffeeguy', 'ssong2', 'pizzalover', 'Ava_m'];
 const BOT_KEYS = new Set(BOT_NAMES.map(n => n.toLowerCase()));
 const BOT_W0 = 2971, BOT_WEEK = 604800000;
 const botWeekAt = w => w * BOT_WEEK + 313200000;   // a week's start (rkWeek's other way round)
