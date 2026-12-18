@@ -409,6 +409,9 @@ body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 #beaver[hidden] { display: none; }
 #beaver .mini-hud { flex: none; margin: max(10px, var(--sa-t)) 10px 0; position: relative; z-index: 1; }
 #bv-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+/* under the beaver's canvas: its river and forest (the picture and its mirror, side by side, over and over), slid by the
+   camera with a transform (the compositor moves it; drawn into the canvas it was a whole screen a frame) */
+#bv-back { position: absolute; left: 0; top: 0; height: 100%; background-repeat: repeat-x; pointer-events: none; will-change: transform; }
 #beaver .overlay { z-index: 3; }
 /* 고슴도치 가시 꽂기: the canvas fills the screen under the top bar */
 #hedgehog { z-index: 32; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -514,6 +517,7 @@ html[lang="en"] #st-turn b { font-size: 15px; }
   background: var(--ol); color: var(--cream); border: 3px solid var(--cream); border-radius: 14px; box-shadow: 0 4px 0 rgba(43, 26, 14, 0.5);
   font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 16px; line-height: 1.35; word-break: keep-all; text-wrap: balance; pointer-events: none; animation: toastIn 0.3s cubic-bezier(.3, 1.5, .5, 1); }
 .toast[hidden] { display: none; }
+.toast.high { top: calc(max(12px, var(--sa-t)) + 64px); }   /* (over a card: by the top, off the card: toastPlace) */
 @keyframes toastIn { 0% { transform: translate(-50%, 10px) scale(0.9); opacity: 0; } 100% { transform: translate(-50%, 0); opacity: 1; } }
 #settings { z-index: 45; }
 /* online: sign-in and nickname over the title screen */
@@ -1556,6 +1560,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <button id="btn-bv-pause" class="chip" type="button" aria-label="멈추고 메뉴 열기" data-ta="pause"><i class="pz" aria-hidden="true"></i><span data-t="beaverShort">비버</span></button>
     <div class="stat best"><span class="label" data-t="best">최고</span><span id="bv-best" class="num">0</span></div>
   </header>
+  <div id="bv-back" aria-hidden="true"></div>
   <canvas id="bv-cv"></canvas>
   <section id="bv-menu" class="overlay" hidden>
     <div class="card">
@@ -3710,9 +3715,17 @@ function closeSettings() {
   if (settingsFrom === 'menu') showOnly('menu');
   settingsFrom = null;
 }
+// over a card (the continue or the result card at a game's end, ...) a note goes up by the top instead of over the
+// card's middle (the title won at a game's end covered the animal's face); also when such a card opens under it
+function toastPlace() {
+  const t = $('#toast');
+  if (t.hidden) return;
+  t.classList.toggle('high', [...document.querySelectorAll('.overlay:not([hidden]) .card')].some(c => c.getClientRects().length));
+}
+new MutationObserver(toastPlace).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 function toast(msg, ms = 1600) {
   const t = $('#toast');
-  t.textContent = msg; t.hidden = false;
+  t.textContent = msg; t.hidden = false; toastPlace();
   t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
   clearTimeout(t._t); t._t = setTimeout(() => { t.hidden = true; }, ms);
 }
@@ -7370,6 +7383,14 @@ function stBgDraw(dt) {
   const B = stBg, el = $('#stairs'), r = el.getBoundingClientRect(), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), key = [W, H, dpr].join('|');
   if (key !== B.key) { B.key = key; B.pics = {}; B.cv.width = Math.round(W * Math.min(2, dpr)); B.cv.height = Math.round(H * Math.min(2, dpr)); B.dirty = true; }
   const want = ST.st === 'off' ? 0 : stTheme(ST.idx);
+  // the next stretch's sky made ahead, in a quiet moment halfway through this one (made when it was needed, it held up
+  // the frame the stretch changed on: 14-19 ms)
+  const nx = want + 1;
+  if (ST.st === 'play' && nx < ST_THEME_N && !B.pics[nx] && !B.ahead && ST.idx % ST_THEME_LEN >= ST_THEME_LEN / 2) {
+    B.ahead = true;
+    const make = () => { B.ahead = false; if (B.key === key && !B.pics[nx]) B.pics[nx] = stBgPic(nx, W, H); };
+    if (window.requestIdleCallback) requestIdleCallback(make, { timeout: 4000 }); else setTimeout(make, 200);
+  }
   if (want !== B.to) { B.from = B.k >= 1 ? B.to : B.from; B.to = want; B.k = 0; }
   if (B.k < 1) { B.k = Math.min(1, B.k + dt / 0.9); B.dirty = true; }
   if (!B.dirty) return;
@@ -7732,7 +7753,7 @@ function fmPhys(h) {
   const F = FM.fruits;
   if (FM.shake > 0) {   // the box shaken
     const ph = FM_SHAKE - FM.shake, A = FM_SHAKE_A * Math.sin(ph * Math.PI * 6) * Math.min(1, FM.shake / 0.25);
-    for (const f of F) f.x += A * (f.sh || 1) * h * h;
+    for (const f of F) if (f.y - f.r > 0) f.x += A * (f.sh || 1) * h * h;   // (only what is in the box: one just let go above it is not touched by it)
   }
   const vm = FM.shake > 0 ? FM_SHAKE_V : 0.008, um = FM.shake > 0 ? FM_SHAKE_UP : 0.004;
   for (const f of F) {   // speed limits per step: a join deep in the pile may nudge fruits, never fling them out. Slow
@@ -7806,7 +7827,7 @@ function fmHammer(cx, cy) {
 // the shake: the fruits hop up a little, then the box goes side to side
 function fmShake() {
   FM.shake = FM_SHAKE;
-  for (const f of FM.fruits) { f.py = f.y + FM_SHAKE_HOP; f.sh = 0.6 + Math.random() * 0.8; }
+  for (const f of FM.fruits) { if (f.y - f.r > 0) f.py = f.y + FM_SHAKE_HOP; f.sh = 0.6 + Math.random() * 0.8; }   // (a fruit still falling above the box hops not: it swung over the box by the raccoon)
   gsfx('fmDrop', 1, 'rot'); buzz([40, 30, 40, 30, 40]);
 }
 function fmBurst(x, y, k, n) {
@@ -9497,6 +9518,27 @@ function cmUpdate(dt) {
   for (const p of CM.pops) p.t += dt;
   CM.pops = CM.pops.filter(p => p.t < p.life);
 }
+function cmPanel(c, g) {
+  rr(c, g.x + 3, g.y + 5, g.bw, g.bh, 18); c.fillStyle = 'rgba(0,0,0,0.22)'; c.fill();
+  rr(c, g.x, g.y, g.bw, g.bh, 18);
+  const bg = c.createLinearGradient(0, g.y, 0, g.y + g.bh); bg.addColorStop(0, '#3f7d3a'); bg.addColorStop(1, '#2a5a2a');
+  c.fillStyle = bg; c.fill(); c.lineWidth = 3.5; c.strokeStyle = MOL; c.stroke();
+}
+// the still board's picture (CM.pic), at the screen's pixels and on them (its corner on a whole pixel: drawn 1:1, as sharp)
+function cmBoardPic(g, P) {
+  const key = [CM.round, CM.odd, g.x, g.y, g.bw, g.bh, g.cols, g.rows, dpr].join('|');
+  if (CM.pic && CM.pic.key === key && CM.pic.leaf === P.leaf && CM.pic.odd === P.odd) return;
+  const x0 = Math.floor((g.x - 4) * dpr) / dpr, y0 = Math.floor((g.y - 4) * dpr) / dpr;
+  const B = CM.pic && CM.pic.c ? CM.pic : { c: document.createElement('canvas') };
+  B.c.width = Math.ceil((g.x + g.bw + 8 - x0) * dpr); B.c.height = Math.ceil((g.y + g.bh + 10 - y0) * dpr);
+  const x = B.c.getContext('2d');
+  x.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
+  cmPanel(x, g);
+  const lw = P.leaf.width / dpr, lh = P.leaf.height / dpr;
+  for (let i = 0; i < g.cols * g.rows; i++) { const { cx, cy } = cmCell(g, i); x.drawImage(i === CM.odd ? P.odd : P.leaf, cx - lw / 2, cy - lh / 2, lw, lh); }
+  Object.assign(B, { key, leaf: P.leaf, odd: P.odd, x: x0, y: y0 });
+  CM.pic = B;
+}
 function cmDraw(now) {
   const c = cmctx, g = cmGeo(), P = cmPics();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -9511,12 +9553,12 @@ function cmDraw(now) {
   if (f > 0) { rr(c, bx, by, Math.max(bh, bw * f), bh, 9); c.fillStyle = col; c.fill(); }
   rr(c, bx, by, bw, bh, 9); c.lineWidth = 3; c.strokeStyle = MOL; c.stroke();
   miniText(c, String(Math.ceil(CM.time)), bx + bw / 2, by + bh / 2 + 1, 15, SUB_LOOK, now);
-  // the board: a mossy panel, the leaves on it (popping in on a new board)
-  rr(c, g.x + 3, g.y + 5, g.bw, g.bh, 18); c.fillStyle = 'rgba(0,0,0,0.22)'; c.fill();
-  rr(c, g.x, g.y, g.bw, g.bh, 18);
-  const bg = c.createLinearGradient(0, g.y, 0, g.y + g.bh); bg.addColorStop(0, '#3f7d3a'); bg.addColorStop(1, '#2a5a2a');
-  c.fillStyle = bg; c.fill(); c.lineWidth = 3.5; c.strokeStyle = MOL; c.stroke();
-  if (P.leaf) {
+  // the board: a mossy panel, the leaves on it (popping in on a new board). Standing still it is one picture, made once a
+  // board (300-odd leaves a frame on the late boards); drawn leaf by leaf while something on it moves
+  const still = P.leaf && !(CM.inT > 0) && !(CM.shake >= 0 && CM.shakeT > 0) && !(CM.found > 0);
+  if (still) { cmBoardPic(g, P); const B = CM.pic; c.drawImage(B.c, B.x, B.y, B.c.width / dpr, B.c.height / dpr); }
+  else cmPanel(c, g);
+  if (P.leaf && !still) {
     const lw = P.leaf.width / dpr, lh = P.leaf.height / dpr, grow = CM.inT > 0 ? ease(1 - CM.inT / 0.18) : 1;
     for (let i = 0; i < g.cols * g.rows; i++) {
       if (CM.found > 0 && i === CM.foundAt) continue;
@@ -9853,6 +9895,20 @@ function bvUpdate(dt) {
 // a little as the view does; before it loads, its sky and river in flat colour
 function bvBack(c, g) {
   const im = bvArt.bg;
+  if (im && BV.pair) {   // the layer under the canvas: placed, and the canvas cleared to show it
+    const tw = im.naturalWidth * g.H / im.naturalHeight, P = 2 * tw, x0 = (g.W - tw) / 2 - BV.cam * BV_PARA, off = ((x0 % P) + P) % P, L = $('#bv-back');
+    const key = P.toFixed(2) + '|' + g.W;
+    if (L._k !== key) { L._k = key; Object.assign(L.style, { width: (g.W + 2 * P) + 'px', backgroundImage: `url("${BV.pair}")`, backgroundSize: `${P}px ${g.H}px` }); }
+    L.style.transform = `translate3d(${(off - P).toFixed(2)}px, 0, 0)`;
+    c.clearRect(0, 0, g.W, g.H);
+    return;
+  }
+  if (im && !BV.pairing) {   // the picture and its mirror side by side, once (at the picture's own size: the layer scales it)
+    BV.pairing = true;
+    const pc = document.createElement('canvas'), w = im.naturalWidth, h = im.naturalHeight; pc.width = 2 * w; pc.height = h;
+    const x = pc.getContext('2d'); x.drawImage(im, 0, 0); x.translate(2 * w, 0); x.scale(-1, 1); x.drawImage(im, 0, 0);
+    pc.toBlob(b => { if (b) BV.pair = URL.createObjectURL(b); else BV.pairing = false; }, 'image/png');
+  }
   if (!im) { c.fillStyle = '#6ba95d'; c.fillRect(0, 0, g.W, g.water); c.fillStyle = '#22b5f2'; c.fillRect(0, g.water, g.W, g.H - g.water); return; }
   const tw = im.naturalWidth * g.H / im.naturalHeight, x0 = (g.W - tw) / 2 - BV.cam * BV_PARA, n = Math.ceil(x0 / tw);
   for (let j = -n, x = x0 - n * tw; x < g.W; j++, x += tw) {
@@ -10218,11 +10274,19 @@ function hhUpdate(dt) {
   for (const p of HH.pops) p.t += dt;
   HH.pops = HH.pops.filter(p => p.t < p.life);
 }
+// a game's still background as the canvas element's own CSS background, under what the canvas draws (the compositor puts
+// it on the screen; drawn into the canvas it was a whole screen of pixels each frame): set again only when it moves
+function cvBack(cv, im, x, y, w, h) {
+  const key = im.src + '|' + [x, y, w, h].map(v => v.toFixed(2)).join('|');
+  if (cv._bk === key) return;
+  cv._bk = key;
+  Object.assign(cv.style, { backgroundImage: `url("${im.src}")`, backgroundRepeat: 'no-repeat', backgroundSize: `${w}px ${h}px`, backgroundPosition: `${x}px ${y}px` });
+}
 function hhDraw(now) {
   const c = hhctx, g = hhGeo(), P = hhPics();
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, HH.W, HH.H);
-  if (hhArt.bg) { const b = hhBgRect(HH.W, HH.H); c.drawImage(hhArt.bg, b.x, b.y, b.w, b.h); }
+  if (hhArt.bg) { const b = hhBgRect(HH.W, HH.H); cvBack(hhcv, hhArt.bg, b.x, b.y, b.w, b.h); }
   if (HH.shake > 0) c.translate(Math.sin(now / 18) * 7 * HH.shake / 0.35, 0);
   // the round, top left
   const lab = textImg(tr('msLevel', HH.round), 18, SUB_LOOK, false);
@@ -11158,7 +11222,7 @@ function cuDraw(now) {
   if (cuArt.bg) {   // its top four fifths covering the screen, cut at the sides (a little more on the left, to keep the waterfall)
     const im = cuArt.bg, sw = im.naturalWidth, sh = im.naturalHeight * CU_BG_CUT, bw = Math.max(CU.W, CU.H * CU_BG_AR), bh = bw / CU_BG_AR;
     const x = Math.min(0, Math.max(CU.W - bw, CU.W / 2 - bw * 0.56));
-    c.drawImage(im, 0, 0, sw, sh, x, CU.H - bh + (bh - CU.H) * 0.15, bw, bh);
+    cvBack(cucv, im, x, CU.H - bh + (bh - CU.H) * 0.15, bw, bh / CU_BG_CUT);   // (the whole picture, its foot under the screen's: its top part as before)
   }
   const lab = textImg(tr('msLevel', CU.round), 18, SUB_LOOK, false);
   miniText(c, tr('msLevel', CU.round), 16 + lab.w / 2, 22, 18, SUB_LOOK, now);
@@ -11911,17 +11975,27 @@ function ddAura(c, g, now) {
 }
 // a broken log's chunks (bark as the log's, an outline, the cut end on the one that had it, turning as they fly) and
 // its splinters and dust
+function ddChunkPic(q, S, s) {
+  const k = DD.k || 1, cp = q.cap && S ? (q.top && S.capu || S.cap) : null, cw = cp ? cp.width / dpr : 0, ch = cp ? cp.height / dpr : 0;
+  const pad = 4 * s, W = Math.max(q.w, cw) + pad * 2, H = q.h + ch + pad * 2;   // (a cut end sticks out half its height)
+  const pc = document.createElement('canvas'); pc.width = Math.ceil(W * k); pc.height = Math.ceil(H * k);
+  const x = pc.getContext('2d'); x.setTransform(k, 0, 0, k, k * W / 2, k * H / 2);
+  rr(x, -q.w / 2, -q.h / 2, q.w, q.h, 6 * s);
+  if (S) { x.save(); x.clip(); x.drawImage(S.bark, -q.w / 2, -q.h / 2, S.bark.width / dpr, S.bark.height / dpr); x.restore(); }
+  else { x.fillStyle = '#a8662f'; x.fill(); }
+  rr(x, -q.w / 2, -q.h / 2, q.w, q.h, 6 * s); x.lineWidth = 4 * s; x.strokeStyle = MOL; x.stroke();
+  if (cp) x.drawImage(cp, -cw / 2, (q.top ? q.h / 2 : -q.h / 2) - ch / 2, cw, ch);
+  return { c: pc, w: pc.width / k, h: pc.height / k };
+}
 function ddChunks(c, g) {
   const s = g.s, S0 = ddScene(g);
-  for (const q of DD.chunks) {
+  for (const q of DD.chunks) {   // each a picture made when it is first drawn (its bark cut to its shape, the outline, a cut
+    // end): turned and faded as it flies (clipped and stroked each frame, the chunks of a few logs were most of a frame)
     const S = S0 && ddLogLook(S0, q.th);
-    const a = q.t > 0.85 ? Math.max(0, 1 - (q.t - 0.85) / 0.35) : 1;
+    if (!q.pic || q.picS !== S) { q.pic = ddChunkPic(q, S, s); q.picS = S; }
+    const a = q.t > 0.85 ? Math.max(0, 1 - (q.t - 0.85) / 0.35) : 1, P = q.pic;
     c.save(); c.globalAlpha = a; c.translate(q.x + q.w / 2, q.y + q.h / 2); c.rotate(q.r);
-    rr(c, -q.w / 2, -q.h / 2, q.w, q.h, 6 * s);
-    if (S) { c.save(); c.clip(); const bw = S.bark.width / dpr, bh = S.bark.height / dpr; c.drawImage(S.bark, -q.w / 2, -q.h / 2, bw, bh); c.restore(); }
-    else { c.fillStyle = '#a8662f'; c.fill(); }
-    rr(c, -q.w / 2, -q.h / 2, q.w, q.h, 6 * s); c.lineWidth = 4 * s; c.strokeStyle = MOL; c.stroke();
-    if (q.cap && S) { const cp = q.top && S.capu || S.cap, cw = cp.width / dpr, ch = cp.height / dpr; c.drawImage(cp, -cw / 2, (q.top ? q.h / 2 : -q.h / 2) - ch / 2, cw, ch); }
+    c.drawImage(P.c, -P.w / 2, -P.h / 2, P.w, P.h);
     c.restore();
   }
   for (const q of DD.bits) {
@@ -13666,15 +13740,18 @@ function draw(t) {
     else { ctx.fillStyle = `rgba(${fx.flash.rgb},${fx.flash.a * (1 - p) * (1 - p)})`; ctx.fillRect(bx - 6, by - 6, BW + 12, BH + 12); }
   }
   // banners: fever, missions, stages; on a dark ribbon so they read over any board
-  let below = by + BH * 0.36;   // the next banner starts under the one above it
+  // the next banner starts under the one above it, as big as that one is drawn (popping in it is up to 1.3 times its size:
+  // fever, a mission won and a combo at once ran over one another); under the combo's number while it shows
+  let below = by + BH * 0.36;
+  if (fx.combo) below = Math.max(below, by + BH * 0.26 + u * Math.min(6.4, 4.4 + (fx.combo.n - 2) * 0.3) * 0.75 + u * 0.6);
   fx.banners = fx.banners.filter(e => {
     const ms = t - e.t0, p = ms / e.dur;
     if (p >= 1) return false;
     const a = p < 0.8 ? 1 : 1 - (p - 0.8) / 0.2;
     const sc = popScale(ms);
-    const big = fitSize(e.text, u * 3.4, BW * 0.84), small = e.sub ? fitSize(e.sub, u * 1.6, BW * 0.84) : 0;
-    const y = below + big * 0.95 - ease(Math.max(0, p - 0.8) / 0.2) * u * 2;
-    below += big * 1.9 + (e.sub ? small * 1.5 : 0) + u * 0.8;
+    const big = fitSize(e.text, u * 3.4, BW * 0.84), small = e.sub ? fitSize(e.sub, u * 1.6, BW * 0.84) : 0, hh = big * 1.9 + (e.sub ? small * 1.5 : 0);
+    const y = below + big * 0.95 * sc + u * 0.3 - ease(Math.max(0, p - 0.8) / 0.2) * u * 2;
+    below += hh * sc + u * 1.1;
     ctx.save();
     ctx.globalAlpha = a;
     ctx.translate(bx + BW / 2, y); ctx.scale(sc, sc);
@@ -13760,6 +13837,18 @@ function bumpScore() {
   const el = $('#score');
   el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
 }
+// an orb's glow (the head's, and its trail's fainter one) drawn once and stamped at its size: a radial gradient made for
+// each was four an orb a frame, 480 a frame with a big clear's 120 orbs
+const ORB_PIC = [];
+function orbPic(k) {
+  const i = k ? 1 : 0;
+  if (ORB_PIC[i]) return ORB_PIC[i];
+  const R = 64, c = document.createElement('canvas'); c.width = c.height = 2 * R;
+  const x = c.getContext('2d'), g = x.createRadialGradient(R, R, 0, R, R, R);
+  g.addColorStop(0, `rgba(255,250,220,${i ? 0.35 : 0.95})`); g.addColorStop(0.35, `rgba(255,200,80,${i ? 0.25 : 0.7})`); g.addColorStop(1, 'rgba(255,160,40,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(R, R, R, 0, Math.PI * 2); x.fill();
+  return (ORB_PIC[i] = c);
+}
 function drawOrbs(t) {
   if (!fx.orbs.length && !fxDirty) return;
   sizeFx();
@@ -13776,9 +13865,7 @@ function drawOrbs(t) {
       const e = Math.max(0, p - k * 0.05), q = e * e * (3 - 2 * e), m = 1 - q;
       const x = m * m * o.sx + 2 * m * q * o.cx + q * q * o.tx, y = m * m * o.sy + 2 * m * q * o.cy + q * q * o.ty;
       const r = o.r * (k ? 0.7 - k * 0.12 : 1);
-      const g = fctx.createRadialGradient(x, y, 0, x, y, r * 3);
-      g.addColorStop(0, `rgba(255,250,220,${k ? 0.35 : 0.95})`); g.addColorStop(0.35, `rgba(255,200,80,${k ? 0.25 : 0.7})`); g.addColorStop(1, 'rgba(255,160,40,0)');
-      fctx.fillStyle = g; fctx.beginPath(); fctx.arc(x, y, r * 3, 0, Math.PI * 2); fctx.fill();
+      fctx.drawImage(orbPic(k), x - r * 3, y - r * 3, r * 6, r * 6);
     }
     return true;
   });
