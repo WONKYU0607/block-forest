@@ -155,17 +155,20 @@ body {
   box-sizing: border-box;
   padding-left: max(16px, var(--sa-l));
   padding-right: max(16px, var(--sa-r));
-  padding-block: max(16px, var(--sa-t)) max(16px, var(--sa-b));
+  padding-block: max(16px, var(--sa-t)) calc(16px + var(--sa-b));
   overflow-y: auto;
 }
 .overlay[hidden] { display: none; }
 /* the phone's bars (status bar over the top, buttons' bar under the foot): the larger of what the browser says (env) and
    what the app hands over (Capacitor 8 puts them in --safe-area-inset-* on the root). An Android WebView can draw the
    page under the bars yet give env() as 0 (its safe-area support came in versions 136 to 144, at first only for some
-   layouts), so env() alone left the cards under the buttons' bar on the phone */
+   layouts), so env() alone left the cards under the buttons' bar on the phone.
+   At the foot the bar is added to a margin, not the larger of the two: the bar's top is then the screen's foot, and
+   what stood 18px off the foot (the home's buttons, a card, the game list) stands 18px off the bar (max(18px, bar)
+   put them flush on the bar, their shadow on it) */
 :root { --sa-t: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)); --sa-r: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
   --sa-b: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)); --sa-l: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)); }
-:root { --card-h: calc(100dvh - max(16px, var(--sa-t)) - max(16px, var(--sa-b)) - 28px); }   /* a tall card's height: the room between the phone's bars (the overlay's padding) less its ribbon; was 100dvh - 60px, right only with no bars */
+:root { --card-h: calc(100dvh - max(16px, var(--sa-t)) - 16px - var(--sa-b) - 28px); }   /* a tall card's height: the room between the phone's bars (the overlay's padding) less its ribbon; was 100dvh - 60px, right only with no bars */
 .card {
   width: min(100%, 350px);
   box-sizing: border-box;
@@ -439,7 +442,7 @@ body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 #fg-water .sh { background-image: url("fg-shimmer.webp"); }   /* the buttons' row under it keeps clear of the phone's bar */
 /* Frog Hop's four buttons, one under each lane (2026-12-17: tapping the lane itself was not seen); the sides and the gaps
    are set by fgResize so each button is centred under its lane */
-.st-pad.fg-pad { padding: 8px 24px max(14px, calc(var(--sa-b) + 8px)); gap: 8px; }   /* (8px clear of the phone's bar, its shadow too) */
+.st-pad.fg-pad { padding: 8px 24px calc(14px + var(--sa-b)); gap: 8px; }
 .st-btn.fg-btn { flex: 1 1 0; height: clamp(54px, 8vh, 68px); padding: 0; background: linear-gradient(#9ad8ff, #4ea9f0); }   /* (over .st-btn, which comes later) */
 .st-btn.fg-btn img { width: min(76%, 56px); height: auto; pointer-events: none; -webkit-user-drag: none; }
 #cups[hidden] { display: none; }
@@ -450,8 +453,8 @@ body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 #ms-undo svg { width: 24px; height: 24px; }
 #ms-undo b { font-size: 15px; -webkit-text-stroke: 4px var(--ol); }
 html[lang="en"] #ms-undo b { font-size: 15px; }
-.st-pad { flex: none; display: flex; justify-content: center; gap: 12px; padding: 6px 14px max(16px, var(--sa-b)); }
-#stairs .st-pad { padding-bottom: calc(max(16px, var(--sa-b)) + 10px); }   /* Bunny Stairs: its button 10px higher */
+.st-pad { flex: none; display: flex; justify-content: center; gap: 12px; padding: 6px 14px calc(16px + var(--sa-b)); }
+#stairs .st-pad { padding-bottom: calc(26px + var(--sa-b)); }   /* Bunny Stairs: its button 10px higher */
 .st-btn { flex: 0 0 50%; min-width: 0; height: clamp(38px, 6vh, 52px); border: 3px solid var(--ol); border-radius: 14px; box-shadow: 0 4px 0 var(--ol); display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 0; padding: 0 6px; touch-action: none; -webkit-tap-highlight-color: transparent; cursor: pointer;
   font-family: var(--num); color: #fff; background: linear-gradient(#86e85a, #4cc22e); }
@@ -542,7 +545,7 @@ html[lang="en"] .rank-tabs .opt b { font-size: 13px; }
   border: 4px solid var(--ol); border-radius: 18px; box-shadow: 0 6px 0 var(--ol); background: linear-gradient(#7fdc5a, #4fb83f);
   font-family: var(--num); font-size: calc(var(--h, 270px) * 0.1); color: #fff; -webkit-text-stroke: calc(var(--h, 270px) * 0.03) var(--ol); paint-order: stroke fill; }
 .hub-go:active, .hub-d:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--ol); }
-.hub-dock { position: absolute; left: 50%; transform: translateX(-50%); width: min(354px, calc(100vw - 28px)); bottom: max(18px, var(--sa-b));
+.hub-dock { position: absolute; left: 50%; transform: translateX(-50%); width: min(354px, calc(100vw - 28px)); bottom: calc(18px + var(--sa-b));
   height: var(--dh, 100px); display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
 .hub-d { position: relative; appearance: none; cursor: pointer; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: var(--wood);
   border: 4px solid var(--ol); border-radius: 18px; box-shadow: 0 6px 0 var(--ol); min-width: 0; }
@@ -602,7 +605,7 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
   background: var(--wood); border: 4px solid var(--ol); border-radius: 18px; box-shadow: 0 6px 0 var(--ol); white-space: nowrap; font-family: var(--num); font-weight: 400; font-size: 28px; line-height: 1.1;
   color: #fff; -webkit-text-stroke: 7px var(--ol); paint-order: stroke fill; }
 .fs-card { position: absolute; left: 50%; transform: translateX(-50%); width: min(362px, calc(100vw - 28px)); top: calc(max(12px, var(--sa-t)) + 128px);
-  max-height: calc(100% - max(12px, var(--sa-t)) - 128px - max(18px, var(--sa-b))); overflow-y: auto; box-sizing: border-box; background: var(--cream); border: 4px solid var(--ol);
+  max-height: calc(100% - max(12px, var(--sa-t)) - 128px - 18px - var(--sa-b)); overflow-y: auto; box-sizing: border-box; background: var(--cream); border: 4px solid var(--ol);
   border-radius: 26px; box-shadow: 0 7px 0 var(--ol), inset 0 0 0 6px #f0d9a8; padding: 16px 14px; color: var(--ol); font-family: 'Jua', 'Do Hyeon', sans-serif; overscroll-behavior: contain; }
 .fs-sub { margin: 0 0 10px; text-align: center; font-size: 14px; color: var(--bark); }
 .fs-wide { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; min-height: 56px; }
@@ -717,7 +720,7 @@ html[lang="en"] .hub-d b { font-size: min(calc(var(--dh, 100px) * 0.17), 3.2vw);
 .num.rolling .rl-f { position: absolute; left: 0; top: 0; -webkit-text-stroke: 0; }
 @media (max-height: 680px) {
   .fs-sign { top: calc(max(10px, var(--sa-t)) + 52px); font-size: 23px; padding: 6px 22px 8px; }
-  .fs-card { top: calc(max(10px, var(--sa-t)) + 108px); max-height: calc(100% - max(10px, var(--sa-t)) - 108px - max(12px, var(--sa-b))); padding: 12px 12px; }
+  .fs-card { top: calc(max(10px, var(--sa-t)) + 108px); max-height: calc(100% - max(10px, var(--sa-t)) - 108px - 12px - var(--sa-b)); padding: 12px 12px; }
   .fs-wide { min-height: 50px; margin-top: 10px; }
   .hero-skins { margin-bottom: 14px; }
 }
@@ -904,11 +907,15 @@ div.fr-who { cursor: default; }
 .hm-set svg { width: 26px; height: 26px; }
 .hm-set:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
 .minis-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; box-sizing: border-box;
-  padding: calc(max(12px, var(--sa-t)) + 78px) max(10px, var(--sa-r)) max(14px, var(--sa-b)) max(10px, var(--sa-l)); }
+  padding: calc(max(12px, var(--sa-t)) + 78px) max(10px, var(--sa-r)) calc(14px + var(--sa-b)) max(10px, var(--sa-l)); }
 .minis-card { width: min(100%, 440px); flex: 0 1 760px; min-height: 0; display: flex; flex-direction: column; box-sizing: border-box; padding: 42px 10px 12px;
   animation: sheetUp 0.45s cubic-bezier(.25, 1.4, .5, 1) both; }
 @keyframes sheetUp { 0% { transform: translateY(50px); opacity: 0; } 100% { transform: none; opacity: 1; } }
-.minis-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 8px; flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 0 2px 6px; margin: 0 -2px; }
+/* the games: three a row, four rows to the card's height (their size before the 13th game) and the rest under them, the list
+   scrolled (more games to come: tiles made smaller for each would soon be too small to see) */
+.minis-list { --g: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc((100% - 3 * var(--g)) / 4); gap: var(--g); flex: 1 1 auto; min-height: 0;
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 2px 6px; margin: 0 -2px; }
+.minis-list::-webkit-scrollbar { display: none; }
 /* a game: its picture over its name (room for two lines, broken between words) and its best */
 .mg-row { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2%; padding: 6px 4px; box-sizing: border-box; min-height: 0; min-width: 0; overflow: hidden; container-type: size; }
 .mg-row > div { width: 100%; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 1px; }
@@ -918,7 +925,7 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
 .mg-row span { font-size: 11px; font-size: clamp(9px, min(8cqh, 11cqw), 13px); line-height: 1.2; white-space: nowrap; }
 /* the picture takes the height the name's two lines and the best leave */
 .mg-ic { flex: none; width: 44px; height: 44px; --ic: clamp(22px, min(calc(100cqh - 2.26 * clamp(11px, min(10.5cqh, 15cqw), 16px) - 1.2 * clamp(9px, min(8cqh, 11cqw), 13px) - 18px), 72cqw), 76px); width: var(--ic); height: var(--ic); }
-@media (max-height: 700px) { .minis-card { padding-top: 38px; } .minis-list { gap: 6px; } }
+@media (max-height: 700px) { .minis-card { padding-top: 38px; } .minis-list { --g: 6px; } }
 @media (prefers-reduced-motion: reduce) { .minis-card { animation: none; } }
 #bfpick { z-index: 4; }
 /* a game's opening card (first places and my best) and the ranking card */
@@ -1184,6 +1191,7 @@ html[lang="en"] #shop .sk-name { padding-top: 0.14em; font-size: calc(var(--k) *
 .card.pick { width: min(100%, 380px); }
 /* a long score (the caterpillar's) shrinks to fit (fitEnd, rkFit) instead of widening the card off the screen */
 #rkb .card, #rkintro .card, #result .card { min-width: 0; }
+#rkb .card { max-height: var(--card-h); }   /* the board between the phone's bars: its list scrolls shorter (with the app's bars it ran 30px under the bottom one) */
 .pick-list { display: flex; flex-direction: column; gap: 8px; max-height: min(52vh, 440px); overflow-y: auto; padding: 2px 2px 6px; margin: 0 -2px; }
 .pick-note { margin: 14px 0; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 15px; color: var(--bark); }
 .acct-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
@@ -6791,15 +6799,26 @@ const SH_W = 941, SH_H = 1672, SH_TOP = 180, SH_BOT = 1610;
 function shopFit() {
   const el = $('#shop'), st = $('#sh-stage');
   if (el.hidden) return;
-  const W = el.clientWidth, H = el.clientHeight;
-  const k = Math.min(Math.max(W / SH_W, H / SH_H), H / (SH_BOT - SH_TOP));
+  const W = el.clientWidth, H = el.clientHeight, bar = barsPx();   // (the shop under the phone's bars too: its counter kept between them)
+  const k = Math.min(Math.max(W / SH_W, H / SH_H), (H - bar.t - bar.b) / (SH_BOT - SH_TOP));
   const w = SH_W * k, h = SH_H * k, left = (W - w) / 2;
-  const top = Math.min(Math.max((H - h) / 2, -SH_TOP * k), H - SH_BOT * k);
+  const top = Math.min(Math.max((H - h) / 2, bar.t - SH_TOP * k), H - bar.b - SH_BOT * k);
   Object.assign(st.style, { width: w + 'px', height: h + 'px', left: left + 'px', top: top + 'px' });
   st.style.setProperty('--k', k + 'px');
   st.style.setProperty('--cl', Math.max(105, (12 - left) / k).toFixed(1));
 }
 addEventListener('resize', shopFit);
+// the phone's bars in px (--sa-t and --sa-b resolved: env() or what the app hands over), for what is laid out in script
+function barsPx() {
+  let p = barsPx.el;
+  if (!p || !p.isConnected) {
+    p = barsPx.el = document.createElement('div'); p.setAttribute('aria-hidden', 'true');
+    p.style.cssText = 'position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none; padding-top: var(--sa-t); padding-bottom: var(--sa-b)';
+    document.body.appendChild(p);
+  }
+  const cs = getComputedStyle(p);
+  return { t: parseFloat(cs.paddingTop) || 0, b: parseFloat(cs.paddingBottom) || 0 };
+}
 // watching an ad in the shop: a golden acorn each time, 3 times a day (a new day at midnight: dayKey)
 const ADGIFT_DAY = 3;
 let adGiftBusy = false;
