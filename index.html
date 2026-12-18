@@ -11190,7 +11190,7 @@ function ddSeedPic(c, S, x, y, a, k, alpha) {
   c.save(); c.globalAlpha = alpha; c.translate(x, y); c.rotate(a); c.drawImage(S.seed, -w / 2, -h * 0.34, w, h); c.restore();
 }
 const DD = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, y: 0, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: 0, prot: 0,
-  bt: 0, b0: 0, rise: null, wingOut: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null,
+  rotV: 0, bt: 0, b0: 0, rise: null, wingOut: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null,
   thm: { cur: 0, from: null, k: 1 } };   // the scene shown, the one fading out under it and how far in the new one is
 const ddcv = $('#dd-cv'), ddctx = ddcv.getContext('2d');
 function ddBest() { try { return parseInt(localStorage.getItem(DD_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
@@ -11249,7 +11249,7 @@ function ddStart() {
   ddResize();
   endBest('dandelion');
   const g = ddGeo();
-  Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, y: g.ground * 0.48, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: ddBest(),
+  Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, y: g.ground * 0.48, vy: 0, rot: 0, rotV: 0, logs: [], dist: 0, m: 0, score: 0, best: ddBest(),
     prot: 0, bt: 0, b0: 0, rise: null, wingOut: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: g.ground * 0.48, seeds: [], pops: [], end: 0,
     thm: { cur: 0, from: null, k: 1 } });
   DD.amb = Array.from({ length: 16 }, () => ({ x: Math.random() * g.W, y: 40 * g.s + Math.random() * (g.ground - 80 * g.s), k: 0.6 + Math.random() * 0.6, ph: Math.random() * 6 }));
@@ -11307,7 +11307,7 @@ function ddRevive() {
   DD.logs = DD.logs.filter(l => l.x > g.hx + 150 * g.s);
   DD.grains = DD.grains.filter(r => r.x > g.hx + 150 * g.s - DD_SPACE * g.s / 2);
   const next = DD.logs[0];
-  Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, y: next ? (next.top + next.bot) / 2 + 40 * g.s : g.ground * 0.48, vy: 0, rot: 0, end: 0, prot: 0, rise: null, wingOut: 0 });
+  Object.assign(DD, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, y: next ? (next.top + next.bot) / 2 + 40 * g.s : g.ground * 0.48, vy: 0, rot: 0, rotV: 0, end: 0, prot: 0, rise: null, wingOut: 0 });
   gsfx('stTick', 1, 'pick');
   ddHud();
 }
@@ -11325,6 +11325,15 @@ function ddFrame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - DD.last) / 1000)); DD.last = now;
   if (DD.st === 'play' || DD.st === 'dying' || DD.st === 'over') ddUpdate(dt);
   ddDraw(now);
+}
+// the tilt follows how fast it rises or falls as on a spring (2026-12-18: it was set from the speed outright, so each flap
+// turned it 30 degrees in one frame): it leans over a moment and swings a little past before it settles
+const DD_TILT_W = 9, DD_TILT_Z = 0.65;   // the spring's quickness (rad/s), its damping
+function ddTilt(target, dt) {
+  for (let t = dt; t > 1e-6; t -= 1 / 120) {
+    const h = Math.min(t, 1 / 120);
+    DD.rotV += (DD_TILT_W * DD_TILT_W * (target - DD.rot) - 2 * DD_TILT_Z * DD_TILT_W * DD.rotV) * h; DD.rot += DD.rotV * h;
+  }
 }
 function ddUpdate(dt) {
   const g = ddGeo();
@@ -11344,7 +11353,7 @@ function ddUpdate(dt) {
   if (DD.st === 'play' && DD.phase === 'run' && DD.rise) {   // the wings: the way stopped, up (or down) to the gap, a hover, then on
     const R = DD.rise; R.t += dt;
     const k = Math.min(1, R.t / DD_WING_UP), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    DD.y = R.y0 + (R.y1 - R.y0) * e; DD.vy = 0; DD.rot = Math.max(-0.18, Math.min(0.35, DD.rot * 0.85));
+    DD.y = R.y0 + (R.y1 - R.y0) * e; DD.vy = 0; ddTilt(0, dt);
     if (R.t >= DD_WING_UP + DD_WING_HOLD) { DD.rise = null; DD.wingOut = DD_WING_OUT; DD.prot = DD_PROT; }
   } else if (DD.st === 'play' && DD.phase === 'run') {
     DD.t += dt; musicTempo(Math.floor(DD.t / 60)); itemTick('dandelion', dt); DD.prot = Math.max(0, DD.prot - dt);   // the tune a step faster every minute
@@ -11386,17 +11395,17 @@ function ddUpdate(dt) {
     if (ddBoosting()) {   // the booster: along its way through the gaps (eased onto it in 0.4 s), nothing hits
       DD.bt += dt; const q = Math.min(1, DD.bt / 0.4), w = q * q * (3 - 2 * q), ny = DD.b0 + (ddPathY(g) - DD.b0) * w;
       DD.vy = (ny - DD.y) / Math.max(dt, 1e-4); DD.y = ny;
-      DD.rot = Math.max(-0.18, Math.min(0.35, DD.vy / (2800 * g.s)));
+      ddTilt(Math.max(-0.16, Math.min(0.28, DD.vy / (2800 * g.s))), dt);
     } else {
       DD.vy += DD_GRAV * g.s * dt; DD.y += DD.vy * dt;
       const top = -DD_HIT.py * g.s * 0.55;   // not out over the top of the screen
       if (DD.y < top) { DD.y = top; DD.vy = Math.max(0, DD.vy); }
-      DD.rot = Math.max(-0.18, Math.min(0.35, DD.vy / (1400 * g.s)));
+      ddTilt(Math.max(-0.16, Math.min(0.28, DD.vy / (1500 * g.s))), dt);
       if (DD.y + DD_HIT.foot * g.s > g.ground) { DD.y = g.ground - DD_HIT.foot * g.s; ddCrash(true); }
       else if (DD.prot <= 0 && DD.logs.some(l => ddHits(g, l))) ddCrash(false);
     }
   } else if (DD.st === 'play') {   // the countdown: it hovers
-    DD.vy = 0; DD.rot = 0;
+    DD.vy = 0; DD.rot = 0; DD.rotV = 0;
   } else if (DD.st === 'dying') {   // down to the ground, turning over
     DD.vy += DD_GRAV * g.s * dt; DD.y = Math.min(g.ground - DD_HIT.foot * g.s, DD.y + DD.vy * dt); DD.rot = Math.min(1.6, DD.rot + dt * 5);
     DD.end -= dt;
