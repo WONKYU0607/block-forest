@@ -3203,7 +3203,10 @@ function audio() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   let ctx;
-  try { ctx = new AC(); } catch (e) { return null; }
+  // 'balanced': a somewhat larger output buffer than the default (the phone's smallest, a few ms), so a busy moment (a
+  // game starting, a heavy frame) does not leave the speaker without samples - heard as crackling (the caterpillar, on
+  // the S26); the sounds come a few ms later, not heard in these games
+  try { ctx = new AC({ latencyHint: 'balanced' }); } catch (e) { try { ctx = new AC(); } catch (e2) { return null; } }
   wireAudio(ctx);
   return ctx;
 }
@@ -3291,7 +3294,10 @@ function loadTune(url) {
 }
 function loadMusic() {
   loadTune(musVar().url);
-  const nx = MUSIC[SND.track][SND.lvl + 1]; if (nx) loadTune(nx.url);   // the next faster one in the background (2026-12-18: not all of
+  // the next faster one a little later: not decoded while the game is starting (a busy moment: see audio()); it is
+  // needed a minute in at the soonest (and musicTempo asks for it then if it is not in yet)
+  const nx = MUSIC[SND.track][SND.lvl + 1], tr0 = SND.track;
+  if (nx) setTimeout(() => { if (SND.track === tr0 && SND.ctx) loadTune(nx.url); }, 8000);   // the next faster one in the background (2026-12-18: not all of
   // them at once - the dandelion has eight now, decoded about 66 MB; each step loads the one after it)
 }
 function startSource() {
@@ -3991,11 +3997,25 @@ function miniText(c, str, x, y, size, look, t) {
   const img = textImg(str, size, look, false);
   c.drawImage(img.c, x - img.w / 2 - img.pad, y - img.h / 2, img.w + img.pad * 2, img.h);
 }
-// a small four-point star with a dark edge
+// a small four-point star with a dark edge: drawn once (a size and a colour) into a small picture, then stamped. Filled
+// and stroked as a path each time it was most of the drawing in a busy frame (the caterpillar's magnet: 400 paths a
+// frame). The picture is made at the screen's pixels, its size rounded up to a step of 2^(1/4), drawn down to the size
+const STAR_PIC = new Map();
 function miniStar(c, x, y, r, col) {
-  c.beginPath();
-  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? r * 0.42 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
-  c.closePath(); c.fillStyle = col; c.fill(); c.lineWidth = 1.6; c.strokeStyle = MOL; c.stroke();
+  const m = c.getTransform(), k = Math.hypot(m.a, m.b) || 1, R = Math.max(0.5, r * k);
+  const q = Math.pow(2, Math.ceil(Math.log2(R) * 4) / 4), f = R / q, sw = Math.round(1.6 * k / f * 4) / 4, key = col + '|' + q + '|' + sw;
+  let pic = STAR_PIC.get(key);
+  if (!pic) {
+    if (STAR_PIC.size > 200) STAR_PIC.clear();
+    pic = document.createElement('canvas'); pic.width = pic.height = Math.ceil(2 * (q + sw)) + 2;
+    const x2 = pic.getContext('2d'), o = pic.width / 2;
+    x2.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 - Math.PI / 2, rr = i % 2 ? q * 0.42 : q; x2.lineTo(o + Math.cos(a) * rr, o + Math.sin(a) * rr); }
+    x2.closePath(); x2.fillStyle = col; x2.fill(); x2.lineWidth = sw; x2.strokeStyle = MOL; x2.stroke();
+    STAR_PIC.set(key, pic);
+  }
+  const S = pic.width * f / k;
+  c.drawImage(pic, x - S / 2, y - S / 2, S, S);
 }
 function miniCatch(it, g) {
   const y = g.top - g.r * 0.4;   // the points rise from over the squirrel's head
@@ -10277,6 +10297,7 @@ $('#btn-hh-quit').addEventListener('click', () => { sfx('pick'); hhFinish(); clo
    shorter ones' heads and keep away from longer ones' heads; new ones keep coming round the player, some longer (they
    frown; shorter ones look worried), and the ones left far behind go. Eaten, the game is over. ---------- */
 const CP_BEST = 'rise7-best-caterpillar';
+const CP_SPARK_MAX = 72, CP_POP_JOIN = 0.3;   // sparks at once at most (a dozen bites); a bite this soon after the last adds to its number
 const CP_PTS = 10;                     // a segment the player's grows (100 until 2026-11: scores ran into the billions)
 // world units (the screen is about 390 wide). Leaves are kept within CP_NEAR of the player's head and the others within
 // CP_FAR (both further out once the view reaches past them); past those they go, and new ones come in out of sight
@@ -10543,7 +10564,7 @@ function cpBurst(x, y, k, sp, c1, c2, s) {
   for (let i = 0; i < k; i++) { const a = i * Math.PI * 2 / k; CP.sparks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, t: 0, life: 0.45, c: i % 2 ? c1 : c2, s }); }
 }
 function cpEatLeaves() {
-  let rang = false;   // one bite sound a frame: a big one's magnet brings a dozen leaves in at once
+  let rang = false, got = 0, gx = 0, gy = 0;   // one bite sound a frame: a big one's magnet brings a dozen leaves in at once
   for (const w of CP.worms) {
     if (!w.alive) continue;
     const h = w.segs[0], reach = cpRad(cpLen(w)) + 11;
@@ -10552,13 +10573,19 @@ function cpEatLeaves() {
       if (Math.abs(l.x - h.x) > reach || Math.abs(l.y - h.y) > reach || Math.hypot(l.x - h.x, l.y - h.y) > reach) continue;
       CP.leaves.splice(i, 1); cpFeed(w, 1);
       if (w.me) {
-        CP.score += CP_PTS; cpHud(); pstAdd('caterpillar');   // leaves eaten
-        CP.pops.push({ text: '+' + CP_PTS, x: l.x, y: l.y - 22, t: 0, life: 0.55, size: 17, look: SCORE_LOOK });
-        cpBurst(l.x, l.y, 6, 110, '#d8ffb0', '#6fdc4a', 2.4);
+        CP.score += CP_PTS; got++; gx = l.x; gy = l.y; pstAdd('caterpillar');   // leaves eaten
+        if (CP.sparks.length < CP_SPARK_MAX) cpBurst(l.x, l.y, 6, 110, '#d8ffb0', '#6fdc4a', 2.4);
         if (!rang) { rang = true; gsfx('cpEat', semi((CP.score / CP_PTS) % 8), 'pick'); }
       }
     }
   }
+  if (!got) return;
+  CP.hud = true;   // (the score board once a frame: cpFrame)
+  // the points: leaves eaten one after another add up on one number, held over the last one while they keep coming, then
+  // rising away (a "+10" each piled up into a dark blot over a big one's head with the magnet)
+  const p = CP.pops.find(q => q.eat && q.t < CP_POP_JOIN);
+  if (p) { p.n += got; p.text = '+' + numTxt(p.n * CP_PTS); p.x = gx; p.y = gy - 22; p.t = Math.min(p.t, 0.22); }
+  else CP.pops.push({ eat: true, n: got, text: '+' + numTxt(got * CP_PTS), x: gx, y: gy - 22, t: 0, life: 0.55, size: 17, look: SCORE_LOOK });
 }
 // two heads meeting: the longer eats the shorter; the same length, they turn away from each other
 function cpMeet() {
@@ -10647,6 +10674,7 @@ function cpFrame(now) {
   CP.raf = requestAnimationFrame(cpFrame);
   const dt = Math.min(0.05, Math.max(0, (now - CP.last) / 1000)); CP.last = now;
   if (CP.st === 'play' || CP.st === 'over') cpUpdate(dt);
+  if (CP.hud) { CP.hud = false; cpHud(); }
   cpDraw(now);
 }
 function cpUpdate(dt) {
@@ -10765,6 +10793,7 @@ function cpDrawWorm(c, w, face, view, under) {   // under: drawn after the body,
 const cpHash = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
 // how many the player's has eaten, on its body just behind the face (at screen size: the view's scale undone), drawn
 // over the body and under the head, so when a hard turn curls the body round beside the head, the face stays on top
+const CP_TAG = {};   // (the body's number: its canvas, liveText)
 function cpTag(c, me, cam, z, W, H, sx, dpr, now) {
   // the point exactly 2.4 radii back along the body, between two segments (snapping to the nearest segment made it
   // jump a segment back and forth whenever the distance fell right on one)
@@ -10778,13 +10807,13 @@ function cpTag(c, me, cam, z, W, H, sx, dpr, now) {
   if (!p) { const a = me.a; p = { x: sg[0].x - Math.cos(a) * want, y: sg[0].y - Math.sin(a) * want }; }
   CP.tag = { x: (p.x - cam.x) * z + W / 2 + sx, y: (p.y - cam.y) * z + H / 2 };
   c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  miniText(c, numTxt(Math.round(CP.score / CP_PTS)), CP.tag.x, CP.tag.y, 17, SUB_LOOK, now);
+  liveText(CP_TAG, c, numTxt(Math.round(CP.score / CP_PTS)), CP.tag.x, CP.tag.y, 17, SUB_LOOK, 'center');
   c.restore();
 }
 function cpDraw(now) {
   const c = cpctx, W = CP.W, H = CP.H, cam = CP.cam, z = cam.z, dpr = CP.k || 1;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.fillStyle = '#244c22'; c.fillRect(0, 0, W, H);
+  if (!cpArt.grass) { c.fillStyle = '#244c22'; c.fillRect(0, 0, W, H); }   // (with the grass in, the grass covers it all: not filled twice)
   const sx = CP.shake > 0 ? Math.sin(now / 18) * 7 * CP.shake / 0.35 : 0;
   c.setTransform(dpr * z, 0, 0, dpr * z, dpr * (W / 2 - cam.x * z + sx), dpr * (H / 2 - cam.y * z));
   const view = [cam.x - W / 2 / z, cam.y - H / 2 / z, cam.x + W / 2 / z, cam.y + H / 2 / z];
@@ -10792,7 +10821,8 @@ function cpDraw(now) {
   if (cpArt.grass) {
     const src = cpArt.grassSoft || cpArt.grass;
     if (!CP.pat || CP.patSrc !== src) { CP.patSrc = src; CP.pat = c.createPattern(src, 'repeat'); try { CP.pat.setTransform(new DOMMatrix().scale(CP_GRASS / src.width)); } catch (e) { /* old browsers: the picture's own size */ } }
-    c.fillStyle = CP.pat; c.fillRect(view[0] - 10, view[1] - 10, view[2] - view[0] + 20, view[3] - view[1] + 20);
+    const m = 10 + 12 / z;   // (past the edges by more than a shake moves it, however far it is zoomed out)
+    c.fillStyle = CP.pat; c.fillRect(view[0] - m, view[1] - m, view[2] - view[0] + 2 * m, view[3] - view[1] + 2 * m);
   } else {
   c.fillStyle = '#4f9a43'; c.fillRect(view[0] - 10, view[1] - 10, view[2] - view[0] + 20, view[3] - view[1] + 20);
   const G = 64;
@@ -10837,9 +10867,9 @@ function cpDraw(now) {
   for (const p of CP.pops) {
     const q = p.t / p.life, x = (p.x - cam.x) * z + W / 2 + sx, y = (p.y - cam.y) * z + H / 2;
     c.save(); c.globalAlpha = q > 0.7 ? (1 - q) / 0.3 : 1;
-    const hw = textImg(p.text, p.size, p.look, false).w * 0.6 + 6;
+    const hw = (p.lt ? p.lt.w : p.size * 0.55 * p.text.length) * 0.6 + 6;
     c.translate(Math.max(hw, Math.min(W - hw, x)), y - q * 26); const sc = popScale(p.t * 1000); c.scale(sc, sc);
-    miniText(c, p.text, 0, 0, p.size, p.look, now);
+    liveText(p, c, p.text, 0, 0, p.size, p.look, 'center', dpr);
     c.restore();
   }
   if (cpTouch && CP.st === 'play') {   // the thumb's stick: a ring where it went down, the knob under the thumb
@@ -13073,9 +13103,9 @@ function textImg(str, size, look, thin) {
 // a line that changes now and then (a count going up), in one picture kept in slot.lt and made again only when the text
 // changes, at the canvas's own resolution: textImg would make a new picture (a new canvas) for every value (2026-12-18:
 // the dandelion's distance and the frog's stones, several a second). align 'left': x is where it starts
-function liveText(slot, c, str, x, y, size, look, align) {
+function liveText(slot, c, str, x, y, size, look, align, kFix) {   // (kFix: the resolution to draw it at, when the canvas is scaled for a moment)
   let L = slot.lt;
-  const k = c.getTransform().a, sz = Math.round(size * 2) / 2;
+  const k = kFix || c.getTransform().a, sz = Math.round(size * 2) / 2;
   if (!L) L = slot.lt = { c: document.createElement('canvas'), str: null };
   if (L.str !== str || L.gen !== textGen || L.k !== k) {
     ctx.font = `${Math.round(sz)}px ${look.font || FANCY}`;
@@ -13986,7 +14016,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { tr, bots: { on: botsOn, week: () => rkWeek(), weekAt: botWeekAt }, bonus: (g, X) => { HERO_ADD[g] = 0; heroScore(g, X); const pt = BONUS_OF[g]; HERO_ADD[g] = 0; BONUS_OF[g] = {}; return pt; }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, DD_ART, DD_POSE, FG_ART, FG_POSE, FG_TALL, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { miniStar, tr, bots: { on: botsOn, week: () => rkWeek(), weekAt: botWeekAt }, bonus: (g, X) => { HERO_ADD[g] = 0; heroScore(g, X); const pt = BONUS_OF[g]; HERO_ADD[g] = 0; BONUS_OF[g] = {}; return pt; }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, DD_ART, DD_POSE, FG_ART, FG_POSE, FG_TALL, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
