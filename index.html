@@ -4364,12 +4364,13 @@ async function rkPull() {
    (BOT_W0, the week of 2026-12-14). A real player cannot take one of their nicknames. ---------- */
 // The names as players pick their own (2026-12-18, the user: nothing that gives them away; the English ones as English
 // speakers would have them): no names out of the game's own world (acorns, the forest, blocks), names, nicknames and
-// birthdays, Korean typed on an English keyboard, a few words; 30 Korean, 20 English. Each within the nickname rule
+// birthdays, Korean typed on an English keyboard, a few words (none of two letters alone: a real player may have one from
+// before they were made up); 30 Korean, 20 English. Each within the nickname rule
 // (2-10 of 가-힣 A-Z a-z 0-9 _). The order only sets who is how good (by place in the list)
 const BOT_NAMES = ['민준0312', 'jake_m', '하루살이', 'jiwoo_k', 'Emily91', '김씨네', '서연이네', 'tylerb', '귀차니즘', '야근중',
-  'sarahk22', '곰돌이', '수원불주먹', 'mattyp', '철수아빠', 'hyun_99', 'Chloe_R', '도윤맘', '라면한그릇', 'bigmike',
-  '오늘도출근', '방구석고수', 'Kayla04', 'seojun07', '감자', 'dannyboy', '시험망함', '부산갈매기', 'jessie_b', '앙꼬',
-  'ethan_w', '빵떡이', '소금빵', 'oliviaaa', 'mj0815', 'Grandma_J', '정민', '이불밖은위험', 'notjosh', '쿨쿨',
+  'sarahk22', '곰돌이99', '수원불주먹', 'mattyp', '철수아빠', 'hyun_99', 'Chloe_R', '도윤맘', '라면한그릇', 'bigmike',
+  '오늘도출근', '방구석고수', 'Kayla04', 'seojun07', '왕감자', 'dannyboy', '시험망함', '부산갈매기', 'jessie_b', '앙꼬빵',
+  'ethan_w', '빵떡이', '소금빵', 'oliviaaa', 'mj0815', 'Grandma_J', '정민이', '이불밖은위험', 'notjosh', '쿨쿨이',
   'Ryan1987', 'dkssud', 'brookeee', '대충살자', 'Zach_T', '지호아빠', 'coffeeguy', 'ssong2', 'pizzalover', 'Ava_m'];
 const BOT_KEYS = new Set(BOT_NAMES.map(n => n.toLowerCase()));
 const BOT_W0 = 2971, BOT_WEEK = 604800000;
@@ -6293,7 +6294,8 @@ function frUI() {
   if ($('#friends').hidden) return;
   const list = $('#fr-list'), m = frMine(), top = list.scrollTop;
   if (!m) { list.replaceChildren(pickNote(tr(FRS.busy ? 'loading' : 'loginErr'))); return; }
-  const asks = frAsksSeen(), friends = m.friends.filter(f => frProf(f.uid)), waiting = m.waiting.filter(w => frProf(w.uid));
+  const bots = botAsks().map(i => { const uid = 'bot-' + i; FRS.profs[uid] = botProf(i); return { uid, bot: i }; });
+  const asks = frAsksSeen(), friends = m.friends.filter(f => frProf(f.uid)), waiting = [...m.waiting.filter(w => frProf(w.uid)), ...bots];
   friends.sort((a, b) => (frProf(b.uid).seen || 0) - (frProf(a.uid).seen || 0));
   const out = [];
   if (asks.length) {
@@ -6305,7 +6307,8 @@ function frUI() {
   for (const f of friends) out.push(frRow(f.uid, frSeen(frProf(f.uid).seen), [frHeartBtn(f)], () => frCardOpen(f.uid)));
   if (waiting.length) {
     out.push(frLabel(tr('frWaiting', waiting.length)));
-    for (const w of waiting) out.push(frRow(w.uid, tr('frWait'), [frBtn(tr('frCancel'), '', () => frDrop(w.uid))]));
+    for (const w of waiting) out.push(frRow(w.uid, tr('frWait'), [frBtn(tr('frCancel'), '', () => w.bot !== undefined
+      ? (sfx('back'), botAskSet(botAsks().filter(i => i !== w.bot)), frUI()) : frDrop(w.uid))]));
   }
   list.replaceChildren(...out); list.scrollTop = top;
   fitLine([...list.querySelectorAll('.fr-tx b')], 12);   // long nicknames smaller rather than cut (down to 12px)
@@ -6328,7 +6331,16 @@ function frAskName() {
     const m = await frLoad(true);
     if (!m) throw { code: 'offline' };
     const who = await NET.findName(name);
-    if (!who) { sfx('back'); toast(tr('frNoName')); return; }
+    if (!who) {
+      const bi = BOT_NAMES.findIndex(n => n.toLowerCase() === name.toLowerCase());
+      if (bi < 0) { sfx('back'); toast(tr('frNoName')); return; }
+      if (botAsks().includes(bi)) { toast(tr('frAsked', BOT_NAMES[bi])); return; }
+      if (m.friends.length >= NET.FR_MAX) throw { code: 'full' };
+      await new Promise(res => setTimeout(res, 250 + Math.random() * 250));   // (as long as an ask takes)
+      botAskSet([...botAsks(), bi]);
+      inp.value = ''; inp.blur(); sfx('pick'); toast(tr('frSent', BOT_NAMES[bi])); frUI();
+      return;
+    }
     if (m.friends.some(f => f.uid === who.uid)) { toast(tr('frAlready', who.name)); return; }
     if (m.waiting.some(w => w.uid === who.uid)) { toast(tr('frAsked', who.name)); return; }
     const r = await NET.friendAsk(who.uid, m);
@@ -6336,6 +6348,23 @@ function frAskName() {
     sfx(r === 'friends' ? 'mission' : 'pick'); toast(tr(r === 'friends' ? 'frNow' : 'frSent', who.name));
     await frLoad(true);
   });
+}
+// friend asks to the boards' made-up players (the user's call, 2026-12-18: an ask to one goes as to anyone, and waits
+// for ever): kept on this phone by account, shown with the asks waiting, taken back like them. Their pictures: half one
+// of the characters at a stage, half none (seeded by the name: the same each time)
+const BOT_ASK = 'forest-botask';
+function botAsks() {
+  if (!ME) return [];
+  try { const a = (JSON.parse(localStorage.getItem(BOT_ASK) || '{}') || {})[ME.uid]; return Array.isArray(a) ? a.filter(i => BOT_NAMES[i]) : []; } catch (e) { return []; }
+}
+function botAskSet(list) {
+  if (!ME) return;
+  try { const all = JSON.parse(localStorage.getItem(BOT_ASK) || '{}') || {}; all[ME.uid] = list; localStorage.setItem(BOT_ASK, JSON.stringify(all)); } catch (e) { /* storage unavailable */ }
+}
+function botProf(i) {
+  const r = botRng('av|' + i), keys = Object.keys(HERO_SKIN), p = { name: BOT_NAMES[i] };
+  if (r() < 0.5) { p.av = keys[Math.floor(r() * keys.length)]; p.heroes = { [p.av]: Math.floor(r() * 12) }; }
+  return p;
 }
 function frAccept(uid) {
   const name = frName(uid);
