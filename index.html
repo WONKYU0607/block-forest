@@ -426,8 +426,17 @@ body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 #dandelion[hidden], #frog[hidden] { display: none; }
 #dandelion .mini-hud, #frog .mini-hud { flex: none; margin: max(10px, var(--sa-t)) 10px 0; }
 #dd-cv, #fg-cv { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; margin-bottom: var(--sa-b); }
+#dd-cv { position: relative; z-index: 1; }
+#dd-sky { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }   /* the sky (ddSkyPaint): under the game's canvas */
 #dandelion .overlay, #frog .overlay { z-index: 3; }
-#fg-cv { margin-bottom: 0; }   /* the buttons' row under it keeps clear of the phone's bar */
+#fg-cv { margin-bottom: 0; }
+/* the frog's water and its shimmer: pictures under the game's canvas, moved (fgWater), drawn by the phone's compositor
+   rather than painted each frame (2026-12-18: two whole screens of pixels a frame on the canvas) */
+#fg-cv { position: relative; z-index: 1; }
+#fg-water { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+#fg-water i { position: absolute; left: 0; top: 0; width: 100%; background-repeat: repeat-y; will-change: transform; }
+#fg-water .w { background-image: url("fg-water.webp"); }
+#fg-water .sh { background-image: url("fg-shimmer.webp"); }   /* the buttons' row under it keeps clear of the phone's bar */
 /* Frog Hop's four buttons, one under each lane (2026-12-17: tapping the lane itself was not seen); the sides and the gaps
    are set by fgResize so each button is centred under its lane */
 .st-pad.fg-pad { padding: 8px 24px max(14px, calc(var(--sa-b) + 8px)); gap: 8px; }   /* (8px clear of the phone's bar, its shadow too) */
@@ -1587,6 +1596,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <button id="btn-dd-pause" class="chip" type="button" aria-label="멈추고 메뉴 열기" data-ta="pause"><i class="pz" aria-hidden="true"></i><span data-t="dandelionShort">민들레</span></button>
     <div class="stat best"><span class="label" data-t="best">최고</span><span id="dd-best" class="num">0</span></div>
   </header>
+  <canvas id="dd-sky" aria-hidden="true"></canvas>
   <canvas id="dd-cv"></canvas>
   <section id="dd-menu" class="overlay" hidden>
     <div class="card">
@@ -1603,6 +1613,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <button id="btn-fg-pause" class="chip" type="button" aria-label="멈추고 메뉴 열기" data-ta="pause"><i class="pz" aria-hidden="true"></i><span data-t="frogShort">징검다리</span></button>
     <div class="stat best"><span class="label" data-t="best">최고</span><span id="fg-best" class="num">0</span></div>
   </header>
+  <div id="fg-water" aria-hidden="true"><i class="w"></i><i class="sh"></i></div>
   <canvas id="fg-cv"></canvas>
   <div class="st-pad fg-pad" id="fg-pad"><button class="st-btn fg-btn" type="button" data-lane="0" data-ta="fgLane1"><img src="fg-stone1.webp" alt="" draggable="false"></button><button class="st-btn fg-btn" type="button" data-lane="1" data-ta="fgLane2"><img src="fg-stone1.webp" alt="" draggable="false"></button><button class="st-btn fg-btn" type="button" data-lane="2" data-ta="fgLane3"><img src="fg-stone1.webp" alt="" draggable="false"></button><button class="st-btn fg-btn" type="button" data-lane="3" data-ta="fgLane4"><img src="fg-stone1.webp" alt="" draggable="false"></button></div>
   <section id="fg-menu" class="overlay" hidden>
@@ -1930,6 +1941,34 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
 <div id="toast" class="toast" role="status" hidden></div>
 
 <canvas id="fxc" aria-hidden="true"></canvas>
+<script>
+// ---- the address ending ?perf (2026-12-18, to see a phone's frames: "the dandelion lags badly" on a Galaxy S26, where
+// nothing here could measure): a small panel top right, each half second - frames a second, the gap between frames (the
+// middle one, 9 in 10 under, the longest), frames over 25 ms, and the script's time a frame (the rest of a slow frame is
+// the drawing, done after it). Nothing without ?perf.
+if (/[?&]perf\b/.test(location.search)) (() => {
+  const raf = window.requestAnimationFrame.bind(window), js = new Map();
+  window.requestAnimationFrame = cb => raf(t => { const a = performance.now(); try { cb(t); } finally { js.set(t, (js.get(t) || 0) + performance.now() - a); } });
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;left:4px;bottom:calc(4px + env(safe-area-inset-bottom));z-index:99999;padding:4px 7px;border-radius:6px;background:rgba(0,0,0,0.72);color:#fff;font:11px/1.35 monospace;white-space:pre;pointer-events:none';
+  let gaps = [], last = 0, t0 = 0;
+  const q = (a, p) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * p))] : 0;
+  const tick = t => {
+    if (last) gaps.push(t - last);
+    last = t; if (!t0) t0 = t;
+    if (t - t0 >= 500) {
+      const g = gaps.slice().sort((x, y) => x - y), j = [...js.values()].sort((x, y) => x - y);
+      box.textContent = `${Math.round(gaps.length * 1000 / (t - t0))} fps  ${innerWidth}x${innerHeight} @${devicePixelRatio}\n` +
+        `frame ${q(g, 0.5).toFixed(1)} / 90% ${q(g, 0.9).toFixed(1)} / max ${(g[g.length - 1] || 0).toFixed(1)} ms\n` +
+        `>25ms ${g.filter(x => x > 25).length}   js ${q(j, 0.5).toFixed(1)} / 90% ${q(j, 0.9).toFixed(1)} ms`;
+      if (!box.isConnected && document.body) document.body.append(box);
+      gaps = []; js.clear(); t0 = t;
+    }
+    raf(tick);
+  };
+  raf(tick);
+})();
+</script>
 <script>
 (() => {
 'use strict';
@@ -11207,11 +11246,13 @@ const DD_LAYER_WH = { far: [780, 230], clouds: [780, 250], hills: [780, 210], tr
 // 2.625 screen's full resolution, about 45 MB, were more than the browser kept on the graphics card for its canvas here -
 // each frame of the 1.6 s wipe went from 1.5 to 30 ms of script; at 2 a pixel both are about 26 MB and it stays 1.5 ms)
 const DD_LAYER_DPR = 2;
-function ddLayerPic(im, w, h) {
+function ddLayerPic(im, w, h, kmax = DD_LAYER_DPR, flip = false) {   // (the frog's water and banks too; flip: mirrored)
   if (!im) return null;
-  const k = Math.min(dpr, DD_LAYER_DPR), c = document.createElement('canvas');
+  const k = Math.min(dpr, kmax), c = document.createElement('canvas');
   c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
-  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high';
+  if (flip) { x.translate(c.width, 0); x.scale(-1, 1); }
+  x.drawImage(im, 0, 0, c.width, c.height);
   c.cw = c.width / k; c.ch = c.height / k;
   return c;
 }
@@ -11229,16 +11270,30 @@ function ddThemeLayers(g, S, i, all = true) {
   return L.done ? L : null;
 }
 // a scene's log pictures at their size (small, so kept for every scene once made; the day's are the scene's own)
+// a log's body: the bark down a column as tall as the screen's sky (a whole number of the bark's repeats, so either end
+// lines up with one) with its two edges drawn; a piece is a part of it from its cut end (2026-12-18: each piece was its
+// bark drawn 2 to 4 times in a rounded clip and its outline stroked, every frame)
+function ddLogCol(g, bark) {
+  const s = g.s, k = Math.min(dpr, DD_MAXK), lw = DD_LOGW * s, m = 3 * s, bw = bark.width / dpr, bh = bark.height / dpr;
+  const ch = Math.ceil((g.ground + 40 * s) / bh) * bh, c = document.createElement('canvas');
+  c.width = Math.ceil((lw + m * 2) * k); c.height = Math.ceil(ch * k);
+  const x = c.getContext('2d'); x.scale(k, k);
+  for (let y = 0; y < ch; y += bh) x.drawImage(bark, m, y, bw, bh);
+  x.fillStyle = MOL; x.fillRect(m - 2 * s, 0, 4 * s, ch); x.fillRect(m + lw - 2 * s, 0, 4 * s, ch);
+  c.cw = lw + m * 2; c.ch = ch; c.m = m; c.k = k;
+  return c;
+}
 function ddLogPics(g, S, i, im) {
   if (S.lg[i]) return S.lg[i];
-  if (i === 0) return (S.lg[0] = { bark: S.bark, cap: S.cap, leaf: S.leaf });
+  if (i === 0) return (S.lg[0] = { bark: S.bark, cap: S.cap, leaf: S.leaf, col: ddLogCol(g, S.bark) });
   if (!im || !DD_LOGPICS.every(n => im[n])) return null;
   const s = g.s, lw = DD_LOGW * s;
   const L = { bark: artPic(im.bark, lw, lw * 220 / 66), cap: artPic(im.cap, lw * 80 / 66, lw * 28 / 66), leaf: artPic(im.leaf, 30 * s, 18 * s) };
   if (im.capu) L.capu = artPic(im.capu, lw * 80 / 66, lw * 28 / 66);
+  L.col = ddLogCol(g, L.bark);
   return (S.lg[i] = L);
 }
-const ddLogLook = (S, th) => S.lg[th] || { bark: S.bark, cap: S.cap, leaf: S.leaf };   // (not made yet: the day's)
+const ddLogLook = (S, th) => S.lg[th] || S.lg[0] || (S.lg[0] = { bark: S.bark, cap: S.cap, leaf: S.leaf, col: ddLogCol(ddGeo(), S.bark) });   // (not made yet: the day's)
 // the scene behind x: while the next is wiped in (from the right), the old one left of the wipe's middle
 const ddWipeX = g => g.W - DD.thm.k * (g.W + 110 * g.s);
 const ddSceneAt = (g, x) => (DD.thm.from !== null && x < ddWipeX(g) + 55 * g.s ? DD.thm.from : DD.thm.cur);
@@ -11255,8 +11310,9 @@ function ddSeedPic(c, S, x, y, a, k, alpha) {
 }
 const DD = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, y: 0, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: 0, prot: 0,
   rotV: 0, bt: 0, b0: 0, rise: null, wingOut: 0, chunks: [], bits: [], shake: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null,
-  thm: { cur: 0, from: null, k: 1 } };   // the scene shown, the one fading out under it and how far in the new one is
-const ddcv = $('#dd-cv'), ddctx = ddcv.getContext('2d');
+  thm: { cur: 0, from: null, k: 1 }, k: 1, skyKey: null, lt: null };   // the scene shown, the one fading out under it and how far in the new one is
+const ddcv = $('#dd-cv'), ddctx = ddcv.getContext('2d'), ddskx = $('#dd-sky').getContext('2d');
+$('#dd-sky').addEventListener('contextrestored', () => { DD.skyKey = null; });   // (a phone may drop a canvas while away)
 function ddBest() { try { return parseInt(localStorage.getItem(DD_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
 // sizes on screen: s scales to a 390px screen; the ground's top; where the mouse flies across
 function ddGeo() {
@@ -11270,10 +11326,18 @@ const ddSpeed = g => DD_V0 * ddSpeedK() * g.s;
 const ddSpace = g => DD_SPACE * g.s * Math.max(1, ddSpeedK() / (DD_V1 / DD_V0));   // from one log to the next
 const ddBoosting = () => itemRun('dandelion', 'ddboost');
 const ddV = g => ddSpeed(g) * (ddBoosting() ? DD_BOOST : 1);   // the way's speed now (the booster's three times)
+// (2026-12-18, "the dandelion lags badly from the start" on a Galaxy S26: it drew about 3.4 screens of pixels a frame at the
+// phone's full resolution - the bunny's stairs draw 0.3 - so: at most 2 pixels a point (as the caterpillar), the sky on a
+// canvas of its own drawn only when it changes (ddSkyPaint), each log one picture (no clip, no outline drawn a frame), the
+// distance in a picture made again only as it changes (liveText))
+const DD_MAXK = 2;
 function ddResize() {
   const r = ddcv.getBoundingClientRect();
-  DD.W = Math.max(1, Math.round(r.width)); DD.H = Math.max(1, Math.round(r.height));
-  ddcv.width = Math.round(DD.W * dpr); ddcv.height = Math.round(DD.H * dpr);
+  DD.W = Math.max(1, Math.round(r.width)); DD.H = Math.max(1, Math.round(r.height)); DD.k = Math.min(dpr, DD_MAXK);
+  ddcv.width = Math.round(DD.W * DD.k); ddcv.height = Math.round(DD.H * DD.k);
+  const g = ddGeo(), sk = $('#dd-sky');
+  sk.style.left = ddcv.offsetLeft + 'px'; sk.style.top = ddcv.offsetTop + 'px'; sk.style.width = DD.W + 'px'; sk.style.height = g.ground + 'px';
+  sk.width = Math.round(DD.W * DD.k); sk.height = Math.round(g.ground * DD.k); DD.skyKey = null;
 }
 function ddHud() {
   $('#dd-score').textContent = numTxt(DD.score); fitNum($('#dd-score'));
@@ -11599,12 +11663,8 @@ function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy, th) {
   if (h <= 0) return;
   const S0 = ddScene(g), S = S0 && ddLogLook(S0, th);
   if (S) {   // the pictures (its scene's): bark from the cut end away (so it does not slide), the outline, the cut end, two leaves by it
-    const bw = S.bark.width / dpr, bh = S.bark.height / dpr, ey = fromTop ? y1 : y0;
-    c.save(); rr(c, x, top, w, h, 6 * s); c.clip();
-    if (fromTop) for (let yy = ey - bh; yy > top - bh; yy -= bh) c.drawImage(S.bark, x, yy, bw, bh);
-    else for (let yy = ey; yy < top + h; yy += bh) c.drawImage(S.bark, x, yy, bw, bh);
-    c.restore();
-    rr(c, x, top, w, h, 6 * s); c.lineWidth = 4 * s; c.strokeStyle = MOL; c.stroke();
+    const ey = fromTop ? y1 : y0, C = S.col, hh = Math.min(h, C.ch), sy = fromTop ? C.ch - hh : 0;   // (from its cut end)
+    c.drawImage(C, 0, sy * C.k, C.width, hh * C.k, x - C.m, fromTop ? ey - hh : ey, C.cw, hh);
     const lw = S.leaf.width / dpr, lh = S.leaf.height / dpr, ly = fromTop ? ey - 12 * s : ey + 12 * s, d = fromTop ? 1 : -1;
     for (const [lx, a, k] of [[x + 3 * s, Math.PI - 0.45 * d, 1], [x + w - 3 * s, 0.45 * d, 1], [leafy > 0.5 ? x + w - 4 * s : x + 4 * s, (leafy > 0.5 ? 0.95 : Math.PI - 0.95) * d, 0.75]]) {
       c.save(); c.translate(lx, ly + (k < 1 ? 7 * s * d : 0)); c.rotate(a); c.drawImage(S.leaf, -lw * k * 0.07, -lh * k / 2, lw * k, lh * k); c.restore();
@@ -11639,7 +11699,7 @@ function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy, th) {
 // The edges on whole device pixels, the bands meeting edge to edge (2026-12-18: each band was 0.5 px wider than its step,
 // the overlaps blended twice: faint vertical lines through the band)
 function ddWipe(c, g, k, y0, h, old, nu) {
-  const band = 110 * g.s, n = 12, x = g.W - k * (g.W + band), px = v => Math.round(v * dpr) / dpr, e = px(x + band);
+  const K = c.getTransform().a, band = 110 * g.s, n = 12, x = g.W - k * (g.W + band), px = v => Math.round(v * K) / K, e = px(x + band);
   if (e > 0) { c.save(); c.beginPath(); c.rect(0, y0, Math.min(g.W, e), h); c.clip(); old(c); c.restore(); }
   if (e < g.W) { c.save(); c.beginPath(); c.rect(e, y0, g.W - e, h); c.clip(); nu(c); c.restore(); }
   for (let j = 0; j < n; j++) {
@@ -11673,12 +11733,20 @@ function ddSky(c, g, T) {
   c.fillStyle = 'rgba(190,170,120,0.35)';
   for (const [dx, dy, r] of [[-7, -4, 5], [6, 5, 4], [4, -9, 2.6], [-3, 9, 2.4]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); c.fill(); }
 }
+function ddSkyPaint(g, cur, from) {
+  const TH = DD.thm, x = ddskx, key = from && cur ? 'wipe' : [cur ? TH.cur : TH.from, DD.W, DD.H, DD.k].join('|');
+  if (key !== 'wipe' && key === DD.skyKey) return;
+  DD.skyKey = key;
+  x.setTransform(DD.k, 0, 0, DD.k, 0, 0);
+  if (from && cur) ddWipe(x, g, TH.k, 0, g.ground, y => ddSky(y, g, DD_THEMES[TH.from]), y => ddSky(y, g, DD_THEMES[TH.cur]));
+  else ddSky(x, g, DD_THEMES[cur ? TH.cur : TH.from]);
+}
 function ddBack(c, g, now = performance.now()) {
   const s = g.s, sc = DD.dist, S = ddScene(g), TH = DD.thm;
   const cur = S && ddThemeLayers(g, S, TH.cur), from = S && TH.from !== null ? ddThemeLayers(g, S, TH.from) : null;
   if (S && (cur || from)) {
+    ddSkyPaint(g, cur, from);
     const scene = (i, L, x = c) => {
-      ddSky(x, g, DD_THEMES[i]);
       ddTile(x, L.far, sc * 0.06, g.ground - 300 * s);
       ddTile(x, L.clouds, sc * 0.12 + now / 1000 * 5 * s, 16 * s);
       ddTile(x, L.hills, sc * 0.25, g.ground - 204 * s);
@@ -11800,7 +11868,8 @@ function ddPics() {
 }
 function ddDraw(now) {
   const c = ddctx, g = ddGeo(), P = ddPics(), s = g.s;
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ddcv.width, ddcv.height);
+  c.setTransform(DD.k, 0, 0, DD.k, 0, 0);
   if (DD.shake > 0) { const a = 7 * s * DD.shake / DD_SHAKE, t = now / 1000; c.translate(a * Math.sin(t * 2 * Math.PI * 23), a * 0.6 * Math.cos(t * 2 * Math.PI * 17)); }   // a log broken
   ddBack(c, g, now);
   const TH = DD.thm, wx = ddWipeX(g), pad = 24 * s;   // the logs in their scene's look: one the wipe is over, wiped with it
@@ -11847,8 +11916,7 @@ function ddDraw(now) {
     c.restore();
   }
   // the distance flown, top left
-  const txt = tr('ddMeters', numTxt(DD.m)), lab = textImg(txt, 18, SUB_LOOK, false);
-  miniText(c, txt, 16 + lab.w / 2, 22, 18, SUB_LOOK, now);
+  liveText(DD, c, tr('ddMeters', numTxt(DD.m)), 16, 22, 18, SUB_LOOK, 'left');
   // the countdown in big numbers, then 'go' (as the bunny stairs)
   if (DD.phase === 'count' && DD.st === 'play') {
     c.save(); c.translate(DD.W / 2, DD.H * 0.3); const sc = popScale(DD.cdT * 1000); c.scale(sc, sc);
@@ -11864,7 +11932,7 @@ function ddDraw(now) {
 ddcv.addEventListener('pointerdown', e => { if (DD.st !== 'play') return; e.preventDefault(); ddFlap(); });
 addEventListener('keydown', e => { if (DD.st === 'play' && (e.key === ' ' || e.key === 'ArrowUp') && !e.repeat) { ddFlap(); e.preventDefault(); } });
 addEventListener('resize', () => { if (DD.st !== 'off') { ddResize(); DD.img = null; DD.sc = null; } });
-document.addEventListener('visibilitychange', () => { if (document.hidden && DD.st === 'play') ddPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && DD.st === 'play') ddPause(); if (!document.hidden) DD.skyKey = null; });   // (back: the sky drawn again, in case the phone dropped it)
 $('#mg-dandelion').addEventListener('click', () => { sfx('pick'); openDandelion(); });
 $('#btn-dd-pause').addEventListener('click', () => { sfx('pick'); ddPause(); });
 $('#btn-dd-resume').addEventListener('click', () => { sfx('pick'); $('#dd-menu').hidden = true; DD.st = 'play'; DD.last = performance.now(); musicStart(false); });
@@ -11917,21 +11985,21 @@ const loadFgScene = () => fgScReady || (fgScReady = scenePics(FG_SCENE, fgSc).th
 const fgSceneOk = () => Object.keys(FG_SCENE).every(k => fgSc[k]);
 function fgScene(g) {
   if (!fgSceneOk()) return null;
-  const key = [FG.W, FG.H, dpr].join('|');
+  const key = [FG.W, FG.H, dpr, FG.k].join('|');
   if (FG.sc && FG.sc.key === key) return FG.sc;
-  const s = g.s, rw = g.W - g.bank * 2, k = rw / 342;
-  const bankR = miniPic(46 * s, 480 * s, x => { x.translate(46 * s, 0); x.scale(-1, 1); x.imageSmoothingQuality = 'high'; x.drawImage(fgSc.bank, 0, 0, 46 * s, 480 * s); });
-  return (FG.sc = { key, water: artPic(fgSc.water, rw, 480 * k), shimmer: artPic(fgSc.shimmer, rw, 360 * k), bank: artPic(fgSc.bank, 46 * s, 480 * s), bankR,
+  const s = g.s, K = FG.k;
+  return (FG.sc = { key, bank: ddLayerPic(fgSc.bank, 46 * s, 480 * s, K),   // (the water and its shimmer: #fg-water)
+    bankR: ddLayerPic(fgSc.bank, 46 * s, 480 * s, K, true),
     stones: [1, 2, 3].map(i => artPic(fgSc['stone' + i], 80 * s, 58 * s)),
     float: { pad: artPic(fgSc.pad, 27 * s, 27 * s), lily: artPic(fgSc.lily, 29 * s, 29 * s), leaf1: artPic(fgSc.leaf1, 17 * s, 10 * s), leaf2: artPic(fgSc.leaf2, 17 * s, 10 * s) } });
 }
 // a picture going by downwards, repeating, at x
 function fgTile(c, pic, off, x) {
-  const w = pic.width / dpr, h = pic.height / dpr;
+  const w = pic.cw || pic.width / dpr, h = pic.ch || pic.height / dpr;
   for (let y = (((off % h) + h) % h) - h; y < FG.H; y += h) c.drawImage(pic, x, y, w, h);
 }
 const FG = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, q: [], n: 0, score: 0, best: 0, sink: null,
-  leaves: [], splash: [], pops: [], shake: 0, landAt: -1, raf: 0, last: 0, img: null, sc: null };
+  leaves: [], splash: [], pops: [], shake: 0, landAt: -1, raf: 0, last: 0, img: null, sc: null, k: 1, lt: null };
 const fgcv = $('#fg-cv'), fgctx = fgcv.getContext('2d');
 function fgBest() { try { return parseInt(localStorage.getItem(FG_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
 // sizes on screen: s scales to a 390px screen; the banks; each lane's width; where the frog's row sits
@@ -11944,12 +12012,28 @@ const fgY = (g, i) => g.at - i * g.row + FG.cam;   // a row's place on screen
 // where the frog is up and down (the arc not counted): its row's place, or on a hop, that far between the two rows
 const fgFrogY = g => FG.hop ? fgY(g, FG.hop.from) + (fgY(g, FG.hop.to) - fgY(g, FG.hop.from)) * Math.min(1, FG.hop.p) : fgY(g, FG.at);
 const fgFlow = g => (FG_R0 + (FG_R1 - FG_R0) * Math.min(1, FG.t / FG_RAMP)) * g.row;   // px a second
+// (2026-12-18, "not smooth" on a Galaxy S26: it drew about 2.3 screens of pixels a frame at the phone's full resolution, and
+// a new picture of the stones' count on every hop) at most 2 pixels a point, its water and banks made at that
+const FG_MAXK = 2;
 function fgResize() {
   const r = fgcv.getBoundingClientRect();
-  FG.W = Math.max(1, Math.round(r.width)); FG.H = Math.max(1, Math.round(r.height));
-  fgcv.width = Math.round(FG.W * dpr); fgcv.height = Math.round(FG.H * dpr);
+  FG.W = Math.max(1, Math.round(r.width)); FG.H = Math.max(1, Math.round(r.height)); FG.k = Math.min(dpr, FG_MAXK);
+  fgcv.width = Math.round(FG.W * FG.k); fgcv.height = Math.round(FG.H * FG.k);
   const g = fgGeo(), gap = Math.round(8 * g.s), pad = $('#fg-pad');   // each button as wide as its lane less a gap, centred under it
   pad.style.gap = gap + 'px'; pad.style.paddingLeft = pad.style.paddingRight = (g.bank + gap / 2) + 'px';
+  const wt = $('#fg-water'), rw = g.W - g.bank * 2, k = rw / 342;   // the water's box over the stream, its two pictures' sizes
+  Object.assign(wt.style, { left: fgcv.offsetLeft + g.bank + 'px', top: fgcv.offsetTop + 'px', width: rw + 'px', height: FG.H + 'px' });
+  for (const [el, h] of [[wt.querySelector('.w'), 480 * k], [wt.querySelector('.sh'), 360 * k]]) {
+    el.style.height = FG.H + h * 2 + 'px'; el.style.backgroundSize = `${rw}px ${h}px`; el.dataset.h = h;
+  }
+}
+// the water's two pictures moved to where the canvas would have drawn them (off: how far the stream has gone)
+function fgWater(off, off2) {
+  const wt = $('#fg-water');
+  for (const [el, o] of [[wt.querySelector('.w'), off], [wt.querySelector('.sh'), off2]]) {
+    const h = +el.dataset.h || 1, y = (((o % h) + h) % h) - h;
+    el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+  }
 }
 function fgHud() {
   $('#fg-score').textContent = numTxt(FG.score); fitNum($('#fg-score'));
@@ -12135,14 +12219,13 @@ function fgStream(c, g, now = performance.now()) {
   const s = g.s, W = g.W, H = g.H, S = fgScene(g);
   if (S) {   // the water (the current always running: a little more than the stones go by), the shimmer, what floats, the banks
     const t = now / 1000;
-    fgTile(c, S.water, FG.cam + t * 22 * s, g.bank);
-    fgTile(c, S.shimmer, FG.cam + t * 46 * s, g.bank);
+    fgWater(FG.cam + t * 22 * s, FG.cam + t * 46 * s);   // (under the canvas)
     FG.leaves.forEach((lf, i) => {
       const pic = S.float[FG_FLOAT[i % FG_FLOAT.length]], w = pic.width / dpr * lf.k, h = pic.height / dpr * lf.k;
       const y = ((lf.y + FG.cam * 1.1 + t * 16 * s) % (H + 60 * s)) - 30 * s;
       c.save(); c.translate(lf.x, y); c.rotate(lf.a + t * 0.25 * (i % 2 ? 1 : -1)); c.drawImage(pic, -w / 2, -h / 2, w, h); c.restore();
     });
-    fgTile(c, S.bank, FG.cam, 0); fgTile(c, S.bankR, FG.cam, W - S.bankR.width / dpr);
+    fgTile(c, S.bank, FG.cam, 0); fgTile(c, S.bankR, FG.cam, W - S.bankR.cw);
     return;
   }
   const wg = c.createLinearGradient(0, 0, W, 0); wg.addColorStop(0, '#3d9fd0'); wg.addColorStop(0.5, '#5cc0e8'); wg.addColorStop(1, '#3d9fd0');
@@ -12206,7 +12289,8 @@ function fgFrogAt(c, g, P, x, y, pose, now) {
 }
 function fgDraw(now) {
   const c = fgctx, g = fgGeo(), P = fgPics(), s = g.s;
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, fgcv.width, fgcv.height);   // (the water shows through: #fg-water)
+  c.setTransform(FG.k, 0, 0, FG.k, 0, 0);
   fgStream(c, g, now);
   const lo = Math.max(0, FG.at - 4);
   for (let i = lo; i < FG.rows.length; i++) { const y = fgY(g, i); if (y < -60 * s || y > g.H + 60 * s) continue; fgStone(c, g, fgX(g, FG.rows[i].lane), y, FG.rows[i].wob, now); }
@@ -12239,8 +12323,7 @@ function fgDraw(now) {
     c.restore();
   }
   // the stones crossed, top left (over the bank's dark edge: a little in)
-  const txt = tr('fgStones', numTxt(FG.n)), lab = textImg(txt, 18, SUB_LOOK, false);
-  miniText(c, txt, g.bank + 10 * s + lab.w / 2, 22, 18, SUB_LOOK, now);
+  liveText(FG, c, tr('fgStones', numTxt(FG.n)), g.bank + 10 * s, 22, 18, SUB_LOOK, 'left');
   if (FG.phase === 'count' && FG.st === 'play') {
     c.save(); c.translate(g.W / 2, g.H * 0.3); const sc = popScale(FG.cdT * 1000); c.scale(sc, sc);
     miniText(c, String(Math.max(1, Math.ceil(FG.cd))), 0, 0, Math.min(120, g.W * 0.3), GOLD_LOOK, now);
@@ -12901,6 +12984,8 @@ const MISSION_LOOK = { stops: ['#f4fff0', '#8ef06a', '#1fae55'], edge: '#06290f'
 const SUB_LOOK = { stops: ['#ffffff', '#ffffff', '#fff3c4'], edge: '#1b1238', rim: '#ffffff', glow: 'rgba(0,0,0,0.6)', font: "'Jua', 'Do Hyeon', sans-serif" };
 // cartoon lettering: a hard dark shadow straight down, a thick dark outline, a bright body and a little gloss on top
 const textCache = new Map();
+let textGen = 0;   // (counted up as the cache is emptied, a font come in: liveText's pictures made again too)
+{ const clear = textCache.clear.bind(textCache); textCache.clear = () => { textGen++; clear(); }; }
 function fancyText(str, x, y, size, look, t, align = 'center', thin = false) {
   if (!look.rainbow) {
     const img = textImg(str, size, look, thin);
@@ -12926,6 +13011,26 @@ function textImg(str, size, look, thin) {
   img = { c, w, h, pad };
   textCache.set(key, img);
   return img;
+}
+// a line that changes now and then (a count going up), in one picture kept in slot.lt and made again only when the text
+// changes, at the canvas's own resolution: textImg would make a new picture (a new canvas) for every value (2026-12-18:
+// the dandelion's distance and the frog's stones, several a second). align 'left': x is where it starts
+function liveText(slot, c, str, x, y, size, look, align) {
+  let L = slot.lt;
+  const k = c.getTransform().a, sz = Math.round(size * 2) / 2;
+  if (!L) L = slot.lt = { c: document.createElement('canvas'), str: null };
+  if (L.str !== str || L.gen !== textGen || L.k !== k) {
+    ctx.font = `${Math.round(sz)}px ${look.font || FANCY}`;
+    const w = ctx.measureText(str).width, pad = Math.ceil(sz * 0.75), h = Math.ceil(sz * 1.7 + pad);
+    const cw = Math.ceil((w + pad * 2) * k), ch = Math.ceil(h * k);
+    if (L.c.width < cw || L.c.height < ch || L.k !== k) { L.c.width = Math.max(cw, Math.ceil(sz * 9 * k)); L.c.height = ch; }   // (room for a few more digits)
+    const x2 = L.c.getContext('2d');
+    x2.setTransform(1, 0, 0, 1, 0, 0); x2.clearRect(0, 0, L.c.width, L.c.height); x2.setTransform(k, 0, 0, k, 0, 0);
+    fancyLive(x2, str, pad, h / 2, sz, look, 0, 'left', false);
+    Object.assign(L, { str, gen: textGen, k, w, h, pad, pw: cw, ph: ch });
+  }
+  const left = align === 'left' ? x : x - L.w / 2;
+  c.drawImage(L.c, 0, 0, L.pw, L.ph, left - L.pad, y - L.h / 2, L.pw / k, L.ph / k);
 }
 function fancyLive(ctx, str, x, y, size, look, t, align, thin) {
   ctx.font = `${Math.round(size)}px ${look.font || FANCY}`;
