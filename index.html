@@ -916,15 +916,25 @@ div.fr-who { cursor: default; }
 .minis-list { --g: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc((100% - 3 * var(--g)) / 4); gap: var(--g); flex: 1 1 auto; min-height: 0;
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0 2px 6px; margin: 0 -2px; }
 .minis-list::-webkit-scrollbar { display: none; }
+/* beside the tiles, inside the frame: the list's own scrollbar in the game's look (a cream groove outlined like the
+   tiles, a wooden thumb), so more games under the four rows can be seen to be there; it can be dragged */
+.minis-body { flex: 1 1 auto; min-height: 0; display: flex; gap: 6px; }
+.minis-body .minis-list { flex: 1 1 auto; min-width: 0; }
+.minis-body .mg-row { --tw: calc(100cqw + 16px / 3); }   /* (a tile's width before the bar took 16px of the row: its picture and words sized as then) */
+.mg-bar { flex: none; position: relative; width: 14px; margin: 0 -4px 6px 0; box-sizing: border-box; border: 2.5px solid var(--ol); border-radius: 8px;
+  background: #ecd2a1; box-shadow: inset 0 2px 0 rgba(43, 26, 14, 0.2); touch-action: none; cursor: pointer; }
+.mg-bar[hidden] { display: none; }
+.mg-bar i { position: absolute; left: 0.5px; right: 0.5px; top: 0; height: 40px; box-sizing: border-box; border: 2px solid var(--ol); border-radius: 6px; background: var(--wood);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4); will-change: transform; }
 /* a game: its picture over its name (room for two lines, broken between words) and its best */
 .mg-row { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2%; padding: 6px 4px; box-sizing: border-box; min-height: 0; min-width: 0; overflow: hidden; container-type: size; }
 .mg-row > div { width: 100%; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.mg-row b { --nm: clamp(11px, min(10.5cqh, 15cqw), 16px); font-size: 14px; font-size: var(--nm); line-height: 1.13; height: 2.26em; display: flex; align-items: center; justify-content: center;
+.mg-row b { --nm: clamp(11px, min(10.5cqh, calc(var(--tw, 100cqw) * 0.15)), 16px); font-size: 14px; font-size: var(--nm); line-height: 1.13; height: 2.26em; display: flex; align-items: center; justify-content: center;
   white-space: normal; word-break: keep-all; overflow: hidden; max-width: 100%; }
-html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, 13cqw), 15px); }
-.mg-row span { font-size: 11px; font-size: clamp(9px, min(8cqh, 11cqw), 13px); line-height: 1.2; white-space: nowrap; }
+html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, calc(var(--tw, 100cqw) * 0.13)), 15px); }
+.mg-row span { font-size: 11px; font-size: clamp(9px, min(8cqh, calc(var(--tw, 100cqw) * 0.11)), 13px); line-height: 1.2; white-space: nowrap; }
 /* the picture takes the height the name's two lines and the best leave */
-.mg-ic { flex: none; width: 44px; height: 44px; --ic: clamp(22px, min(calc(100cqh - 2.26 * clamp(11px, min(10.5cqh, 15cqw), 16px) - 1.2 * clamp(9px, min(8cqh, 11cqw), 13px) - 18px), 72cqw), 76px); width: var(--ic); height: var(--ic); }
+.mg-ic { flex: none; width: 44px; height: 44px; --ic: clamp(22px, min(calc(100cqh - 2.26 * clamp(11px, min(10.5cqh, calc(var(--tw, 100cqw) * 0.15)), 16px) - 1.2 * clamp(9px, min(8cqh, calc(var(--tw, 100cqw) * 0.11)), 13px) - 18px), calc(var(--tw, 100cqw) * 0.72)), 76px); width: var(--ic); height: var(--ic); }
 @media (max-height: 700px) { .minis-card { padding-top: 38px; } .minis-list { --g: 6px; } }
 @media (prefers-reduced-motion: reduce) { .minis-card { animation: none; } }
 #bfpick { z-index: 4; }
@@ -1386,6 +1396,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
   <div class="minis-wrap">
     <div class="card minis-card">
       <div class="ribbon"><h2 data-t="title">미니게임 포레스트</h2></div>
+      <div class="minis-body">
       <div class="minis-list">
         <button class="opt mg-row" id="mg-block" type="button"><img class="mg-ic mg-img" src="bear-idle.webp" alt=""><div><b data-t="blockGame">블록 포레스트</b><span id="mg-block-best"></span></div></button>
         <button class="opt mg-row" id="mg-acorn" type="button"><img class="mg-ic mg-img" src="mini-squirrel.webp" alt=""><div><b data-t="acorn">도토리 받기</b><span id="mg-acorn-best"></span></div></button>
@@ -1401,6 +1412,8 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
         <button class="opt mg-row" id="mg-cups" type="button"><img class="mg-ic mg-img" src="fox-idle.webp" alt=""><div><b data-t="cups">도토리 컵 찾기</b><span id="mg-cups-best"></span></div></button>
         <button class="opt mg-row" id="mg-dandelion" type="button"><img class="mg-ic mg-img" src="mouse-idle.webp" alt=""><div><b data-t="dandelion">민들레 비행</b><span id="mg-dandelion-best"></span></div></button>
         <button class="opt mg-row" id="mg-frog" type="button"><img class="mg-ic mg-img" src="frog-sit.webp" alt=""><div><b data-t="frog">개구리 징검다리</b><span id="mg-frog-best"></span></div></button>
+      </div>
+      <div class="mg-bar" id="mg-bar" aria-hidden="true"><i></i></div>
       </div>
     </div>
   </div>
@@ -4129,6 +4142,32 @@ $('#btn-hub-shop').addEventListener('click', () => { sfx('pick'); openShop(); })
 $('#btn-hub-prof').addEventListener('click', () => { sfx('pick'); openProfile(); });
 $('#btn-hub-set').addEventListener('click', () => { sfx('pick'); openSettings('lobby'); });
 $('#btn-minis-back').addEventListener('click', () => { sfx('back'); hideScreen('minis'); });
+// the list's scrollbar: the thumb as long as the part of the list in view and where it is; a drag on the groove scrolls the
+// list (from where the thumb was taken, or with the thumb's middle under the finger when the groove is pressed elsewhere)
+const mgList = $('.minis-list'), mgBar = $('#mg-bar'), mgThumb = $('#mg-bar i');
+let mgDrag = null;
+function mgBarFit() {
+  const sh = mgList.scrollHeight, ch = mgList.clientHeight;
+  mgBar.hidden = !ch || sh <= ch + 1;
+  if (mgBar.hidden) return;
+  const H = mgBar.clientHeight, th = Math.max(36, Math.round(H * ch / sh)), y = Math.round((H - th) * Math.min(1, mgList.scrollTop / (sh - ch)));
+  mgThumb.style.height = th + 'px'; mgThumb.style.transform = `translateY(${y}px)`;
+}
+function mgBarTo(y) {
+  const r = mgBar.getBoundingClientRect(), th = mgThumb.offsetHeight, f = (y - mgDrag.off - r.top - 2.5) / Math.max(1, r.height - 5 - th);
+  mgList.scrollTop = Math.max(0, Math.min(1, f)) * (mgList.scrollHeight - mgList.clientHeight);
+}
+mgList.addEventListener('scroll', mgBarFit, { passive: true });
+if (window.ResizeObserver) new ResizeObserver(mgBarFit).observe(mgList);
+mgBar.addEventListener('pointerdown', e => {
+  const t = mgThumb.getBoundingClientRect(), on = e.clientY >= t.top && e.clientY <= t.bottom;
+  mgDrag = { id: e.pointerId, off: on ? e.clientY - t.top : t.height / 2 };
+  try { mgBar.setPointerCapture(e.pointerId); } catch (er) { /* not capturable */ }
+  mgBarTo(e.clientY);
+});
+mgBar.addEventListener('pointermove', e => { if (mgDrag && e.pointerId === mgDrag.id) mgBarTo(e.clientY); });
+for (const ev of ['touchstart', 'touchmove']) mgBar.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // (the finger's slide on the bar is all the bar's: no scroll and no fling after it, which ate the next tap on a game)
+for (const ev of ['pointerup', 'pointercancel']) mgBar.addEventListener(ev, e => { if (mgDrag && e.pointerId === mgDrag.id) mgDrag = null; });
 /* ---------- the profile: my nickname (it can be changed), golden acorns, games played, each game's best, the account ---------- */
 const PROF_GAMES = [['block', () => Math.max(bestFor(16), bestFor(32))], ['acorn', () => miniBest()], ['stairs', () => stBest()], ['merge', () => fmBest()],
   ['pebble', () => pbBest()], ['mushroom', () => msBest()], ['owlpost', () => opBest()], ['chameleon', () => cmBest()], ['beaver', () => bvBest()],
