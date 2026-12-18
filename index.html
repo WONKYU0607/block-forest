@@ -11170,6 +11170,18 @@ function ddScene(g) {
 // a scene's layers made to the screen's size: all at once (to show it), or one a frame (the next one, ahead of its turn,
 // so its coming in does not stall a frame). Kept: the one shown, the one fading out, the one being made ahead
 const DD_LAYER_WH = { far: [780, 230], clouds: [780, 250], hills: [780, 210], trees: [780, 190], ground: [390, 124] };
+// a scene layer's picture at most DD_LAYER_DPR pixels a CSS pixel, drawn up to the screen (2026-12-18: two scenes at a
+// 2.625 screen's full resolution, about 45 MB, were more than the browser kept on the graphics card for its canvas here -
+// each frame of the 1.6 s wipe went from 1.5 to 30 ms of script; at 2 a pixel both are about 26 MB and it stays 1.5 ms)
+const DD_LAYER_DPR = 2;
+function ddLayerPic(im, w, h) {
+  if (!im) return null;
+  const k = Math.min(dpr, DD_LAYER_DPR), c = document.createElement('canvas');
+  c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height);
+  c.cw = c.width / k; c.ch = c.height / k;
+  return c;
+}
 function ddThemeLayers(g, S, i, all = true) {
   let L = S.th[i];
   if (L && L.done) return L;
@@ -11179,7 +11191,7 @@ function ddThemeLayers(g, S, i, all = true) {
   ddLogPics(g, S, i, im);
   const size = n => [DD_LAYER_WH[n][0] * g.s, DD_LAYER_WH[n][1] * g.s];
   const fin = () => { if (DD_LAYERS.every(n => L[n])) { L.done = true; if (i !== 0) ddThm[i].img = null; } };   // (drawn to size: the pictures let go)
-  for (const n of DD_LAYERS) { if (L[n]) continue; L[n] = artPic(im[n], ...size(n)); if (!all) break; }
+  for (const n of DD_LAYERS) { if (L[n]) continue; L[n] = ddLayerPic(im[n], ...size(n)); if (!all) break; }
   fin();
   return L.done ? L : null;
 }
@@ -11200,7 +11212,7 @@ const ddSceneAt = (g, x) => (DD.thm.from !== null && x < ddWipeX(g) + 55 * g.s ?
 const ddThemeReady = i => !!((DD.sc && DD.sc.th[i] && DD.sc.th[i].done) || ddThemeImg(i));
 // a layer going by sideways, repeating, its top at y
 function ddTile(c, pic, off, y) {
-  const w = pic.width / dpr, h = pic.height / dpr;
+  const w = pic.cw || pic.width / dpr, h = pic.ch || pic.height / dpr;
   for (let x = -(((off % w) + w) % w); x < DD.W; x += w) c.drawImage(pic, x, y, w, h);
 }
 // a seed (the picture), its parachute up, turned a
@@ -11289,6 +11301,16 @@ function ddHitPiece(g, l) {
   return null;
 }
 const ddHits = (g, l) => !!ddHitPiece(g, l);
+// the same over the frame's way, in steps of at most 24 px (2026-12-18: a slow frame at the booster's 15 times carries a
+// log 124 px, past the mouse between two looks - 5 of 21 went through it unbroken at 20 frames a second); v: how far the
+// logs went this frame, y0: the mouse's height before it
+function ddHitSwept(g, l, v, y0) {
+  const n = Math.max(1, Math.ceil(v / (24 * g.s))), x = l.x, y = DD.y;
+  let k = null;
+  for (let i = 1; i <= n && !k; i++) { l.x = x + v * (n - i) / n; DD.y = y0 + (y - y0) * i / n; k = ddHitPiece(g, l); }
+  l.x = x; DD.y = y;
+  return k;
+}
 // the booster breaks a log's piece: chunks of it flying off ahead and apart, turning, splinters, a puff of dust
 function ddBreak(g, l, k) {
   const s = g.s, y0 = k === 'top' ? -20 : l.bot, y1 = k === 'top' ? l.top : g.ground + 8 * s, n = Math.max(3, Math.min(8, Math.round((y1 - y0) / (56 * s))));
@@ -11410,7 +11432,8 @@ function ddUpdate(dt) {
     const mag = ddBoosting(), mx = g.hx, my = DD.y + DD_HIT.py * g.s / 2;   // the magnet's middle: between the body and the puff
     let ate = 0;
     DD.grains = DD.grains.filter(r => {
-      if (r.mag === undefined && mag && Math.hypot(r.x - mx, r.y - my) < DD_MAG_R * g.s && r.x > mx - 40 * g.s) r.mag = 0;
+      // (2026-12-18: by its reach ahead at any height - flown by hand it passed grains 200-270 px off, left uneaten)
+      if (r.mag === undefined && mag && r.x - mx < DD_MAG_R * g.s && r.x > mx - 40 * g.s) r.mag = 0;
       if (r.mag !== undefined) {   // pulled in: to the mouse, quicker as it comes (it no longer goes by with the way)
         r.px = r.x; r.py = r.y; r.mag += dt;
         const k = 1 - Math.exp(-dt * (7 + 40 * r.mag)); r.x += (mx - r.x) * k; r.y += (my - r.y) * k;
@@ -11419,7 +11442,7 @@ function ddUpdate(dt) {
       }
       r.x -= v;
       if (r.x < -20 * g.s) return false;
-      if (Math.abs(r.x - g.hx) < gr && r.y > top && r.y < bot) { ate++; DD.gpops.push({ x: r.x, y: r.y, t: 0 }); return false; }
+      if (r.x < g.hx + gr && r.x + v > g.hx - gr && r.y > top && r.y < bot) { ate++; DD.gpops.push({ x: r.x, y: r.y, t: 0 }); return false; }   // (passed over this frame: a slow frame skips none)
       return true;
     });
     DD.gx -= v;
@@ -11430,15 +11453,16 @@ function ddUpdate(dt) {
     const lastX = DD.logs.length ? DD.logs[DD.logs.length - 1].x : g.W;
     if (lastX < g.W + 40 * g.s) ddLog(g, lastX + ddSpace(g));
     DD.logs = DD.logs.filter(l => l.x > -120 * g.s);
+    const y0 = DD.y;
     DD.vy += DD_GRAV * g.s * dt; DD.y += DD.vy * dt;
     const ceil = -DD_HIT.py * g.s * 0.55;   // not out over the top of the screen
     if (DD.y < ceil) { DD.y = ceil; DD.vy = Math.max(0, DD.vy); }
     ddTilt(Math.max(-0.16, Math.min(0.28, DD.vy / (1500 * g.s))), dt);
     if (ddBoosting()) {   // the booster (flown as ever): a log it hits breaks, the ground throws it up
-      for (const l of DD.logs) { const k = ddHitPiece(g, l); if (k) ddBreak(g, l, k); }
+      for (const l of DD.logs) for (let k = ddHitSwept(g, l, v, y0), i = 0; k && i < 2; k = ddHitSwept(g, l, v, y0), i++) ddBreak(g, l, k);
       if (DD.y + DD_HIT.foot * g.s > g.ground) { DD.y = g.ground - DD_HIT.foot * g.s; DD.vy = DD_LIFT * g.s; }
     } else if (DD.y + DD_HIT.foot * g.s > g.ground) { DD.y = g.ground - DD_HIT.foot * g.s; ddCrash(true); }
-    else if (DD.prot <= 0 && DD.logs.some(l => ddHits(g, l))) ddCrash(false);
+    else if (DD.prot <= 0 && DD.logs.some(l => ddHitSwept(g, l, v, y0))) ddCrash(false);
   } else if (DD.st === 'play') {   // the countdown: it hovers
     DD.vy = 0; DD.rot = 0; DD.rotV = 0;
   } else if (DD.st === 'dying') {   // down to the ground, turning over
@@ -11577,14 +11601,18 @@ function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy, th) {
 // one scene going and the next coming: a soft edge sweeping from the right (ahead) to the left as k goes 0 to 1, the
 // old scene left of it, the new one right of it, the edge's band the new one in steps over the old (each part drawn
 // clipped, so the two together cost about one: a cross-fade of two whole scenes halved the frames on a slow device)
-function ddWipe(c, g, k, h, old, nu) {
-  const band = 110 * g.s, n = 12, x = g.W - k * (g.W + band);
-  c.save(); c.beginPath(); c.rect(0, 0, Math.max(0, x + band), h); c.clip(); old(); c.restore();
-  c.save(); c.beginPath(); c.rect(x + band, 0, g.W, h); c.clip(); nu(); c.restore();
+// old(ctx), nu(ctx) draw on the context given; y0, h: the rows it covers. (2026-12-18: tried drawing the band once into a
+// canvas of its own faded by a gradient - slower, the band canvas going between the graphics card and the main memory)
+// The edges on whole device pixels, the bands meeting edge to edge (2026-12-18: each band was 0.5 px wider than its step,
+// the overlaps blended twice: faint vertical lines through the band)
+function ddWipe(c, g, k, y0, h, old, nu) {
+  const band = 110 * g.s, n = 12, x = g.W - k * (g.W + band), px = v => Math.round(v * dpr) / dpr, e = px(x + band);
+  if (e > 0) { c.save(); c.beginPath(); c.rect(0, y0, Math.min(g.W, e), h); c.clip(); old(c); c.restore(); }
+  if (e < g.W) { c.save(); c.beginPath(); c.rect(e, y0, g.W - e, h); c.clip(); nu(c); c.restore(); }
   for (let j = 0; j < n; j++) {
-    const x0 = x + band * j / n;
-    if (x0 + band / n < 0 || x0 > g.W) continue;
-    c.save(); c.globalAlpha = (j + 0.5) / n; c.beginPath(); c.rect(x0, 0, band / n + 0.5, h); c.clip(); nu(); c.restore();
+    const x0 = px(x + band * j / n), x1 = px(x + band * (j + 1) / n);
+    if (x1 <= 0 || x0 >= g.W || x1 <= x0) continue;
+    c.save(); c.globalAlpha = (j + 0.5) / n; c.beginPath(); c.rect(x0, y0, x1 - x0, h); c.clip(); nu(c); c.restore();
   }
 }
 // a scene's sky: its gradient, its light (the day's sun's warmth top right; the sunset's sun low, behind the far
@@ -11616,14 +11644,14 @@ function ddBack(c, g, now = performance.now()) {
   const s = g.s, sc = DD.dist, S = ddScene(g), TH = DD.thm;
   const cur = S && ddThemeLayers(g, S, TH.cur), from = S && TH.from !== null ? ddThemeLayers(g, S, TH.from) : null;
   if (S && (cur || from)) {
-    const scene = (i, L) => {
-      ddSky(c, g, DD_THEMES[i]);
-      ddTile(c, L.far, sc * 0.06, g.ground - 300 * s);
-      ddTile(c, L.clouds, sc * 0.12 + now / 1000 * 5 * s, 16 * s);
-      ddTile(c, L.hills, sc * 0.25, g.ground - 204 * s);
-      ddTile(c, L.trees, sc * 0.45, g.ground - 180 * s);
+    const scene = (i, L, x = c) => {
+      ddSky(x, g, DD_THEMES[i]);
+      ddTile(x, L.far, sc * 0.06, g.ground - 300 * s);
+      ddTile(x, L.clouds, sc * 0.12 + now / 1000 * 5 * s, 16 * s);
+      ddTile(x, L.hills, sc * 0.25, g.ground - 204 * s);
+      ddTile(x, L.trees, sc * 0.45, g.ground - 180 * s);
     };
-    if (from && cur) ddWipe(c, g, TH.k, g.ground, () => scene(TH.from, from), () => scene(TH.cur, cur));
+    if (from && cur) ddWipe(c, g, TH.k, 0, g.ground, x => scene(TH.from, from, x), x => scene(TH.cur, cur, x));
     else scene(cur ? TH.cur : TH.from, cur || from);
     const t = now / 1000, wrap = (x, span) => ((x % span) + span) % span;
     for (const a of DD.amb) ddSeedPic(c, S, wrap(a.x - sc * 0.4 * a.k - t * 12 * s, g.W + 40 * s) - 20 * s, a.y + Math.sin(t * 1.3 + a.ph) * 8 * s, -0.5 + Math.sin(t * 0.9 + a.ph) * 0.35, a.k * 0.8, 0.85);
@@ -11654,9 +11682,9 @@ function ddGround(c, g) {
   const s = g.s, sc = DD.dist, h = g.H - g.ground, S = ddScene(g), TH = DD.thm;
   const cur = S && S.th[TH.cur], from = S && TH.from !== null ? S.th[TH.from] : null;
   if (cur || from) {
-    const gr = L => () => ddTile(c, L.ground, sc, g.ground - 20 * s);
-    if (from && cur) { c.save(); c.translate(0, g.ground - 20 * s); ddWipe(c, g, TH.k, g.H, () => { c.translate(0, -(g.ground - 20 * s)); gr(from)(); }, () => { c.translate(0, -(g.ground - 20 * s)); gr(cur)(); }); c.restore(); }
-    else gr(cur || from)();
+    const gr = L => x => ddTile(x, L.ground, sc, g.ground - 20 * s);
+    if (from && cur) ddWipe(c, g, TH.k, g.ground - 20 * s, g.H - (g.ground - 20 * s), gr(from), gr(cur));
+    else gr(cur || from)(c);
     return;
   }
   const gr = c.createLinearGradient(0, g.ground, 0, g.H); gr.addColorStop(0, '#7fcc4f'); gr.addColorStop(Math.min(0.5, 22 * s / h), '#5fae3a'); gr.addColorStop(Math.min(0.51, 22 * s / h + 0.01), '#a8703f'); gr.addColorStop(1, '#7c4e28');
@@ -11743,14 +11771,14 @@ function ddDraw(now) {
   if (DD.shake > 0) { const a = 7 * s * DD.shake / DD_SHAKE, t = now / 1000; c.translate(a * Math.sin(t * 2 * Math.PI * 23), a * 0.6 * Math.cos(t * 2 * Math.PI * 17)); }   // a log broken
   ddBack(c, g, now);
   const TH = DD.thm, wx = ddWipeX(g), pad = 24 * s;   // the logs in their scene's look: one the wipe is over, wiped with it
-  const logDraw = (l, th) => {
-    if (!l.brtop) ddLogDraw(c, g, l.x, -20, l.top, true, l.w, l.leaf, th);
-    if (!l.brbot) ddLogDraw(c, g, l.x, l.bot, g.ground + 8 * s, false, l.w, 1 - l.leaf, th);
+  const logDraw = (l, th, x = c) => {
+    if (!l.brtop) ddLogDraw(x, g, l.x, -20, l.top, true, l.w, l.leaf, th);
+    if (!l.brbot) ddLogDraw(x, g, l.x, l.bot, g.ground + 8 * s, false, l.w, 1 - l.leaf, th);
   };
   for (const l of DD.logs) {
     if (TH.from === null || l.x - pad >= wx + 110 * s) logDraw(l, TH.cur);
     else if (l.x + l.w + pad <= wx) logDraw(l, TH.from);
-    else ddWipe(c, g, TH.k, g.H, () => logDraw(l, TH.from), () => logDraw(l, TH.cur));
+    else ddWipe(c, g, TH.k, 0, g.H, x => logDraw(l, TH.from, x), x => logDraw(l, TH.cur, x));
   }
   const GP = ddGrainPic(g), gw = GP.width / dpr, gh = GP.height / dpr;   // the grains (the pulled ones with a streak), the ones just eaten going (bigger, fading)
   for (const r of DD.grains) {
@@ -11817,6 +11845,9 @@ const FG_BEST = 'rise7-best-frog';
 const FG_PTS = 100;   // a hop
 const FG_LANES = 4, FG_ROW = 118, FG_BANK = 24;   // lanes; from one row of stones to the next, the banks' width (px at a 390 screen)
 const FG_HOP = 0.14;   // s a hop takes
+// taps faster than the hops (2026-12-18: a tap in the air was lost, so a quick run of taps came up short): kept in order
+// and each taken the moment the frog lands, the hop in the air hurried along by how many wait (1 + FG_RUSH a tap)
+const FG_RUSH = 1.5, FG_QMAX = 8;
 const FG_R0 = 0.5, FG_R1 = 4.2, FG_RAMP = 110;   // the stream: rows a second at the start, after FG_RAMP s
 const FG_AT = 0.64, FG_LOSE = 64;   // the frog no higher than this part of the screen (ahead, the view keeps up); its stone this far over the bottom and it is gone
 const FG_ART = { sit: 'frog-sit.webp', jump: 'frog-jump.webp', land: 'frog-land.webp', fall: 'frog-fall.webp', joy: 'frog-joy.webp', sad: 'frog-sad.webp' };
@@ -11866,7 +11897,7 @@ function fgTile(c, pic, off, x) {
   const w = pic.width / dpr, h = pic.height / dpr;
   for (let y = (((off % h) + h) % h) - h; y < FG.H; y += h) c.drawImage(pic, x, y, w, h);
 }
-const FG = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, n: 0, score: 0, best: 0, sink: null,
+const FG = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, q: [], n: 0, score: 0, best: 0, sink: null,
   leaves: [], splash: [], pops: [], shake: 0, landAt: -1, raf: 0, last: 0, img: null, sc: null };
 const fgcv = $('#fg-cv'), fgctx = fgcv.getContext('2d');
 function fgBest() { try { return parseInt(localStorage.getItem(FG_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
@@ -11878,7 +11909,7 @@ function fgGeo() {
 const fgX = (g, lane) => g.bank + g.lw * (lane + 0.5);
 const fgY = (g, i) => g.at - i * g.row + FG.cam;   // a row's place on screen
 // where the frog is up and down (the arc not counted): its row's place, or on a hop, that far between the two rows
-const fgFrogY = g => FG.hop ? fgY(g, FG.hop.from) + (fgY(g, FG.hop.to) - fgY(g, FG.hop.from)) * Math.min(1, FG.hop.t / FG_HOP) : fgY(g, FG.at);
+const fgFrogY = g => FG.hop ? fgY(g, FG.hop.from) + (fgY(g, FG.hop.to) - fgY(g, FG.hop.from)) * Math.min(1, FG.hop.p) : fgY(g, FG.at);
 const fgFlow = g => (FG_R0 + (FG_R1 - FG_R0) * Math.min(1, FG.t / FG_RAMP)) * g.row;   // px a second
 function fgResize() {
   const r = fgcv.getBoundingClientRect();
@@ -11912,7 +11943,7 @@ function fgStart() {
   fgResize();
   endBest('frog');
   const g = fgGeo();
-  Object.assign(FG, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, n: 0, score: 0, best: fgBest(), sink: null,
+  Object.assign(FG, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, q: [], n: 0, score: 0, best: fgBest(), sink: null,
     splash: [], pops: [], shake: 0, landAt: -1 });
   FG.leaves = Array.from({ length: 9 }, () => ({ x: g.bank + Math.random() * (g.W - g.bank * 2), y: Math.random() * g.H, a: Math.random() * 6, k: 0.7 + Math.random() * 0.5 }));
   for (let i = 0; i < 14; i++) fgRow();
@@ -11920,19 +11951,25 @@ function fgStart() {
   fgHud();
   cancelAnimationFrame(FG.raf); FG.last = performance.now(); FG.raf = requestAnimationFrame(fgFrame);
 }
-// a tap on a lane: the next stone there, a hop; another lane, a splash (the wings forgive one)
+// a tap on a lane: the next stone there, a hop; another lane, a splash (the swim ring forgives one). In the air: kept for
+// the landing (FG.q)
 function fgTap(lane) {
-  if (FG.st !== 'play' || FG.phase !== 'run' || FG.hop || lane < 0 || lane >= FG_LANES) return;
+  if (FG.st !== 'play' || FG.phase !== 'run' || lane < 0 || lane >= FG_LANES) return;
+  if (FG.hop) { if (FG.q.length < FG_QMAX) FG.q.push(lane); return; }
+  fgGo(lane);
+}
+function fgGo(lane) {
   const next = FG.rows[FG.at + 1];
   if (itemRun('frog', 'fgstar')) lane = next.lane;   // the star: any button, the right stone
-  if (next.lane === lane) { FG.hop = { from: FG.at, to: FG.at + 1, t: 0 }; gsfx('fgHop', 1, 'move'); return; }
+  if (next.lane === lane) { FG.hop = { from: FG.at, to: FG.at + 1, p: 0 }; gsfx('fgHop', 1, 'move'); return; }
+  FG.q = [];   // (a wrong one: the taps after it were for stones it did not reach)
   if (itemTake('frog', 'fgring')) { FG.shake = 0.35; missFx($('#frog'), fgcv); gsfx('stTheme', 1, 'missionNew'); buzz(25); return; }   // saved: it stays on its stone (the miss shown)
   fgFall(lane);
 }
 // into the water: where it jumped (a wrong lane, halfway to the next row) or where it sat (carried off the bottom)
 function fgFall(lane) {
   const g = fgGeo(), wrong = lane !== undefined;
-  FG.st = 'dying';
+  FG.st = 'dying'; FG.q = [];
   FG.sink = { lane: wrong ? lane : FG.rows[FG.at].lane, off: wrong ? 0.55 : 0, t: 0 };
   FG.splash.push({ x: fgX(g, FG.sink.lane), y: fgY(g, FG.at) - FG.sink.off * g.row, t: 0 });
   gsfx('fgSplash', 1, 'hit'); buzz(40);
@@ -11957,7 +11994,7 @@ function fgGameOver() {
 function fgRevive() {
   const g = fgGeo();
   FG.cam = FG.at * g.row;
-  Object.assign(FG, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, hop: null, sink: null });
+  Object.assign(FG, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, hop: null, q: [], sink: null });
   gsfx('stTick', 1, 'pick');
   fgHud();
 }
@@ -11969,7 +12006,7 @@ function closeFrog() {
   hideScreen('frog');
   lobbyInfo();
 }
-function fgPause() { if (FG.st !== 'play') return; FG.st = 'pause'; musicStop(); $('#fg-menu').hidden = false; }
+function fgPause() { if (FG.st !== 'play') return; FG.st = 'pause'; FG.q = []; musicStop(); $('#fg-menu').hidden = false; }
 function fgFrame(now) {
   FG.raf = requestAnimationFrame(fgFrame);
   const dt = Math.min(0.05, Math.max(0, (now - FG.last) / 1000)); FG.last = now;
@@ -11989,19 +12026,20 @@ function fgUpdate(dt) {
     FG.t += dt; musicTempo(Math.floor(FG.t / 60)); itemTick('frog', dt);   // the tune a step faster every minute
     FG.cam += fgFlow(g) * dt;
     if (FG.hop) {
-      FG.hop.t += dt;
-      if (FG.hop.t >= FG_HOP) {
+      FG.hop.p += dt / FG_HOP * (1 + FG_RUSH * FG.q.length);   // (hurried when taps wait)
+      if (FG.hop.p >= 1) {
         FG.at = FG.hop.to; FG.hop = null; FG.n++; FG.landAt = FG.t; FG.score += FG_PTS; fgHud(); pstAdd('frog');   // stones crossed
         const x = fgX(g, FG.rows[FG.at].lane);
         FG.pops.push({ text: '+' + FG_PTS, x: x > g.W / 2 ? x - 50 * g.s : x + 50 * g.s, y: fgY(g, FG.at) - 34 * g.s, t: 0, life: 0.45, size: 18, look: SCORE_LOOK });   // (short: three hops a second)
         if (FG.n % 10 === 0) gsfx('fgCroak', 1, 'pick'); else gsfx('fgLand', 1, 'land');
+        if (FG.q.length) fgGo(FG.q.shift());   // the next tap kept in the air, at once
       }
     }
     // ahead of the stream: the view keeps up, with the hop as it goes (the frog stays at its height and the stream slides
     // down under it a row; before 2026-12-17 the view caught up only on landing, the whole screen dropping a row at once)
     const fy = fgFrogY(g); if (fy < g.at) FG.cam += g.at - fy;
     while (FG.rows.length < FG.at + 14) fgRow();
-    if (!FG.hop && fgY(g, FG.at) > g.lose) fgFall();
+    if (FG.st === 'play' && !FG.hop && fgY(g, FG.at) > g.lose) fgFall();
   } else if (FG.st === 'dying') {
     FG.sink.t += dt;
     if (FG.sink.t >= 0.9) { FG.sink.t = 0.9; fgGameOver(); }
@@ -12146,7 +12184,7 @@ function fgDraw(now) {
     c.save(); c.beginPath(); c.rect(0, 0, g.W, y - 8 * s - 8 * k * s); c.clip(); c.globalAlpha = 1 - k * 0.8;
     fgFrogAt(c, g, P, x, y, 'fall', now); c.restore(); c.globalAlpha = 1;
   } else if (FG.hop) {
-    const k = Math.min(1, FG.hop.t / FG_HOP), a = FG.rows[FG.hop.from], b = FG.rows[FG.hop.to];
+    const k = Math.min(1, FG.hop.p), a = FG.rows[FG.hop.from], b = FG.rows[FG.hop.to];
     const x = fgX(g, a.lane) + (fgX(g, b.lane) - fgX(g, a.lane)) * k, y = fgFrogY(g) - 4 * s - Math.sin(k * Math.PI) * 30 * s;
     fgFrogAt(c, g, P, x, y, 'jump', now);
   } else {
