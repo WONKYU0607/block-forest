@@ -423,7 +423,14 @@ body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 #caterpillar { z-index: 32; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; }
 #caterpillar[hidden] { display: none; }
 #caterpillar .mini-hud { flex: none; margin: max(10px, var(--sa-t)) 10px 0; }
-#cp-cv { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; margin-bottom: var(--sa-b); }
+#cp-cv { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; margin-bottom: var(--sa-b); position: relative; z-index: 1; }
+/* the meadow under the canvas (cpBack): its box over the canvas's, the grass in it moved and scaled by a transform */
+/* (2026-12-19) a score number on a layer of its own: changing many times a second (a big caterpillar's magnet, the
+   dandelion's booster) it was drawn again with the wooden bar under it each time - its outlined digits and the bar's
+   gradients, on the GPU most of what the magnet cost; alone, only the digits are drawn again */
+.hud .num { will-change: transform; }
+#cp-back { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+#cp-back i { position: absolute; left: 0; top: 0; background-repeat: repeat; transform-origin: 0 0; will-change: transform; }
 #caterpillar .overlay { z-index: 3; }
 /* 도토리 컵 찾기: the canvas fills the screen under the top bar */
 #cups { z-index: 32; display: flex; flex-direction: column; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -980,7 +987,7 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, calc(var(--tw, 100cqw)
   background: #fffaf0; box-shadow: 0 3px 0 var(--ol); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .it-btn img { width: 40px; height: 40px; object-fit: contain; pointer-events: none; }
 .it-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ol); }
-.it-ring { position: absolute; left: -7px; top: -7px; width: 62px; height: 62px; transform: rotate(-90deg); pointer-events: none; display: none; }
+.it-ring { position: absolute; left: -7px; top: -7px; width: 62px; height: 62px; transform: rotate(-90deg); pointer-events: none; display: none; will-change: transform; }   /* (its own layer: drawn again every frame while an item runs, alone - 2026-12-19) */
 .it-ring circle { fill: none; stroke: #ffd23a; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 163.4; }
 .it-btn.run .it-ring { display: block; }
 .it-btn.run { background: #fff7c2; }
@@ -1591,6 +1598,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <button id="btn-cp-pause" class="chip" type="button" aria-label="멈추고 메뉴 열기" data-ta="pause"><i class="pz" aria-hidden="true"></i><span data-t="caterpillarShort">애벌레</span></button>
     <div class="stat best"><span class="label" data-t="best">최고</span><span id="cp-best" class="num">0</span></div>
   </header>
+  <div id="cp-back" aria-hidden="true"><i></i></div>
   <canvas id="cp-cv"></canvas>
   <section id="cp-menu" class="overlay" hidden>
     <div class="card">
@@ -3118,7 +3126,7 @@ function applyTheme(k, instant) {
   const all = Object.assign({}, THEMES[0].css, th.css), rs = document.documentElement.style;
   for (const [n, v] of Object.entries(all)) rs.setProperty(n, v);
   readColors();
-  cache.clear();
+  cache.clear(); spriteGen++;
   if (!instant && planks) { planksPrev = planks; fx.stageFade = { t0: performance.now(), dur: 900 }; }
   else { planksPrev = null; fx.stageFade = null; }
   planks = null;
@@ -4956,10 +4964,12 @@ function fxStar(c, x, y, s, rot, col, a = 1) {   // a little four-point sparkle 
 }
 // a line through points with round joins and ends, of one solid colour, as straight flat-ended lines and whole circles
 // (which cost nothing more: shapePic's note; solid, so where they overlap shows nothing)
-function solidLine(c, pts, w, col) {
+function solidLine(c, pts, w, col) {   // (pts: one line's points, or a list of lines: all their straight parts, then all the circles)
+  if (!pts.length) return;
+  const lines = Array.isArray(pts[0][0]) ? pts : [pts];
   c.lineCap = 'butt'; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = w;
-  for (let i = 1; i < pts.length; i++) { c.beginPath(); c.moveTo(pts[i - 1][0], pts[i - 1][1]); c.lineTo(pts[i][0], pts[i][1]); c.stroke(); }
-  for (const [px, py] of pts) { c.beginPath(); c.arc(px, py, w / 2, 0, Math.PI * 2); c.fill(); }
+  for (const L of lines) for (let i = 1; i < L.length; i++) { c.beginPath(); c.moveTo(L[i - 1][0], L[i - 1][1]); c.lineTo(L[i][0], L[i][1]); c.stroke(); }
+  for (const L of lines) for (const [px, py] of L) { c.beginPath(); c.arc(px, py, w / 2, 0, Math.PI * 2); c.fill(); }
 }
 function fxGlow(c, x, y, r, rgb, a) {
   const g = c.createRadialGradient(x, y, 0, x, y, r);
@@ -4975,15 +4985,18 @@ function magnetFx(c, key, x, y, r, now, targets, left, round) {
   const ms = r * 0.78, mx = x + sd * r * 1.3, my = y - r * 0.75 + Math.sin(now * 4) * r * 0.05;
   const sx = round ? x : mx, sy = round ? y : my - ms * 0.3, q = Math.floor(now * 20);   // the crackle changes 20 times a second
   c.save();
-  for (const t of targets) {
+  const cords = targets.map(t => {
     const dx = t.x - sx, dy = t.y - sy, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
     const pts = [[sx, sy]], n = Math.max(4, Math.min(10, Math.round(d / (r * 0.45))));
     for (let i = 1; i < n; i++) { const f = i / n, j = (seeded(q * 131 + i * 17 + Math.round(t.x * 7 + t.y))() - 0.5) * r * 0.42 * Math.sin(f * Math.PI); pts.push([sx + dx * f + nx * j, sy + dy * f + ny * j]); }
     pts.push([t.x, t.y]);
-    const w = Math.max(3.5, r * 0.11);   // (the dark edge, the blue, the white core: solidLine)
+    return pts;
+  });
+  const w = Math.max(3.5, r * 0.11);   // (each cord: the dark edge, the blue, the white core - solidLine - and its sparkle)
+  cords.forEach((pts, i) => {
     solidLine(c, pts, w + Math.max(2.5, w * 0.7), FX_INKC); solidLine(c, pts, w, '#7fd8ff'); solidLine(c, pts, Math.max(1.4, r * 0.04), '#ffffff');
-    fxStar(c, t.x, t.y - r * 0.3, r * 0.17, now * 5 + t.x, '#ffffff');
-  }
+    const t = targets[i]; fxStar(c, t.x, t.y - r * 0.3, r * 0.17, now * 5 + t.x, '#ffffff');
+  });
   if (!round) {
     const im = fxPic('magnet');
     fxGlow(c, mx, my, ms * 0.95, '160,230,255', 0.55 + 0.15 * Math.sin(now * 8));
@@ -10642,6 +10655,29 @@ function cpResize() {
   CP.W = Math.max(1, Math.round(r.width)); CP.H = Math.max(1, Math.round(r.height));
   CP.k = Math.min(dpr, 2);   // at most 2 pixels a point: the whole screen is redrawn every frame, a third the pixels of 3
   cpcv.width = Math.round(CP.W * CP.k); cpcv.height = Math.round(CP.H * CP.k);
+  Object.assign($('#cp-back').style, { left: cpcv.offsetLeft + 'px', top: cpcv.offsetTop + 'px', width: CP.W + 'px', height: CP.H + 'px' });
+  CP.back = null;
+}
+// The meadow under the canvas (2026-12-19, measured with the canvas drawn on a GPU: the grass filling the whole canvas every
+// frame was most of the caterpillar's frame - hidden, it ran at 60; any size of caterpillar about 25). The grass picture as
+// the background of a layer behind the canvas, moved and scaled by a transform (nothing drawn again as the view goes by):
+// made at one zoom (z0), and while the view's zoom stays within 5% of it only scaled; past that made again at the new
+// zoom. Its corner is on a patch's corner in the world (a whole number of patches), so it can jump by patches unseen.
+const CP_BACK_STEP = 0.05;
+function cpBack(z, sx) {
+  const L = $('#cp-back i'), src = cpArt.grassSoft || cpArt.grass, cam = CP.cam, W = CP.W, H = CP.H;
+  if (!src) { L.style.display = 'none'; return; }
+  let B = CP.back;
+  if (!B || B.src !== src || Math.abs(z / B.z0 - 1) > CP_BACK_STEP) {
+    const z0 = z, T = CP_GRASS * z0, Th = T * src.naturalHeight / src.naturalWidth;   // a patch on the screen at z0
+    B = CP.back = { src, z0, T, Th, w: W / (1 - CP_BACK_STEP) + T + 4, h: H / (1 - CP_BACK_STEP) + Th + 4 };
+    if (L.dataset.src !== src.src) { L.style.backgroundImage = `url("${src.src}")`; L.dataset.src = src.src; }
+    Object.assign(L.style, { display: 'block', width: B.w + 'px', height: B.h + 'px', backgroundSize: `${T}px ${Th}px` });
+  }
+  const s = z / B.z0, P = CP_GRASS, Ph = P * src.naturalHeight / src.naturalWidth;
+  const ox = Math.floor((cam.x - (W / 2 + sx) / z) / P) * P, oy = Math.floor((cam.y - H / 2 / z) / Ph) * Ph;   // the world's patch corner at the top left
+  const tx = W / 2 + (ox - cam.x) * z + sx, ty = H / 2 + (oy - cam.y) * z;
+  L.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${s.toFixed(5)})`;
 }
 function cpHud() {
   $('#cp-score').textContent = numTxt(CP.score); fitNum($('#cp-score'));
@@ -11042,17 +11078,14 @@ function cpTag(c, me, cam, z, W, H, sx, dpr, now) {
 function cpDraw(now) {
   const c = cpctx, W = CP.W, H = CP.H, cam = CP.cam, z = cam.z, dpr = CP.k || 1;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!cpArt.grass) { c.fillStyle = '#244c22'; c.fillRect(0, 0, W, H); }   // (with the grass in, the grass covers it all: not filled twice)
+  if (!cpArt.grass) { c.fillStyle = '#244c22'; c.fillRect(0, 0, W, H); }   // (with the grass in, it is under the canvas: cpBack)
+  else c.clearRect(0, 0, W, H);
   const sx = CP.shake > 0 ? Math.sin(now / 18) * 7 * CP.shake / 0.35 : 0;
+  cpBack(z, sx);
   c.setTransform(dpr * z, 0, 0, dpr * z, dpr * (W / 2 - cam.x * z + sx), dpr * (H / 2 - cam.y * z));
   const view = [cam.x - W / 2 / z, cam.y - H / 2 / z, cam.x + W / 2 / z, cam.y + H / 2 / z];
   // the meadow, going on for ever: the grass patch over and over (or, until it loads, grass with tufts) passing by
-  if (cpArt.grass) {
-    const src = cpArt.grassSoft || cpArt.grass;
-    if (!CP.pat || CP.patSrc !== src) { CP.patSrc = src; CP.pat = c.createPattern(src, 'repeat'); try { CP.pat.setTransform(new DOMMatrix().scale(CP_GRASS / src.width)); } catch (e) { /* old browsers: the picture's own size */ } }
-    const m = 10 + 12 / z;   // (past the edges by more than a shake moves it, however far it is zoomed out)
-    c.fillStyle = CP.pat; c.fillRect(view[0] - m, view[1] - m, view[2] - view[0] + 2 * m, view[3] - view[1] + 2 * m);
-  } else {
+  if (cpArt.grass) { /* (under the canvas: cpBack) */ } else {
   c.fillStyle = '#4f9a43'; c.fillRect(view[0] - 10, view[1] - 10, view[2] - view[0] + 20, view[3] - view[1] + 20);
   const G = 64;
   for (let i = Math.floor(view[0] / G) - 1; i <= Math.ceil(view[2] / G); i++) for (let j = Math.floor(view[1] / G) - 1; j <= Math.ceil(view[3] / G); j++) {
@@ -13038,10 +13071,11 @@ LEAF.onload = () => { planks = null; };
 LEAF.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg stroke='%232b1a0e' stroke-width='3' stroke-linejoin='round'%3E%3Cpath d='M30 32 C10 30 4 14 8 4 C22 6 32 18 30 32 Z' fill='%236ccf4f'/%3E%3Cpath d='M30 32 C34 14 48 6 58 10 C56 24 44 34 30 32 Z' fill='%2391e063'/%3E%3Cpath d='M30 32 C24 46 30 56 40 58 C46 46 40 36 30 32 Z' fill='%234fb043'/%3E%3C/g%3E%3Cg stroke='%23ffffff' stroke-opacity='.45' stroke-width='2' fill='none' stroke-linecap='round'%3E%3Cpath d='M12 8 C18 16 24 24 29 30'/%3E%3Cpath d='M54 13 C46 18 38 24 32 30'/%3E%3C/g%3E%3C/svg%3E";
 let C = {};
 const cache = new Map();
+let spriteGen = 0;   // (counts the times cache was emptied: boardPic makes its picture again)
 let planks = null, planksPrev = null;
 // the drawn cubes: the four colours, stone, rainbow (until they have come, the cube drawn in code)
 const TILE_ART = { 1: 'tile-1.webp', 2: 'tile-2.webp', 3: 'tile-3.webp', 4: 'tile-4.webp', [STONE]: 'tile-stone.webp', [WILD]: 'tile-wild.webp' }, tileArt = {};
-for (const k of Object.keys(TILE_ART)) { const im = new Image(); im.onload = () => { tileArt[k] = im; cache.clear(); }; im.src = TILE_ART[k]; }
+for (const k of Object.keys(TILE_ART)) { const im = new Image(); im.onload = () => { tileArt[k] = im; cache.clear(); spriteGen++; }; im.src = TILE_ART[k]; }
 // a picture brought down to about px by halving first (one big step down to a few pixels blurs or shimmers)
 function tileDown(im, px) {
   px = Math.max(1, Math.round(px));
@@ -13086,7 +13120,7 @@ function layout() {
   trayH = H - trayY - 4 - left * 0.5;
   slotW = BW * 0.82 / 3;   // three pockets, then a narrow column showing the next block
   sideX = bx + slotW * 3; sideW = BW - slotW * 3;
-  cache.clear(); textCache.clear();
+  cache.clear(); textCache.clear(); spriteGen++;
   planks = null; planksPrev = null; fx.stageFade = null;
   sizeFx();
   blockDockPlace();
@@ -13262,6 +13296,7 @@ function buildPlanks() {
   const nb = nextBox();
   toon(x, nb.x, nb.y, nb.w, nb.h, 14, TOON.cream);
   planks = c;
+  c.toBlob(b => { if (planks === c && b) c.url = URL.createObjectURL(b); });   // (the CSS background's picture: draw)
 }
 // wood: a warm vertical gradient, and fine darker grain lines over an area
 function woodFill(x, y0, y1) { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, TOON.woodHi); g.addColorStop(1, TOON.woodLo); return g; }
@@ -13677,7 +13712,16 @@ function draw(t) {
     ctx.drawImage(planksPrev, 0, 0, W, H);
     ctx.globalAlpha = ease(p); ctx.drawImage(planks, 0, 0, W, H); ctx.globalAlpha = 1;
     if (p >= 1) { fx.stageFade = null; planksPrev = null; }
-  } else ctx.drawImage(planks, 0, 0, W, H);
+  }
+  // (2026-12-19) the framed board and the pockets, still, as the canvas element's own CSS background (cvBack: the
+  // compositor puts it on the screen; drawn into the canvas it was a whole screen of pixels every frame). While the
+  // picture shakes, or a new stage fades in, drawn into the canvas as before
+  const still = !fx.stageFade && !sx && !sy && planks.url;
+  if (still) {
+    if (cv._url !== planks.url) { const old = cv._url; if (old) setTimeout(() => URL.revokeObjectURL(old), 3000); cv._url = planks.url; }
+    cvBack(cv, { src: planks.url }, 0, 0, W, H);
+  }
+  else { if (cv._bk) { cv._bk = ''; cv.style.backgroundImage = 'none'; } if (!(fx.stageFade && planksPrev)) ctx.drawImage(planks, 0, 0, W, H); }
   if (feverOn()) drawFeverBoard(t);
 
   let shiftK = 0;
@@ -13692,6 +13736,13 @@ function draw(t) {
   const pulse = 0.5 + 0.5 * Math.sin(t / 110);
   ctx.save();
   ctx.beginPath(); ctx.rect(bx, by - u * 12, BW, BH + u * 12); ctx.clip();
+  // the cubes at rest: one picture of the board, made again when a cube changes (2026-12-19: drawn cube by cube, the full
+  // 32 board was over a thousand pictures a frame; on a GPU most of the frame). Moving, bursting or rising: cube by cube
+  if (!moving && !bursting && !yRise) {
+    boardPic();
+    const B = fx.board; ctx.drawImage(B.c, B.x, B.y, B.c.width / dpr, B.c.height / dpr);
+    if (hold) { ctx.globalAlpha = 0.25 + 0.35 * pulse; for (const k of hold) { const v = G.grid[(k / COLS) | 0][k % COLS]; if (v) ctx.drawImage(sprite(v, cu, true), bx + (k % COLS) * cu, by + ((k / COLS) | 0) * cu, cu, cu); } ctx.globalAlpha = 1; }
+  } else
   for (let r = 0; r < ROWS; r++) {
     const row = G.grid[r];
     for (let c = 0; c < COLS; c++) {
@@ -13965,6 +14016,20 @@ function draw(t) {
 }
 // a frame round the board with a soft halo: wide faint strokes under the bright one (cheaper than a blur)
 // (2026-12-19: not stroked - frameRing; col a colour or the fever's gradient, rgbAt its colour at a point as r,g,b)
+// the board's picture (fx.board): every cube at rest where it is drawn, its corner on a whole device pixel (so drawn 1:1
+// the same pixels as cube by cube); made again when a cube, the sizes or the cubes' pictures change (sprite's cache emptied)
+function boardPic() {
+  let h = 0;
+  for (const row of G.grid) for (const v of row) h = (Math.imul(h, 31) + (v | 0)) | 0;
+  const key = [h, ROWS, COLS, bx, by, cu, dpr, spriteGen].join('|'), B = fx.board || (fx.board = { c: document.createElement('canvas') });
+  if (B.key === key) return;
+  const x0 = Math.floor(bx * dpr) / dpr, y0 = Math.floor(by * dpr) / dpr;
+  B.c.width = Math.ceil((bx + BW - x0) * dpr) + 1; B.c.height = Math.ceil((by + BH - y0) * dpr) + 1;
+  const x = B.c.getContext('2d');
+  x.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) { const v = G.grid[r][c]; if (v) x.drawImage(sprite(v, cu), bx + c * cu, by + r * cu, cu, cu); }
+  Object.assign(B, { key, x: x0, y: y0 });
+}
 function glowFrame(lw, halo, alpha, col, rgbAt) {
   for (const [w, a] of [[lw + halo * 1.4, 0.12], [lw + halo * 0.7, 0.22], [lw, 1]]) {
     ctx.globalAlpha = alpha * a;
