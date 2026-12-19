@@ -168,7 +168,12 @@ body {
    put them flush on the bar, their shadow on it) */
 :root { --sa-t: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)); --sa-r: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
   --sa-b: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)); --sa-l: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)); }
-:root { --card-h: calc(100dvh - max(16px, var(--sa-t)) - 16px - var(--sa-b) - 28px); }   /* a tall card's height: the room between the phone's bars (the overlay's padding) less its ribbon; was 100dvh - 60px, right only with no bars */
+:root { --card-h: calc(100dvh - max(16px, var(--sa-t)) - 16px - var(--sa-b) - 28px); }
+/* the phone's own buttons' bar at the foot (back, home, the recent apps; or the gesture line): a black band of its own over
+   whatever the screen has there, as 총칼대전 has it; nothing of the game's is under it (everything stands above the bar, see
+   above). The app draws to the screen's edges (Android 15 on, targetSdk 36), so without it the game's pictures showed through
+   the bar (2026-12-20). On the web (no bar) it is 0 high */
+body::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: var(--sa-b); background: #000; z-index: 2147483647; pointer-events: none; }   /* a tall card's height: the room between the phone's bars (the overlay's padding) less its ribbon; was 100dvh - 60px, right only with no bars */
 .card {
   width: min(100%, 350px);
   box-sizing: border-box;
@@ -2564,7 +2569,7 @@ function signedIn(st) {
   openLobby(false, false); hideScreen('splash');   // the first screen (the games list from its Play)
   lobbyInfo();
 }
-function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); pstSend(); avSend(); avUI(); invN = null; setTimeout(invSync, 0); setTimeout(() => frLoad(true), 0); setTimeout(ttlCheck, 0); }
+function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); pstSend(); avSend(); avUI(); invN = null; setTimeout(invSoon, 0); setTimeout(() => frLoad(true), 0); setTimeout(ttlCheck, 0); }
 function openNick() {
   $('#nick').hidden = false;
   const err = $('#nick-err'); err.textContent = tr('nickRule'); err.classList.remove('bad');
@@ -2607,8 +2612,7 @@ function bestsSync() {
   }
   if (raised) { if (!$('#minis').hidden) minisInfo(); if (!$('#profile').hidden) profileUI(); }
   if (!up) return;
-  const uid = ME.uid;
-  NET.saveBests(mine).then(() => { const p = NET.me().profile; if (ME && ME.uid === uid && p) ME.bests = { ...p.bests }; }).catch(() => {});
+  userBests = mine; userSoon();   // (up with the game's other changes: userFlush)
 }
 // Many new blocks are ones that can finish a row somewhere, so something breaks often (fewer as the level climbs).
 function completesRow(shape, c) {
@@ -4371,33 +4375,18 @@ function pstLoad() {
   return { plays: {}, stats: {} };
 }
 function pstStore(o) { if (ME) { try { localStorage.setItem('forest-pst:' + ME.uid, JSON.stringify(o)); } catch (e) { /* storage unavailable */ } } }
-function pstPlay(game) { rkPrev = null; if (!ME) return; const g = heroOf(game), o = pstLoad(); o.plays[g] = (o.plays[g] || 0) + 1; pstStore(o); }   // a game starts
+function pstPlay(game) { rkPrev = null; userHold = Date.now(); clearTimeout(userT); if (!ME) return; const g = heroOf(game), o = pstLoad(); o.plays[g] = (o.plays[g] || 0) + 1; pstStore(o); }   // a game starts
 function pstAdd(g, n = 1) { if (n > 0) pstRun[g] = (pstRun[g] || 0) + n; }   // done in a game (in memory while it runs)
 function pstEnd() {   // the game has ended or been left: its counts wait on the phone, and go up
-  const run = pstRun; pstRun = {};
+  const run = pstRun; pstRun = {}; userHold = 0; userEnd = Date.now();
   if (ME && Object.keys(run).length) { const o = pstLoad(); for (const [g, n] of Object.entries(run)) o.stats[g] = (o.stats[g] || 0) + n; pstStore(o); }
   pstSend(); ttlCheck();
 }
-async function pstSend() {
-  if (!ME || !NET || !NET.addCounts || meOff) return;
-  if (pstBusy) { pstAgain = true; return; }
-  const uid = ME.uid, o = pstLoad(), plays = { ...o.plays }, stats = { ...o.stats };
-  if (!Object.values(plays).some(n => n > 0) && !Object.values(stats).some(n => n > 0)) return;
-  pstBusy = true;
-  try {
-    await NET.addCounts(plays, stats);
-    if (ME && ME.uid === uid) {
-      const now = pstLoad();   // (more may have come while these went up)
-      for (const [k, m] of [['plays', plays], ['stats', stats]]) for (const [g, n] of Object.entries(m)) { now[k][g] = (now[k][g] || 0) - n; if (!(now[k][g] > 0)) delete now[k][g]; }
-      pstStore(now);
-      const st = NET.me(); if (st.profile) { ME.plays = { ...(st.profile.plays || {}) }; ME.stats = { ...(st.profile.stats || {}) }; meKeep(st); }
-    }
-  } catch (e) { /* offline or refused: it waits on the phone */ }
-  finally { pstBusy = false; if (pstAgain) { pstAgain = false; pstSend(); } }
-}
+// (the counts go up with the rest of the account's changes, in one write: userFlush)
+function pstSend() { userSoon(); }
 const pstPlays = g => ((ME && ME.plays && ME.plays[g]) || 0) + (pstLoad().plays[g] || 0);
 const pstStat = g => ((ME && ME.stats && ME.stats[g]) || 0) + (pstLoad().stats[g] || 0);
-document.addEventListener('visibilitychange', () => { if (document.hidden) pstEnd(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pstEnd(); userFlush(); } });   // (to the back: up now, not on a timer)
 // the profile's picture: one of the 12 heroes, as far as it has evolved; picked on a phone, kept with the account (until it
 // is up there, the phone keeps it: forest-av:<uid>). None picked: the plain mark
 const avLocal = () => { try { return ME ? localStorage.getItem('forest-av:' + ME.uid) : null; } catch (e) { return null; } };
@@ -4484,7 +4473,7 @@ $('#btn-bf-close').addEventListener('click', () => { sfx('pick'); $('#bfpick').h
    opens on a card with its first places (all-time and this week) and my best; the ranking card shows the top 20 and,
    further down, me. A board's top 20 is one read (it is kept in one document, rewritten only when someone gets onto
    it); what was read is shown again for a minute without asking. ---------- */
-const RK_SENT = 'rise-rk-sent', RK_WEEK = 'rise-rk-week', RK_TOP = 20, RK_KEEP = 60000;
+const RK_SENT = 'rise-rk-sent', RK_WEEK = 'rise-rk-week', RK_TOP = 20, RK_KEEP = 300000;   // (boards kept 5 minutes; 1 until 2026-12-19)
 const rkWeek = (t = srvNow() ?? Date.now()) => Math.floor((t - 313200000) / 604800000);   // the server's clock when known
 // each board's best on this phone
 const RK_LOCAL = { block16: () => bestFor(16), block32: () => bestFor(32), acorn: () => miniBest(), stairs: () => stBest(), merge: () => fmBest(), pebble: () => pbBest(),
@@ -4503,7 +4492,7 @@ function rkSentPut(key, v) {
   const all = rkLoad(RK_SENT), c = all[key] && typeof all[key] === 'object' ? all[key] : null;
   if (!c || v.s > c.s || (v.s === c.s && !c.k)) { all[key] = { s: v.s, k: v.k }; rkStore(RK_SENT, all); }
 }
-// the boards' top 20s and my places as last read (or written), by board: kept for a minute
+// the boards' top 20s and my places as last read (or written), by board: kept for 5 minutes
 const rkSeen = {}, rkSeenRank = {};
 async function rkList(game, period) {
   const b = game + '-' + period, c = rkSeen[b];
@@ -5346,6 +5335,8 @@ function contGo(how) {
     if (how === 'item') { if (contN <= 0) return; contPut(contN - 1); }
     $('#cont').hidden = true; endGame = null;
     END_CONT[game] = (END_CONT[game] || 0) + 1;
+    userHold = Date.now(); userEnd = 0;   // (playing on: held again)
+    heroUndo(game);   // (its own points again while played)
     e.revive();
     musicStart(false);
   };
@@ -5634,6 +5625,7 @@ function showResult(game) {
   itemsSettle();
   if (isBest && e.best) gsfx(e.best[0], 1, e.best[1]);
   resRanks(game);
+  userResult();
 }
 // the score counting up: to the points before the bonus (shown under it as it gets there), then the bonus's shares one by
 // one (the hero's upgrades, the worn title, a skin owned: each shown beside them as the count goes on by it), on to the score.
@@ -5866,18 +5858,60 @@ function walletPut(fn) {   // a change here: claimed, spent
   fn(WAL);
   walDirty = true; walletStore(); walletUI(); walletSave();
 }
-function walletSave() {
-  clearTimeout(walT);
-  if (!ME || !NET || !NET.saveWallet) return;
-  const uid = ME.uid;
-  walT = setTimeout(() => {
-    const sent = JSON.stringify(WAL);
-    NET.saveWallet(JSON.parse(sent)).then(() => {
-      if (!ME || ME.uid !== uid) return;
-      Object.assign(ME, JSON.parse(sent));
-      if (JSON.stringify(WAL) === sent) { walDirty = false; walletStore(); }
-    }).catch(() => {});   // offline, or the rules not yet published: the phone keeps it, it goes up next time
-  }, 700);
+function walletSave() { userSoon(); }   // (offline, or refused: the phone keeps it (walDirty), it goes up next time)
+/* ---------- the account's own document: what changes on it while playing (the wallet above, each game's games played and
+   counts, the mini games' bests) goes up in one write, 0.7 s after the last change. While a game is being played (from its
+   start to its end: pstPlay .. pstEnd) nothing goes up: the game's heart, items, missions, coins, counts and best go up
+   together when it ends (or the app goes to the back), one write a game (2026-12-19: it was three, more with a best).
+   The phone keeps everything not sent yet (the wallet's dirty mark, the counts, the bests on their boards), so a game
+   cut short goes up at the next start. A purchase goes up at once (userFlush) ---------- */
+const USER_HOLD = 20 * 60000, USER_END = 20000;   // (a game left without its end: not held past 20 minutes; its result: 20 s)
+let userHold = 0, userEnd = 0, userT = 0, userBusy = false, userAgain = false, userBests = null;
+function userSoon() {
+  clearTimeout(userT);
+  if (!ME || !NET) return;
+  const now = Date.now();
+  if (userHold && now - userHold < USER_HOLD) return;
+  // a game has ended: held on to its result card too (the day's missions and the titles it reached are written there), or 20 s
+  if (userEnd && now - userEnd < USER_END) { userT = setTimeout(userFlush, USER_END - (now - userEnd)); return; }
+  userEnd = 0;
+  userT = setTimeout(userFlush, 700);
+}
+function userResult() { userEnd = 0; userSoon(); }   // the result card is up, with what the game changed
+async function userFlush() {
+  clearTimeout(userT);
+  if (!ME || !NET || !NET.saveUser || meOff) return;
+  if (userBusy) { userAgain = true; return; }
+  const uid = ME.uid, wal = walDirty ? JSON.stringify(WAL) : null, o = pstLoad(), plays = { ...o.plays }, stats = { ...o.stats };
+  const counts = Object.values(plays).some(n => n > 0) || Object.values(stats).some(n => n > 0), bests = userBests;
+  userBests = null;
+  if (!wal && !counts && !bests) return;
+  userBusy = true;
+  try {
+    // in as few writes as the rules take: the wallet with the counts in one; the heroes' upgrades or the skins changed with
+    // them: two (each of those makes the rules' check of a write longer; with the counts too it came near their limit of
+    // 1 000 checks); a new best: one more of its own (its check is the longest)
+    const W = wal ? JSON.parse(wal) : null;
+    const heroesKey = h => Object.entries(h || {}).filter(([, l]) => l > 0).map(([g, l]) => g + l).sort().join(',');
+    const skinsKey = k => (k ? (k.own || []).slice().sort().join('+') + '|' + (k.on || '') : '|');
+    const heavy = W && (heroesKey(W.heroes) !== heroesKey(ME.heroes) || skinsKey(W.skins) !== skinsKey(ME.skins)), parts = [];
+    if (W && heavy) { parts.push({ wallet: W }); if (counts) parts.push({ plays, stats }); }
+    else if (W || counts) parts.push({ wallet: W, plays: counts ? plays : null, stats: counts ? stats : null });
+    if (bests) parts.push({ bests });
+    const r = {};   // (which parts went up: the rest waits on the phone and goes up next time)
+    try { for (const q of parts) Object.assign(r, (await NET.saveUser(q)) || {}); } catch (e) { /* offline, or refused: next time */ }
+    if (bests && !r.bests && !userBests) userBests = bests;
+    if (ME && ME.uid === uid) {
+      if (wal && r.wallet) { Object.assign(ME, W); if (JSON.stringify(WAL) === wal) { walDirty = false; walletStore(); } }
+      if (r.plays || r.stats) {
+        const now = pstLoad();   // (more may have come while these went up)
+        for (const [k, m] of [['plays', r.plays ? plays : {}], ['stats', r.stats ? stats : {}]]) for (const [g, n] of Object.entries(m)) { now[k][g] = (now[k][g] || 0) - n; if (!(now[k][g] > 0)) delete now[k][g]; }
+        pstStore(now);
+      }
+      const st = NET.me();
+      if (st.profile) { if (r.plays || r.stats) { ME.plays = { ...(st.profile.plays || {}) }; ME.stats = { ...(st.profile.stats || {}) }; } if (r.bests) ME.bests = { ...(st.profile.bests || {}) }; meKeep(st); }
+    }
+  } finally { userBusy = false; if (userAgain) { userAgain = false; userFlush(); } }
 }
 // the hearts (WAL.hearts: { n, t }: how many, and when the one filling now began; none kept: full). Worked out from the
 // clock when asked, written only when one is taken or given
@@ -5909,8 +5943,21 @@ async function srvSync() {
   } catch (e) { /* offline: the hearts wait for the clock */ } finally { srvBusy = false; }
   rkPrizeCheck();   // the week known: last week's prizes
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) srvSync(); });
-addEventListener('online', () => srvSync());
+// back in front: the server's clock is read again (a write and a read) only when the phone's clock and the page's steady
+// clock disagree on how long the app was away (the phone slept, or its clock was moved); otherwise it kept counting. It
+// was read again every time (an ad, another app for a moment); 2026-12-19
+let srvAway = null;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { srvAway = { d: Date.now(), p: performance.now() }; return; }
+  const a = srvAway; srvAway = null;
+  if (SRV && a && Math.abs((Date.now() - a.d) - (performance.now() - a.p)) < 2000) {
+    walletUI(); if (!$('#daily').hidden) dailyUI(); if (!$('#shop').hidden) shopUI();
+    rkPrizeCheck();
+    return;
+  }
+  srvSync();
+});
+addEventListener('online', () => { if (!SRV) srvSync(); });
 /* ---------- the mailbox (beside the gear on the first screen, a red mark with how many): what waits to be taken, all at
    once with its button. The week's rankings' prizes: last week's top 10 of each board (each game; the block game's two
    sizes each), by the server's clock, once an account: 1st 3 golden acorns and 1,000 coins, 2nd 1 and 500, 3rd 500 coins,
@@ -6214,7 +6261,15 @@ function heroScore(game, X, key = 'score') {
   let sum = 0, big = null;
   for (const k of BONUS_K) if (pc[k] > 0) { part[k] = Math.floor(raw * pc[k] / 100); sum += part[k]; if (big === null || part[k] > part[big]) big = k; }
   if (big !== null) part[big] += add - sum;
-  X[key] = raw + add; HERO_ADD[game] = add; BONUS_OF[game] = part;
+  X[key] = raw + add; HERO_ADD[game] = add; BONUS_OF[game] = part; HERO_AT[game] = { X, key };
+}
+// going on after a game's end (the continue card): the bonus taken off its score again, so that while it is played it shows
+// its own points only; the bonus is added on all of them at its very end (2026-12-20: it was played on with it in)
+const HERO_AT = {};   // where heroScore put the bonus, by game: { X, key }
+function heroUndo(game) {
+  const a = HERO_AT[game], add = HERO_ADD[game] || 0;
+  if (a && add) a.X[a.key] -= add;
+  HERO_ADD[game] = 0;
 }
 function heroUp(g, quiet = false) {   // quiet: no click sound (a fast hold sounds at most every HOLD_SND ms)
   const L = heroLv(g);
@@ -6438,6 +6493,15 @@ async function invTry() {
     if (!e || e.code !== 'offline') invEnd();   // refused (not a new account, counted before): not again
   } finally { invBusy = false; }
 }
+// at sign-in: the friends who came by the player's link looked for when this phone sent the link, or else once a day
+// (the mailbox and the invite tab look every time); it was every start
+const INV_SENT = 'forest-inv-sent', INV_LOOK = 'forest-inv-look';
+function invSoon() {
+  if (!ME) return;
+  let sent = false, last = 0;
+  try { sent = localStorage.getItem(INV_SENT + ':' + ME.uid) === '1'; last = +localStorage.getItem(INV_LOOK + ':' + ME.uid) || 0; } catch (e) { /* storage unavailable */ }
+  if (sent || !(Date.now() - last < 86400000)) invSync();
+}
 // the player's friends who came: each not paid yet is paid now (up to 10 in all)
 async function invSync() {
   if (!ME || !NET || !NET.invitesMine || invSyncing || mailBusy) return;
@@ -6445,6 +6509,7 @@ async function invSync() {
   const uid = ME.uid;
   try {
     const r = await NET.invitesMine(), paid = r.n - r.open.length, ids = r.open.slice(0, Math.max(0, INV_MAX - paid));
+    try { localStorage.setItem(INV_LOOK + ':' + uid, String(Date.now())); } catch (e) { /* storage unavailable */ }
     if (ME && ME.uid === uid && !mailBusy) { mailInv = ids.length ? { uid, ids } : null; invN = Math.min(INV_MAX, paid + ids.length); }
   } catch (e) { /* offline: next time */ }
   invSyncing = false; ttlCheck();
@@ -6464,6 +6529,7 @@ function invUI() {
 async function invShare() {
   if (!ME || !ME.uid) return;
   sfx('pick');
+  try { localStorage.setItem(INV_SENT + ':' + ME.uid, '1'); } catch (e) { /* storage unavailable */ }
   const url = `${INV_SITE}/${LANG === 'en' ? 'invite-en' : 'invite'}.html?u=${encodeURIComponent(ME.uid)}`, text = tr('invMsg'), title = tr('title');
   const copy = async () => { try { await navigator.clipboard.writeText(text + '\n' + url); toast(tr('invCopied')); } catch (e) { toast(url, 4000); } };
   const nat = NATIVE();
@@ -6480,7 +6546,7 @@ $('#btn-inv-go').addEventListener('click', invShare);
    too (the asks, and the hearts to take with the rest) and in the rankings (the Friends tab: their bests and mine). Read at
    sign-in, when the friends screen, the profile or the mailbox opens and back in front (at most every 30 s); the friends'
    profiles kept 10 minutes. A friend's heart goes on top of the hearts (past the full five too, up to 99) ---------- */
-const FR_FRESH = 30000, FR_PROF_TTL = 600000;
+const FR_FRESH = 30000, FR_PROF_TTL = 600000, FR_BACK = 300000;   // (back in front: read again after 5 minutes, not 30 s)
 const FR_HEART = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 35C6 26 2 18 4 11C6 4 15 3 20 10C25 3 34 4 36 11C38 18 34 26 20 35Z" fill="#ff5a6e" stroke="#2b1a0e" stroke-width="3.2" stroke-linejoin="round"/></svg>';
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const frMine = () => (FRS.mine && ME && FRS.uid === ME.uid ? FRS.mine : null);
@@ -6489,10 +6555,10 @@ const frName = uid => (frProf(uid) || {}).name || '';
 const frAsksSeen = () => (frMine() ? frMine().asks.filter(a => frProf(a.uid)) : []);
 const frHearts = () => (frMine() ? frMine().hearts.filter(h => frProf(h.uid)) : []);
 const frToday = () => { const t = srvNow(); return t == null || !NET || !NET.dayOf ? null : NET.dayOf(t); };
-function frLoad(force) {
+function frLoad(force, fresh = FR_FRESH) {
   if (!ME || !NET || !NET.friendsMine || meOff) return Promise.resolve(frMine());
   if (FRS.busy) return FRS.busy;
-  if (!force && frMine() && Date.now() - FRS.at < FR_FRESH) return Promise.resolve(FRS.mine);
+  if (!force && frMine() && Date.now() - FRS.at < fresh) return Promise.resolve(FRS.mine);
   const uid = ME.uid;
   FRS.busy = (async () => {
     try {
@@ -6511,7 +6577,7 @@ function frLoad(force) {
   return FRS.busy;
 }
 function frShow() { mailBadge(); mailUI(); frUI(); frCardUI(); profFrUI(); ttlCheck(); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) frLoad(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) frLoad(false, FR_BACK); });
 // a player's picture: their profile hero as far as it has evolved (theirs), or the plain mark
 function frAvEl(p, big) {
   const s = document.createElement('span');
@@ -7253,7 +7319,7 @@ async function shopBuy(id) {
       if (id === NOADS_ID) { setNoAds(true); nat.billing.acknowledge(r.token).catch(() => {}); }
       else if (skinOfProd(id)) { skinGive(skinOfProd(id)); nat.billing.acknowledge(r.token).catch(() => {}); }   // (kept: not consumed)
       else { shopGive(id, r.token); nat.billing.consume(r.token).catch(() => {}); }
-      sfx('mission'); toast(tr('shopDone'));
+      sfx('mission'); toast(tr('shopDone')); userFlush();   // (paid for: up now, not held)
     } else if (r.why === 'owned') shopRestore();   // paid before but not given (the app closed, or another phone): give it now
     else if (r.why === 'pending') toast(tr('shopPending'));
     else if (r.why !== 'cancel') toast(tr('shopFail'));
@@ -7279,7 +7345,7 @@ function shopRestore() {
       nat.billing.consume(t.token).catch(() => {});
     }
     if (ads !== noAds) setNoAds(ads);
-    if (got) toast(tr('shopDone'));
+    if (got) { toast(tr('shopDone')); userFlush(); }
   })().finally(() => { restoring = null; });
   return restoring;
 }
@@ -11522,9 +11588,10 @@ const DD_MAG_R = 170, DD_SHAKE = 0.28;   // the booster: three times the speed, 
 // wing: the item icon's right wing (forest-src/items/cut_wing.py), its root where the two meet, turned over for the left
 const DD_WING_UP = 0.85, DD_WING_HOLD = 0.35, DD_WING_OUT = 0.3;   // s rising, hovering, folding away
 const DD_WING_H = 70, DD_WING_ROOT = [0.16, 0.84], DD_WING_AT = [8, -2], DD_WING_TURN = 0.15;   // its height (px at a 390 screen); its root in it; where on the mouse (from its body's middle)
-// what hits: the mouse's body and its puff's middle (the fluff round it passes), circles about the body's middle (at a 390
-// screen): the same whoever flies (the skins are drawn over it)
-const DD_HIT = { r: 16, py: -86, pr: 13, foot: 18 };
+// what hits: the mouse itself, its body and its head (two circles, at a 390 screen: r about the body's middle, hr hy above
+// it), not the puff it holds up nor the stems (2026-12-20: the puff's middle hit, the head did not); the same whoever flies
+// (the skins are drawn over it). py: the puff's middle above the body's (where it is drawn, the grains it gathers), pr its size
+const DD_HIT = { r: 16, hy: -25, hr: 17, py: -86, pr: 13, foot: 18 };
 const DD_ART = { idle: 'mouse-idle.webp', up: 'mouse-up.webp', down: 'mouse-down.webp', hit: 'mouse-hit.webp', joy: 'mouse-joy.webp', sad: 'mouse-sad.webp' };
 // each flying picture: the body's middle and the puff's middle, as parts of the picture's width and height; drawn so that
 // the two are DD_HIT.py apart. The user's mouse (2026-12-17), holding a puff by two stems (forest-src/outfit/add_mouse.py:
@@ -11739,7 +11806,7 @@ function ddFlap() {
 // does the mouse (its body, its puff's middle) touch a log?
 // the piece of a log the mouse touches ('top', 'bot' or null); a piece the booster broke is gone
 function ddHitPiece(g, l) {
-  const pts = [[g.hx, DD.y, DD_HIT.r * g.s], [g.hx, DD.y + DD_HIT.py * g.s, DD_HIT.pr * g.s]];
+  const pts = [[g.hx, DD.y, DD_HIT.r * g.s], [g.hx, DD.y + DD_HIT.hy * g.s, DD_HIT.hr * g.s]];
   for (const [x, y, r] of pts) {
     const cx = Math.max(l.x, Math.min(x, l.x + l.w));
     for (const [y0, y1, k] of [[-1e6, l.top, 'top'], [l.bot, 1e6, 'bot']]) {
@@ -14399,7 +14466,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { miniStar, tr, bots: { on: botsOn, week: () => rkWeek(), weekAt: botWeekAt }, bonus: (g, X) => { HERO_ADD[g] = 0; heroScore(g, X); const pt = BONUS_OF[g]; HERO_ADD[g] = 0; BONUS_OF[g] = {}; return pt; }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, DD_ART, DD_POSE, FG_ART, FG_POSE, FG_TALL, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { miniStar, tr, acct: { srv: () => srvNow(), wal: () => JSON.parse(JSON.stringify(WAL)), dirty: () => walDirty }, bots: { on: botsOn, week: () => rkWeek(), weekAt: botWeekAt }, bonus: (g, X) => { HERO_ADD[g] = 0; heroScore(g, X); const pt = BONUS_OF[g]; HERO_ADD[g] = 0; BONUS_OF[g] = {}; return pt; }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, DD_ART, DD_POSE, FG_ART, FG_POSE, FG_TALL, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
