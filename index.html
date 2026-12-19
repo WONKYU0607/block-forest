@@ -1373,6 +1373,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
         <div class="ribbon"><h1 data-t="paused">일시정지</h1></div>
         <button class="btn primary" id="btn-unpause" type="button" data-t="resume">이어서 하기</button>
         <button class="btn ghost" id="btn-restart" type="button" data-t="restart">다시 시작</button>
+        <button class="btn plain" id="btn-forfeit" type="button" data-t="forfeit">게임 포기</button>
         <div class="btn-row">
           <button class="btn plain" id="btn-psettings" type="button" data-t="settings">설정</button>
           <button class="btn plain" id="btn-plobby" type="button" data-t="toLobby">로비로</button>
@@ -1458,6 +1459,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-mini-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-mini-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-mini-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1478,6 +1480,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-st-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-st-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-st-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1494,6 +1497,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-fm-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-fm-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-fm-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1510,6 +1514,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-pb-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-pb-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-pb-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1529,6 +1534,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-ms-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-ms-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-ms-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1545,6 +1551,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-op-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-op-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-op-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1561,6 +1568,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-cm-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-cm-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-cm-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1578,6 +1586,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-bv-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-bv-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-bv-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1593,6 +1602,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-hh-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-hh-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-hh-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1609,6 +1619,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-cp-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-cp-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-cp-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1624,6 +1635,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-cu-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-cu-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-cu-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1641,6 +1653,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-dd-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-dd-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-dd-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -1659,6 +1672,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="card">
       <div class="ribbon"><h2 data-t="paused">일시정지</h2></div>
       <button class="btn primary" id="btn-fg-resume" type="button" data-t="resume">이어서 하기</button>
+      <button class="btn plain" id="btn-fg-forfeit" type="button" data-t="forfeit">게임 포기</button>
       <button class="btn plain" id="btn-fg-quit" type="button" data-t="toList">목록으로</button>
     </div>
   </section>
@@ -2087,7 +2101,7 @@ const STR = {
     mailHearts: '친구가 보낸 하트', mailHeartsN: (a, n) => (n > 1 ? `${a} 외 ${n - 1}명` : a), mailAsk: '친구 신청', rkFr: '친구', heartGiftFull: n => `친구 하트는 ${n}개까지 쌓여요. 하트를 쓰고 다시 받아 주세요`,
     webOnlyText: '미니게임 포레스트는 안드로이드 앱으로 즐길 수 있어요.', webOnlyGo: 'Google Play에서 받기',
      rank: '순위표', myName: '내 닉네임', rankEmpty: '아직 기록이 없어요',
-    merge: '과일 합치기', mergeShort: '과일', pebble: '조약돌 깨기', pebbleShort: '조약돌', mushroom: '버섯 정리', mushroomShort: '버섯', owlpost: '부엉이 우체국', owlpostShort: '우체국', chameleon: '카멜레온 찾기', chameleonShort: '카멜레온', beaver: '비버 다리 놓기', beaverShort: '비버', hedgehog: '가시 꽂기', hedgehogShort: '가시', caterpillar: '애벌레 잎 먹기', caterpillarShort: '애벌레', cups: '도토리 컵 찾기', cupsShort: '컵 찾기', dandelion: '민들레 비행', dandelionShort: '민들레', frog: '개구리 징검다리', frogShort: '징검다리', fgLane1: '첫째 줄 돌로', fgLane2: '둘째 줄 돌로', fgLane3: '셋째 줄 돌로', fgLane4: '넷째 줄 돌로', ddMeters: n => `${n}m`, fgStones: n => `돌 ${n}개`, opLose: n => `-${n}초`, msUndo: '되돌리기', msLevel: n => `${n}판`, msBonus: n => `+${n}초`, stairs: '토끼 계단', stairsShort: '계단', stTurn: '방향 바꾸기', acorn: '도토리 받기', acornShort: '도토리', blockGame: '블록 포레스트', rkTop: '1위', rkAllTop: '전체 1위', rkWeekTop: '주간 1위', rkMine: '내 최고', rkPlace: n => `${n}위`, rkUp: '순위 상승!', rkUpFrom: (a, b) => `${a}위 → ${b}위`, rkUpIn: n => `${n}위로 진입!`, mail: '우편함', mailRank: '주간 랭킹', mailInv: '친구 초대 보상', mailInvN: n => `친구 ${n}명이 왔어요`, rkAll: '전체', rkWeek: '주간', rkNone: '아직 없어요', rkTopOf: (nm, sc) => `1위 ${nm} ${sc}`, rkMineOf: sc => `내 최고 ${sc}`, minis: '미니게임', toList: '목록으로', mgBest: n => `최고 ${n}`, go: '시작!', comboN: n => `콤보 ${n}`,
+    merge: '과일 합치기', mergeShort: '과일', pebble: '조약돌 깨기', pebbleShort: '조약돌', mushroom: '버섯 정리', mushroomShort: '버섯', owlpost: '부엉이 우체국', owlpostShort: '우체국', chameleon: '카멜레온 찾기', chameleonShort: '카멜레온', beaver: '비버 다리 놓기', beaverShort: '비버', hedgehog: '가시 꽂기', hedgehogShort: '가시', caterpillar: '애벌레 잎 먹기', caterpillarShort: '애벌레', cups: '도토리 컵 찾기', cupsShort: '컵 찾기', dandelion: '민들레 비행', dandelionShort: '민들레', frog: '개구리 징검다리', frogShort: '징검다리', fgLane1: '첫째 줄 돌로', fgLane2: '둘째 줄 돌로', fgLane3: '셋째 줄 돌로', fgLane4: '넷째 줄 돌로', ddMeters: n => `${n}m`, fgStones: n => `돌 ${n}개`, opLose: n => `-${n}초`, msUndo: '되돌리기', msLevel: n => `${n}판`, msBonus: n => `+${n}초`, stairs: '토끼 계단', stairsShort: '계단', stTurn: '방향 바꾸기', acorn: '도토리 받기', acornShort: '도토리', blockGame: '블록 포레스트', rkTop: '1위', rkAllTop: '전체 1위', rkWeekTop: '주간 1위', rkMine: '내 최고', rkPlace: n => `${n}위`, rkUp: '순위 상승!', rkUpFrom: (a, b) => `${a}위 → ${b}위`, rkUpIn: n => `${n}위로 진입!`, mail: '우편함', mailRank: '주간 랭킹', mailInv: '친구 초대 보상', mailInvN: n => `친구 ${n}명이 왔어요`, rkAll: '전체', rkWeek: '주간', rkNone: '아직 없어요', rkTopOf: (nm, sc) => `1위 ${nm} ${sc}`, rkMineOf: sc => `내 최고 ${sc}`, minis: '미니게임', toList: '목록으로', forfeit: '게임 포기', mgBest: n => `최고 ${n}`, go: '시작!', comboN: n => `콤보 ${n}`,
     sound: '소리·진동', soundAria: '소리와 진동', music: '배경음', sfx: '효과음', vib: '진동', on: '켜짐', off: '꺼짐', language: '언어', close: '닫기',
   },
   en: {
@@ -2161,7 +2175,7 @@ const STR = {
     mailHearts: 'Hearts from friends', mailHeartsN: (a, n) => (n > 1 ? `${a} and ${n - 1} more` : a), mailAsk: 'Friend request', rkFr: 'Friends', heartGiftFull: n => `Friends' hearts stack up to ${n}. Use some, then take the rest`,
     webOnlyText: 'Mini Game Forest is played in the Android app.', webOnlyGo: 'Get it on Google Play',
      rank: 'Ranking', myName: 'My nickname', rankEmpty: 'No records yet',
-    merge: 'Fruit Merge', mergeShort: 'Fruit', pebble: 'Pebble Break', pebbleShort: 'Pebbles', mushroom: 'Mushroom Sort', mushroomShort: 'Sort', owlpost: 'Owl Post', owlpostShort: 'Post', chameleon: 'Chameleon', chameleonShort: 'Hunt', beaver: 'Beaver Bridge', beaverShort: 'Bridge', hedgehog: 'Quill Toss', hedgehogShort: 'Quills', caterpillar: 'Leaf Munch', caterpillarShort: 'Munch', cups: 'Acorn Cups', cupsShort: 'Cups', dandelion: 'Dandelion Flight', dandelionShort: 'Dandelion', frog: 'Frog Hop', frogShort: 'Stones', fgLane1: 'To the stone in lane 1', fgLane2: 'To the stone in lane 2', fgLane3: 'To the stone in lane 3', fgLane4: 'To the stone in lane 4', ddMeters: n => `${n}m`, fgStones: n => `${n} stones`, opLose: n => `-${n}s`, msUndo: 'Undo', msLevel: n => `Round ${n}`, msBonus: n => `+${n}s`, stairs: 'Bunny Stairs', stairsShort: 'Stairs', stTurn: 'Turn', acorn: 'Acorn Catch', acornShort: 'Acorns', blockGame: 'Block Forest', rkTop: '1st', rkAllTop: 'Overall 1st', rkWeekTop: 'Weekly 1st', rkMine: 'My best', rkPlace: n => `#${n}`, rkUp: 'Up the board!', rkUpFrom: (a, b) => `#${a} → #${b}`, rkUpIn: n => `In at #${n}!`, mail: 'Mailbox', mailRank: 'Weekly ranking', mailInv: 'Invite reward', mailInvN: n => `${n} friend${n > 1 ? 's' : ''} joined`, rkAll: 'Overall', rkWeek: 'Weekly', rkNone: 'None yet', rkTopOf: (nm, sc) => `1st ${nm} ${sc}`, rkMineOf: sc => `My best ${sc}`, minis: 'Mini Games', toList: 'Game list', mgBest: n => `Best ${n}`, go: 'GO!', comboN: n => `COMBO ${n}`,
+    merge: 'Fruit Merge', mergeShort: 'Fruit', pebble: 'Pebble Break', pebbleShort: 'Pebbles', mushroom: 'Mushroom Sort', mushroomShort: 'Sort', owlpost: 'Owl Post', owlpostShort: 'Post', chameleon: 'Chameleon', chameleonShort: 'Hunt', beaver: 'Beaver Bridge', beaverShort: 'Bridge', hedgehog: 'Quill Toss', hedgehogShort: 'Quills', caterpillar: 'Leaf Munch', caterpillarShort: 'Munch', cups: 'Acorn Cups', cupsShort: 'Cups', dandelion: 'Dandelion Flight', dandelionShort: 'Dandelion', frog: 'Frog Hop', frogShort: 'Stones', fgLane1: 'To the stone in lane 1', fgLane2: 'To the stone in lane 2', fgLane3: 'To the stone in lane 3', fgLane4: 'To the stone in lane 4', ddMeters: n => `${n}m`, fgStones: n => `${n} stones`, opLose: n => `-${n}s`, msUndo: 'Undo', msLevel: n => `Round ${n}`, msBonus: n => `+${n}s`, stairs: 'Bunny Stairs', stairsShort: 'Stairs', stTurn: 'Turn', acorn: 'Acorn Catch', acornShort: 'Acorns', blockGame: 'Block Forest', rkTop: '1st', rkAllTop: 'Overall 1st', rkWeekTop: 'Weekly 1st', rkMine: 'My best', rkPlace: n => `#${n}`, rkUp: 'Up the board!', rkUpFrom: (a, b) => `#${a} → #${b}`, rkUpIn: n => `In at #${n}!`, mail: 'Mailbox', mailRank: 'Weekly ranking', mailInv: 'Invite reward', mailInvN: n => `${n} friend${n > 1 ? 's' : ''} joined`, rkAll: 'Overall', rkWeek: 'Weekly', rkNone: 'None yet', rkTopOf: (nm, sc) => `1st ${nm} ${sc}`, rkMineOf: sc => `My best ${sc}`, minis: 'Mini Games', toList: 'Game list', forfeit: 'Give up', mgBest: n => `Best ${n}`, go: 'GO!', comboN: n => `COMBO ${n}`,
     sound: 'Sound & Vibration', soundAria: 'Sound and vibration', music: 'Music', sfx: 'Sounds', vib: 'Vibrate', on: 'On', off: 'Off', language: 'Language', close: 'Close',
   },
 };
@@ -5290,7 +5304,9 @@ function goldOnSignIn() {
 }
 const CONT_PER_GAME = 1, END_CONT = {};   // going on: once a game
 // a game starts: its best before it (for "new best"), its continue not used yet; the ad for going on is fetched ahead
-const endBest = game => { END_BEST[game] = RK_LOCAL[game](); END_CONT[game] = 0; HERO_ADD[game] = 0; BONUS_OF[game] = {}; adsAhead(); };
+const endBest = game => { END_BEST[game] = RK_LOCAL[game](); END_CONT[game] = 0; HERO_ADD[game] = 0; BONUS_OF[game] = {}; endGiveUp = null; adsAhead(); };
+// a game given up from its pause menu: it ends where it is, at its score, and goes straight to its result (no continue card)
+let endGiveUp = null;
 const endUsed = game => (END[game].used ? END[game].used() : END_CONT[game] || 0);
 let endGame = null, resN = 0;   // the game whose continue card or result is up
 function endPic(box, game, good) {   // (with a skin on: the skin, glad or sad)
@@ -5304,7 +5320,7 @@ function gameEnd(game) {
   invTry();   // (a friend who came by an invite: it counts now)
   const e = END[game];
   if (!e || !e.on()) return;
-  if (endUsed(game) >= CONT_PER_GAME) { showResult(game); return; }
+  if (endGiveUp === game || endUsed(game) >= CONT_PER_GAME) { endGiveUp = null; showResult(game); return; }
   endGame = game;
   endPic($('#cont-pic'), game, false);
   $('#cont-score').textContent = numTxt(e.score());
@@ -13043,6 +13059,23 @@ $('#mg-cups').addEventListener('click', () => { sfx('pick'); openCups(); });
 $('#btn-cu-pause').addEventListener('click', () => { sfx('pick'); cuPause(); });
 $('#btn-cu-resume').addEventListener('click', () => { sfx('pick'); $('#cu-menu').hidden = true; CU.st = 'play'; CU.last = performance.now(); musicStart(false); });
 $('#btn-cu-quit').addEventListener('click', () => { sfx('pick'); cuFinish(); closeCups(); });
+/* ---------- giving up from a pause menu (2026-12-20 "중간에 게임 포기누르면 그 점수에서 끝나게"): the game ends where it is,
+   as at its own game over (its sound, its score kept, the missions and the boards), and goes straight to its result with that
+   score (no continue card). 목록으로 still leaves without the result ---------- */
+for (const [k, game, menu, X, over] of [['mini', 'acorn', '#mini-menu', MG, miniGameOver], ['st', 'stairs', '#st-menu', ST, stGameOver],
+  ['fm', 'merge', '#fm-menu', FM, fmGameOver], ['pb', 'pebble', '#pb-menu', PB, pbGameOver], ['ms', 'mushroom', '#ms-menu', MS, msGameOver],
+  ['op', 'owlpost', '#op-menu', OP, opGameOver], ['cm', 'chameleon', '#cm-menu', CM, cmGameOver], ['bv', 'beaver', '#bv-menu', BV, bvGameOver],
+  ['hh', 'hedgehog', '#hh-menu', HH, hhGameOver], ['cp', 'caterpillar', '#cp-menu', CP, cpGameOver], ['cu', 'cups', '#cu-menu', CU, cuGameOver],
+  ['dd', 'dandelion', '#dd-menu', DD, ddGameOver], ['fg', 'frog', '#fg-menu', FG, fgGameOver]]) {
+  $('#btn-' + k + '-forfeit').addEventListener('click', () => {
+    if (X.st === 'over' || X.st === 'off') return;
+    sfx('pick'); $(menu).hidden = true; endGiveUp = game; over();
+  });
+}
+$('#btn-forfeit').addEventListener('click', () => {   // the block game: as when it can go on no more
+  if (!G.started || G.state === 'over' || G.state === 'dying') return;
+  sfx('pick'); showOnly(null); endGiveUp = 'block' + G.size; die('giveup');
+});
 
 
 
