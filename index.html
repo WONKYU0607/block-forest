@@ -987,6 +987,17 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, calc(var(--tw, 100cqw)
 .miss-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
   background: radial-gradient(ellipse at 50% 50%, rgba(255, 40, 40, 0) 52%, rgba(255, 34, 34, 0.26) 76%, rgba(225, 0, 0, 0.58) 100%), rgba(255, 0, 0, 0.05); }
 .itemdock { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+/* a running item's last seconds (itemClockUI): its picture and the seconds left, at the top of the game; blinking when it runs out */
+.itclock { position: absolute; z-index: 2; display: flex; gap: 8px; pointer-events: none; }
+.itclock[hidden] { display: none; }
+.itc { display: flex; align-items: center; gap: 3px; height: 40px; padding: 0 13px 0 6px; box-sizing: border-box; border-radius: 20px; background: rgba(36, 20, 8, 0.55); will-change: transform, opacity; }
+.itc img { width: 30px; height: 30px; object-fit: contain; }
+.itc b { min-width: 0.62em; padding-top: 0.1em; font-family: 'Jua', 'Do Hyeon', sans-serif; font-weight: normal; font-size: 26px; line-height: 1; text-align: center; color: #fff;
+  -webkit-text-stroke: 5px var(--ol); paint-order: stroke fill; }
+.itc.tick { animation: itc-tick 0.35s ease-out; }
+@keyframes itc-tick { from { transform: scale(1.3); } to { transform: scale(1); } }
+.itc.out { animation: itc-out 0.3s steps(1) infinite; }
+@keyframes itc-out { 50% { opacity: 0.15; } }
 .itemdock[hidden] { display: none; }
 .it-btn { position: relative; width: 54px; height: 54px; padding: 0; display: grid; place-items: center; box-sizing: border-box; border: 3px solid var(--ol); border-radius: 50%;
   background: #fffaf0; box-shadow: 0 3px 0 var(--ol); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -4852,7 +4863,7 @@ function itemsBegin(game) {
   delete ITEM_NOTE[g];
   if (!pick.length || !coinsOK(cost)) return;
   if (!FREE_COINS) walletPut(w => { w.coins -= cost; });
-  IT = { game: g, st: Object.fromEntries(pick.map(id => [id, ITEM_WAIT.includes(id) ? 'on' : 'ready'])), left: {}, len: {},
+  IT = { game: g, st: Object.fromEntries(pick.map(id => [id, ITEM_WAIT.includes(id) ? 'on' : 'ready'])), left: {}, len: {}, grace: {},
     paid: Object.fromEntries(pick.map(id => [id, FREE_COINS ? 0 : itemCost(id)])) };
 }
 // the game is over for good (its result, or left from the pause): what was paid for and never used goes back (one in
@@ -4893,8 +4904,8 @@ function itemTick(g, dt) {
   let ch = false;
   for (const id in IT.st) if (IT.st[id] === 'run') {
     IT.left[id] -= dt;
-    if (IT.left[id] <= 0) { IT.left[id] = 0; IT.st[id] = 'used'; ch = true; const f = ITEM_END[g] && ITEM_END[g][id]; if (f) f(); }
-  }
+    if (IT.left[id] <= 0) { IT.left[id] = 0; IT.st[id] = 'used'; IT.grace[id] = ITEM_GRACE; ch = true; const f = ITEM_END[g] && ITEM_END[g][id]; if (f) f(); }
+  } else if (IT.grace[id] > 0) IT.grace[id] = Math.max(0, IT.grace[id] - dt);
   itemDockUI(ch);
 }
 const ITEM_USE = {};   // what a tap on a game's item does: ITEM_USE[game][id]() (true: it was used or is aiming)
@@ -5098,8 +5109,55 @@ function itemDockUI() {
     const c = b.querySelector('.it-ring circle');
     c.style.strokeDashoffset = st === 'run' ? (163.4 * (1 - IT.left[id] / IT.len[id])).toFixed(1) : '0';
   }
+  itemClockUI();
 }
-function itemsOff() { IT = null; const d = $('#itemdock'); if (d) d.hidden = true; }
+// A running item's last seconds (2026-12-24: when a booster runs out was hard to see, so hard to get ready for): from
+// ITEM_WARN s before its end a small counter at the top of the game, its picture and the seconds left (a little bigger a
+// moment as each second goes); when it runs out the counter blinks ITEM_GRACE s ('0'). The items whose end can lose the
+// game (the stairs' and the dandelion's boosters, the frog's star, the owl post's booster) give that time as a grace: the
+// character blinks and a miss does not count (each game's: ST.prot, DD.prot, FG.prot, OP.prot). On the game's own clock
+const ITEM_WARN = 5, ITEM_GRACE = 2;   // (all four at 2 s: the user's choice, 2026-12-24)
+// where it sits: [the game's canvas, px under its top, 'c' the middle or 'r' the right] (clear of the item buttons, the
+// hearts, the counts in a corner; on the item buttons' line where they are at the top)
+const ITEM_CLOCK_AT = { acorn: () => [mcv, 15, 'r'], owlpost: () => [opcv, opGeo().top + 11, 'r'], frog: () => [fgcv, 15, 'c'],
+  stairs: () => [$('#st-cv'), 12, 'c'], caterpillar: () => [$('#cp-cv'), 12, 'c'], dandelion: () => [$('#dd-cv'), 12, 'c'] };
+let itcKey = '';
+function itemClockUI() {
+  const show = [];
+  if (IT) for (const id in IT.st) {
+    if (IT.st[id] === 'run' && IT.left[id] <= ITEM_WARN) show.push([id, Math.max(1, Math.ceil(IT.left[id] - 1e-6))]);
+    else if (IT.grace && IT.grace[id] > 0) show.push([id, 0]);
+  }
+  const key = (IT ? IT.game : '') + '|' + show.map(a => a.join(':')).join(',');
+  if (key === itcKey) return;   // (the page changed only when a number does: once a second)
+  itcKey = key;
+  let el = $('#itclock');
+  const d = $('#itemdock'), scr = d && !d.hidden && d.parentElement, at = IT && ITEM_CLOCK_AT[IT.game];
+  if (!show.length || !scr || !at) { if (el) el.hidden = true; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'itclock'; el.className = 'itclock'; el.setAttribute('aria-hidden', 'true'); }
+  if (el.parentElement !== scr) scr.append(el);
+  const was = new Map([...el.children].map(p => [p.dataset.id, p]));
+  el.replaceChildren(...show.map(([id, n]) => {
+    let p = was.get(id);
+    if (!p) { p = document.createElement('div'); p.className = 'itc'; p.dataset.id = id; p.innerHTML = `<img src="${itemPic(id)}" alt=""><b></b>`; }
+    const b = p.querySelector('b');
+    if (b.textContent !== String(n)) {
+      b.textContent = n;
+      p.classList.remove('tick', 'out'); void p.offsetWidth;   // (the animation again)
+      p.classList.add(n > 0 ? 'tick' : 'out');
+    }
+    return p;
+  }));
+  if (el.hidden || el.dataset.g !== IT.game) {   // put in place as it shows (the canvas's place on the screen then)
+    const [cv, y, side] = at(), sr = scr.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+    el.dataset.g = IT.game;
+    el.style.top = Math.round(cr.top - sr.top + y) + 'px';
+    if (side === 'r') Object.assign(el.style, { left: 'auto', right: Math.round(sr.right - cr.right + 12) + 'px', transform: '' });
+    else Object.assign(el.style, { left: Math.round(cr.left - sr.left + cr.width / 2) + 'px', right: 'auto', transform: 'translateX(-50%)' });
+  }
+  el.hidden = false;
+}
+function itemsOff() { IT = null; const d = $('#itemdock'); if (d) d.hidden = true; itemClockUI(); }
 // "again" after a game's end: through its start card (the items to pick again), Block Forest through its board card
 function blockAgain() { G.started = false; G.state = 'menu'; openLobby(); openBlockPick(); }
 function itemsAgain(g) {
@@ -5126,7 +5184,7 @@ ITEM_USE.stairs = { boost: () => {
   const h = ST.hop; if (h && h.miss && !h.gone) stFix(h);   // already off the way: back on it
   gsfx('stGo', 1, 'missionNew'); buzz(30); return true;
 } };
-ITEM_END.stairs = { boost: () => { ST.prot = 2; } };
+ITEM_END.stairs = { boost: () => { ST.prot = ITEM_GRACE; } };
 // the pebbles: fire for this turn's throw, the 3 lowest rows of blocks gone (both while aiming)
 ITEM_USE.pebble = {
   fire: () => PB.st === 'play' && PB.phase === 'aim' && itemTake('pebble', 'fire') && (PB.fireTurn = PB.turn, gsfx('pbPlus', 1, 'catchGold'), buzz(30), true),
@@ -5136,6 +5194,7 @@ ITEM_USE.pebble = {
 ITEM_USE.mushroom = { basket: () => MS.st === 'play' && !MS.clearT && itemTake('mushroom', 'basket') && (msExtraBasket(), true) };
 // the owl post: the booster runs 10 s
 ITEM_USE.owlpost = { boost: () => OP.st === 'play' && itemStart('owlpost', 'boost', 10) && (gsfx('opRight', 1, 'catch'), buzz(25), true) };   // 10 s: any tap to the right friend
+ITEM_END.owlpost = { boost: () => { OP.prot = ITEM_GRACE; } };   // then a moment blinking: a tap on a wrong friend does nothing (that friend shakes)
 // items that work by themselves as the game starts (no button): 10 s more on the clock (up to 99), shown over the game
 const ITEM_AUTO = {
   mushroom: { time: () => { MS.time = Math.min(MS_TMAX, MS.time + 10); msHud(); MS.pops.push({ text: tr('msBonus', 10), x: MS.W / 2, y: MS.H * 0.3, t: 0, life: 1.2, size: 24, look: GOLD_LOOK }); } },
@@ -5165,9 +5224,10 @@ ITEM_USE.dandelion = { ddboost: () => {
   if (DD.st !== 'play' || DD.phase !== 'run' || DD.rise || !itemStart('dandelion', 'ddboost', DD_BOOST_S)) return false;
   gsfx('stGo', 1, 'missionNew'); buzz(30); return true;
 } };
-ITEM_END.dandelion = { ddboost: () => { DD.prot = DD_PROT; } };
+ITEM_END.dandelion = { ddboost: () => { DD.prot = ITEM_GRACE; } };   // (DD_PROT, 1.4 s, until 2026-12-24; the wings and going on keep it)
 // the frog: the star runs 15 s, any button the right one (the swim ring waits for a wrong one: fgTap)
 ITEM_USE.frog = { fgstar: () => FG.st === 'play' && FG.phase === 'run' && itemStart('frog', 'fgstar', 15) && (gsfx('stGo', 1, 'missionNew'), buzz(25), true) };
+ITEM_END.frog = { fgstar: () => { FG.prot = ITEM_GRACE; } };   // then a moment blinking: a wrong button does nothing, the stream does not take it
 // fruit merge: the hammer aims first (a tap on its button again puts it back), the shake goes at once
 ITEM_USE.merge = {
   hammer: () => { if (FM.st !== 'play') return false; if (IT.st.hammer === 'aim') { IT.st.hammer = 'ready'; return true; } if (!FM.fruits.length) return false; IT.st.hammer = 'aim'; sfx('pick'); return true; },
@@ -5860,7 +5920,12 @@ const heroCost = L => Math.round((20 + L * 380 / (HERO_MAX - 1)) / 10) * 10;
 const ATT_COINS = 1000, MIS_COINS = 100, MIS_N = 3 + HERO_LIST.length, MIS_ALL_GOLD = 3, MIS_ALL_COINS = 1000;
 const MIS_V = 3;   // the list's make-up (1: five missions, two scores; 2: every game's score, 12 games; 3: 14 games)
 // the score a "score" mission asks for, game by game (the block game's: on 16 wide only)
-const MIS_SCORE = { block: 50000, acorn: 50000, stairs: 10000, merge: 30000, pebble: 30000, mushroom: 30000, owlpost: 100000, chameleon: 7000, beaver: 15000, hedgehog: 70000, caterpillar: 1000000, cups: 10000, dandelion: 5000, frog: 15000 };   // (the dandelion's 3000 made 5000 with its grains, 2026-12-18: a log 100 and its 7 grains up to 70)
+// (2026-12-24, the combos: each one raised to what the old one's amount of play is worth with them - the stairs' 100 steps,
+// the beaver's ~13 crossings, the hedgehog's quills with the run unbroken; the owl post with a wrong one in 20, the
+// chameleon one in 5, the cups one in 6, the mushrooms a wrong move every 5 baskets; the frog a hop as the stream asks;
+// merge, pebble and caterpillar back as they were with their combos taken out. Before: stairs 10000, mushroom 30000,
+// owlpost 100000, chameleon 7000, beaver 15000, hedgehog 70000, cups 10000, frog 15000)
+const MIS_SCORE = { block: 50000, acorn: 50000, stairs: 30000, merge: 30000, pebble: 30000, mushroom: 50000, owlpost: 200000, chameleon: 10000, beaver: 30000, hedgehog: 150000, caterpillar: 1000000, cups: 18000, dandelion: 5000, frog: 50000 };   // (the dandelion's 3000 made 5000 with its grains, 2026-12-18: a log 100 and its 7 grains up to 70)
 let WAL = { coins: 0, daily: {}, heroes: {} }, walOwner = null, walDirty = false, walT = 0;
 (function walletLoad() {
   try {
@@ -7302,10 +7367,44 @@ function shopUI() {
   na.classList.toggle('owned', noAds); na.classList.toggle('off', !noAds && (!nat || shopBusy)); na.disabled = noAds;
   skinUI();
 }
-function openShop() {
-  shopBuild(); $('#shop').hidden = false; shopFit(); shopUI(); shopLoad();
+// The shop made ready ahead (2026-12-24, "it flickers in, as if late"): the first time it opened, its pictures (the
+// counter, the packs, the cards) were read and decoded only then and came in over the first frames (a quarter of a second
+// with the CPU slowed 4x), its buttons on a bare green until then. Now a moment after the app starts (when it is idle)
+// the shop is built, every picture in it decoded (the skins' big ones too, and the counter: kept), and its prices asked
+// for; opened before that is done, it shows once they are (SHOP_WAIT ms at most), all at once. Its lettering too: the
+// web font comes in slices of letters, fetched the first time a letter is needed (a skin's name drawn in another font a
+// moment, then swapped), so every letter the shop can show is asked for with the pictures
+const SHOP_WAIT = 600, shopKeep = [];
+const shopLetters = () => [$('#shop').textContent, ...SKINS.flatMap(k => [tr('sk_' + k), tr('skd_' + k)]), tr('skinPerk'), tr('skinOn'), tr('skinOwned'), tr('skinWear'), tr('skinOff'),
+  tr('owned'), tr('heartFull'), tr('noadsSub'), tr('adGiftGo'), tr('adGiftSub', 0), '0123456789,.…₩$'].join('');
+let shopWarmP = null, shopOpening = false;
+function shopWarm() {
+  if (shopWarmP) return shopWarmP;
+  shopBuild(); shopUI();
+  const doms = [...$('#shop').querySelectorAll('img')].filter(im => im.getAttribute('src'));
+  const more = ['shop-bg.webp', 'coin-1.webp', 'gold-icon.webp', ...SKINS.map(k => `outfit/${k}/p02.webp`)].filter(src => !doms.some(im => im.getAttribute('src') === src));
+  const ims = [...doms, ...more.map(src => { const im = new Image(); im.src = src; shopKeep.push(im); return im; })];
+  let letters = Promise.resolve();
+  try { const t = shopLetters(); letters = Promise.all(["'Jua'", "'Do Hyeon'"].map(f => document.fonts.load(`20px ${f}`, t))).catch(() => {}); } catch (e) { /* old browsers */ }
+  shopWarmP = Promise.all([letters, ...ims.map(im => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}))]);
   const nat = NATIVE();
-  if (nat && !noAds && adGiftLeft() > 0) { try { nat.ads.preloadRewarded(); } catch (e) { /* no ad */ } }   // ready for "watch an ad"
+  if (nat && !Object.keys(shopPrices).length) Promise.resolve().then(() => nat.billing.prices(SHOP_IDS)).then(p => { if (p && !Object.keys(shopPrices).length) { shopPrices = p; shopUI(); } }).catch(() => {});
+  return shopWarmP;
+}
+addEventListener('load', () => setTimeout(() => { if (window.requestIdleCallback) requestIdleCallback(() => shopWarm(), { timeout: 4000 }); else shopWarm(); }, 2500));
+function openShop() {
+  if (shopOpening || !$('#shop').hidden) return;
+  shopOpening = true;
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true; shopOpening = false;
+    $('#shop').hidden = false; shopFit(); shopUI(); shopLoad();
+    const nat = NATIVE();
+    if (nat && !noAds && adGiftLeft() > 0) { try { nat.ads.preloadRewarded(); } catch (e) { /* no ad */ } }   // ready for "watch an ad"
+  };
+  shopWarm().then(go);
+  setTimeout(go, SHOP_WAIT);
 }
 // the prices (once they have come), and anything paid for but not given yet
 async function shopLoad() {
@@ -7667,7 +7766,7 @@ function stStart() {
   $('#st-menu').hidden = true;
   stResize();
   endBest('stairs');
-  Object.assign(ST, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, xs: [0], way: 1, left: 4, idx: 0, dir: 1, score: 0, best: stBest(),
+  Object.assign(ST, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, xs: [0], way: 1, left: 4, idx: 0, dir: 1, score: 0, plain: 0, combo: 0, best: stBest(),
     pos: { x: 0, y: 0 }, cam: { x: 0, y: 0 }, hop: null, fall: null, end: 0, prot: 0 });
   Object.assign(stBg, { from: 0, to: 0, k: 1, dirty: true });   // back to the forest at once
   gsfx('stTick', 1, 'pick');   // the countdown's first tick
@@ -7704,7 +7803,7 @@ function stFix(h) {
 function stSave(h) {
   if (!(itemRun('stairs', 'boost') || ST.prot > 0 || itemTake('stairs', 'wing'))) return false;
   stFix(h);
-  if (!itemRun('stairs', 'boost') && !(ST.prot > 0)) { missFx($('#stairs'), $('#st-cv')); gsfx('stTheme', 1, 'missionNew'); buzz(25); }   // the wings: the miss seen, heard and felt
+  if (!itemRun('stairs', 'boost') && !(ST.prot > 0)) { ST.combo = 0; missFx($('#stairs'), $('#st-cv')); gsfx('stTheme', 1, 'missionNew'); buzz(25); }   // the wings: the miss seen, heard and felt (the run over)
   return true;
 }
 function stFall() {
@@ -7729,7 +7828,7 @@ function stGameOver() {
 // going on: back on the step it hopped off, facing the next one, and the countdown again (the speed stays)
 function stRevive() {
   const i = ST.idx, d = ST.xs[i + 1] - ST.xs[i];
-  Object.assign(ST, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, dir: d === 1 || d === -1 ? d : ST.dir, pos: { x: ST.xs[i], y: i }, hop: null, fall: null, end: 0 });
+  Object.assign(ST, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, dir: d === 1 || d === -1 ? d : ST.dir, pos: { x: ST.xs[i], y: i }, hop: null, fall: null, end: 0, combo: 0 });
   gsfx('stTick', 1, 'pick');
   stHud();
 }
@@ -7768,7 +7867,7 @@ function stUpdate(dt) {
     let cur = h;
     while (cur && cur.k >= 1) {   // at full speed a hop is 3 frames: one frame can finish one and go on into the next
       if (cur.miss) { ST.hop = null; break; }   // in the air: it falls from here
-      ST.idx++; ST.score += ST_PTS; stHud(); pstAdd('stairs');   // steps climbed
+      ST.idx++; ST.combo++; ST.score += ST_PTS * comboMult(ST.combo, COMBO_STEP.stairs); ST.plain += ST_PTS; stHud(); pstAdd('stairs');   // steps climbed
       if (ST.idx % ST_THEME_LEN === 0 && stTheme(ST.idx) !== stTheme(ST.idx - 1)) gsfx('stTheme', 1, 'missionNew'); else gsfx('stHop', 1, 'move');   // a new stretch of stairs
       if (ST.st !== 'play') { ST.hop = null; break; }
       const left = cur.k - 1; stHop(0); cur = ST.hop; cur.k = left; cur.el = left * T;
@@ -7830,6 +7929,7 @@ function stDraw(now) {
     miniText(c, tr('go'), 0, 0, Math.min(72, W * 0.18), GOLD_LOOK, now);
     c.restore();
   }
+  comboLine(comboSlot('stairs'), c, dpr, ST.combo, COMBO_STEP.stairs, 16, 22);   // the run, top left
 }
 {   // one button: turn round (the next hop goes the other way)
   const b = $('#st-turn');
@@ -9010,7 +9110,7 @@ function msStart() {
   $('#ms-menu').hidden = true;
   msResize();
   endBest('mushroom');
-  Object.assign(MS, { st: 'play', lv: 1, time: MS_T0, score: 0, best: msBest(), sparks: [], pops: [], clearT: 0, tickAt: 0, joyT: 0 });
+  Object.assign(MS, { st: 'play', lv: 1, time: MS_T0, score: 0, plain: 0, combo: 0, best: msBest(), sparks: [], pops: [], clearT: 0, tickAt: 0, joyT: 0 });
   msRound(1, true);
   msHud();
   cancelAnimationFrame(MS.raf); MS.last = performance.now(); MS.raf = requestAnimationFrame(msFrame);
@@ -9051,17 +9151,19 @@ function msTap(i) {
   MS.sel = -1;
   if (a === i) { gsfx('msDrop', 1, 'back'); return; }   // put back down
   const n = msCan(T, a, i);
-  if (!n) { MS.shake[i] = 0.3; gsfx('msWrong', 1, 'back'); buzz(15); return; }
+  if (!n) { MS.shake[i] = 0.3; MS.combo = 0; gsfx('msWrong', 1, 'back'); buzz(15); return; }   // (a wrong move: the run over)
   MS.undo.push([a, i, n]);
   for (let k = 0; k < n; k++) T[i].push(T[a].pop());
   msBind([a, i, n]);
   gsfx('msDrop', semi(n - 1), 'land');
   const c = T[i][T[i].length - 1];
   if (msFull(T[i]) && !MS.done.has(c)) {   // a colour gathered: points once a round
-    MS.done.add(c); MS.score += MS_BASKET; msHud(); MS.joyT = 0.9; pstAdd('mushroom');   // baskets filled
+    MS.combo++;
+    const m = comboMult(MS.combo, COMBO_STEP.mushroom), pts = MS_BASKET * m;
+    MS.done.add(c); MS.score += pts; MS.plain += MS_BASKET; msHud(); MS.joyT = 0.9; pstAdd('mushroom');   // baskets filled
     const g = msGeo(), sp = g.spots[i];
     msBurst(sp.x + sp.w / 2, sp.bottom - g.bh * 0.6, MS_SHROOM[c][0], 14);
-    MS.pops.push({ text: '+' + MS_BASKET.toLocaleString(), x: sp.x + sp.w / 2, y: sp.top - g.sh * 0.2, t: 0, life: 0.8, size: 20, look: SCORE_LOOK });
+    MS.pops.push({ text: '+' + pts.toLocaleString(), x: sp.x + sp.w / 2, y: sp.top - g.sh * 0.2, t: 0, life: 0.8, size: 20, look: m > 1 ? GOLD_LOOK : SCORE_LOOK });
     gsfx('msDone', 1, 'catchGold');
   }
   if (T.every(t => !t.length || msFull(t))) msCleared();
@@ -9083,7 +9185,7 @@ function msUndo() {
 }
 function msCleared() {
   const bonus = MS_BONUS(MS.k), pts = MS_ROUND(MS.lv);
-  MS.score += pts; msHud();
+  MS.score += pts; MS.plain += pts; msHud();
   MS.time = Math.min(MS_TMAX, MS.time + bonus);
   MS.clearT = 1.1;
   MS.pops.push({ text: tr('msBonus', bonus), x: MS.W / 2, y: MS.H * 0.42, t: 0, life: 1.1, size: 22, look: SCORE_LOOK });
@@ -9113,7 +9215,7 @@ function msGameOver() {
   setTimeout(() => gameEnd('mushroom'), 700);
 }
 // going on: where it stopped, with the clock full again (the minute it starts with)
-function msRevive() { Object.assign(MS, { st: 'play', time: MS_T0, tickAt: 0, sel: -1, joyT: 0 }); msHud(); }
+function msRevive() { Object.assign(MS, { st: 'play', time: MS_T0, tickAt: 0, sel: -1, joyT: 0, combo: 0 }); msHud(); }
 END.mushroom = { score: () => MS.score, on: () => MS.st === 'over', revive: msRevive, again: () => { msStart(); musicStart(true); }, list: () => closeMushroom(),
   pics: () => [MS_ART.joy, MS_ART.sad], best: ['msBest', 'stage'] };
 function closeMushroom() {
@@ -9197,6 +9299,7 @@ function msDraw(now) {
     miniText(c, p.text, 0, 0, p.size, p.look, now);
     c.restore();
   }
+  comboLine(comboSlot('mushroom'), c, dpr, MS.combo, COMBO_STEP.mushroom, 16, 48);   // the run, under the round
 }
 // which basket a point is on (the basket and the space over it, where a lifted run hovers)
 function msHit(x, y) {
@@ -9334,7 +9437,7 @@ function opStart() {
   opResize();
   endBest('owlpost');
   Object.assign(OP, { st: 'play', pos: [0, 1, 2, 3], from: null, swapT: 0, swapIn: 0, swapped: false, queue: Array.from({ length: OP_SHOW + 1 }, opRand), drop: 0,
-    time: OP_T0, done: 0, streak: 0, score: 0, best: opBest(), owl: 'hold', owlT: 0, joyT: [0, 0, 0, 0], shakeT: [0, 0, 0, 0], tapT: [0, 0, 0, 0],
+    time: OP_T0, done: 0, streak: 0, score: 0, plain: 0, best: opBest(), owl: 'hold', owlT: 0, prot: 0, joyT: [0, 0, 0, 0], shakeT: [0, 0, 0, 0], tapT: [0, 0, 0, 0],
     flying: [], falling: [], pops: [], sparks: [], shake: 0 });
   opHud();
   cancelAnimationFrame(OP.raf); OP.last = performance.now(); OP.raf = requestAnimationFrame(opFrame);
@@ -9342,6 +9445,7 @@ function opStart() {
 // a friend tapped (by its place): the front thing flies out to it, the column comes down one
 function opSend(place) {
   if (OP.st !== 'play' || OP.swapIn > 0 || OP.swapT > 0 || place < 0 || place > 3) return;
+  if (OP.prot > 0 && OP.pos[place] !== OP.queue[0]) { OP.shakeT[OP.pos[place]] = 0.35; return; }   // the booster's grace: a wrong one not sent
   const g = opGeo(), gift = OP.queue.shift(), who = OP.pos[place], ok = who === gift, y0 = g.frontY - OP.drop * g.sp;   // where it is drawn now
   OP.queue.push(opRand());
   OP.drop = Math.min(3, OP.drop + 1);
@@ -9350,8 +9454,9 @@ function opSend(place) {
   gsfx('opSend', 1, 'rot');
   if (ok) {
     OP.streak++; OP.done++;
-    OP.score += OP_PTS; opHud(); pstAdd('owlpost');   // deliveries
-    OP.pops.push({ text: '+' + OP_PTS.toLocaleString(), x: g.slots[place], y: g.badgeY, t: 0, life: 0.55, size: 20, look: SCORE_LOOK });
+    const m = comboMult(OP.streak, COMBO_STEP.owlpost), pts = OP_PTS * m;
+    OP.score += pts; OP.plain += OP_PTS; opHud(); pstAdd('owlpost');   // deliveries
+    OP.pops.push({ text: '+' + pts.toLocaleString(), x: g.slots[place], y: g.badgeY, t: 0, life: 0.55, size: 20, look: m > 1 ? GOLD_LOOK : SCORE_LOOK });
     if (OP.streak % 10 === 0) { opSidePop(g, tr('comboN', OP.streak), 26, GOLD_LOOK, g.frontY - g.sp * 1.6, 1); OP.owl = 'joy'; OP.owlT = 0.4; }
     gsfx('opRight', semi(Math.min(12, Math.floor(OP.streak / 5) * 2)), 'catch');
   } else {
@@ -9392,7 +9497,7 @@ function opGameOver() {
   setTimeout(() => gameEnd('owlpost'), 900);
 }
 // going on: where it stopped, with the clock full again (the minute it starts with)
-function opRevive() { Object.assign(OP, { st: 'play', time: OP_T0, owl: 'hold', owlT: 0 }); opHud(); }
+function opRevive() { Object.assign(OP, { st: 'play', time: OP_T0, owl: 'hold', owlT: 0, prot: 0, streak: 0 }); opHud(); }
 END.owlpost = { score: () => OP.score, on: () => OP.st === 'over', revive: opRevive, again: () => { opStart(); musicStart(true); }, list: () => closeOwlPost(),
   pics: () => [OP_ART.joy, OP_ART.oops], best: ['opBest', 'stage'] };
 function closeOwlPost() {
@@ -9410,7 +9515,7 @@ function opFrame(now) {
 }
 function opUpdate(dt) {
   if (OP.st === 'play') {
-    itemTick('owlpost', dt);
+    itemTick('owlpost', dt); if (OP.prot > 0) OP.prot = Math.max(0, OP.prot - dt);
     if (OP.swapIn > 0) { if ((OP.swapIn -= dt) <= 0) { OP.swapIn = 0; opShuffle(); } }
     else if (OP.swapT > 0) { if ((OP.swapT -= dt) <= 0) { OP.swapT = 0; OP.from = null; } }
     else if ((OP.time -= dt) <= 0) { OP.time = 0; opGameOver(); }
@@ -9491,7 +9596,7 @@ function opDraw(now) {
   miniText(c, String(Math.ceil(OP.time)), bx + bw / 2, by + bh / 2 + 1, 15, SUB_LOOK, now);
   if (itemRun('owlpost', 'boost')) boostFx(c, 'owlpost', g.cx, g.frontY, g.sp * 0.8, now / 1000, { mv: { x: 0, y: 1 } });   // the booster: lines down the column
   // the streak, by the column
-  if (OP.streak >= 2) miniText(c, tr('comboN', OP.streak), g.ox + g.cw * 0.2, g.frontY - g.sp * 0.4, 18, OP.streak >= 10 ? GOLD_LOOK : SCORE_LOOK, now);
+  if (OP.streak >= 2) { const m = comboMult(OP.streak, COMBO_STEP.owlpost); miniText(c, tr('comboN', OP.streak) + (m > 1 ? '  x' + m : ''), g.ox + g.cw * 0.2, g.frontY - g.sp * 0.4, 18, m > 1 ? GOLD_LOOK : SCORE_LOOK, now); }
   // the column and the things in it (coming down to their places), the post box over it and the owl on the box
   opDrawColumn(c, g);
   c.save(); c.beginPath(); c.rect(0, g.boxY + g.boxH * 0.5, OP.W, OP.H); c.clip();   // the ones still in the box stay hidden
@@ -9510,7 +9615,10 @@ function opDraw(now) {
   opDrawBox(c, g);
   const sx = OP.shake > 0 ? Math.sin(OP.shake * 70) * 6 * (OP.shake / 0.3) : 0;
   const pose = OP.owl, oi = P[pose];
-  if (oi) { const a = OP_OWL[pose]; c.drawImage(oi, g.cx - a[0] * g.k + sx, g.boxY - 2 - a[1] * g.k, oi.width / dpr, oi.height / dpr); }
+  if (oi) {
+    if (OP.prot > 0 && Math.floor(now / 90) % 2) c.globalAlpha = 0.35;   // after the booster: blinking, a wrong tap not sent
+    const a = OP_OWL[pose]; c.drawImage(oi, g.cx - a[0] * g.k + sx, g.boxY - 2 - a[1] * g.k, oi.width / dpr, oi.height / dpr); c.globalAlpha = 1;
+  }
   // the friends, their badges over their heads; a tapped one squashes, a wrong one shakes
   for (let who = 0; who < 4; who++) {
     const [x, y] = opPalAt(g, who), name = OP_PALS[who], joy = OP.joyT[who] > 0, key = joy ? name + '-joy' : name, im = P[key];
@@ -9686,7 +9794,7 @@ function cmStart() {
   cmResize();
   CM.seq = cmSizes(CM.W, CM.H, cmTop());
   endBest('chameleon');
-  Object.assign(CM, { st: 'play', time: CM_T0, score: 0, best: cmBest(), found: 0, shake: -1, shakeT: 0, pops: [], sparks: [] });
+  Object.assign(CM, { st: 'play', time: CM_T0, score: 0, plain: 0, combo: 0, best: cmBest(), found: 0, shake: -1, shakeT: 0, pops: [], sparks: [] });
   cmRound(1);
   cmHud();
   cancelAnimationFrame(CM.raf); CM.last = performance.now(); CM.raf = requestAnimationFrame(cmFrame);
@@ -9708,13 +9816,15 @@ function cmTap(i) {
   if (CM.st !== 'play' || CM.found > 0 || i < 0 || i >= CM.cols * CM.rows) return;
   const g = cmGeo(), { cx, cy } = cmCell(g, i);
   if (i === CM.odd) {
-    CM.score += CM_PTS; cmHud(); pstAdd('chameleon');   // chameleons found
+    CM.combo++;
+    const m = comboMult(CM.combo, COMBO_STEP.chameleon), pts = CM_PTS * m;
+    CM.score += pts; CM.plain += CM_PTS; cmHud(); pstAdd('chameleon');   // chameleons found
     CM.found = CM_REVEAL; CM.foundAt = i;
-    CM.pops.push({ text: '+' + CM_PTS.toLocaleString(), x: cx, y: cy - g.cell * 0.6, t: 0, life: 0.6, size: 22, look: SCORE_LOOK });
+    CM.pops.push({ text: '+' + pts.toLocaleString(), x: cx, y: cy - g.cell * 0.6, t: 0, life: 0.6, size: 22, look: m > 1 ? GOLD_LOOK : SCORE_LOOK });
     for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5; CM.sparks.push({ x: cx, y: cy, vx: Math.cos(a) * 170, vy: Math.sin(a) * 170 - 50, t: 0, life: 0.5, c: k % 2 ? '#fff6c8' : '#9be15d', s: 3 }); }
     gsfx('cmFind', semi(Math.min(7, Math.floor((CM.round - 1) / 4))), 'catch');
   } else {
-    CM.shake = i; CM.shakeT = 0.3;
+    CM.shake = i; CM.shakeT = 0.3; CM.combo = 0;
     CM.time = Math.max(0, CM.time - CM_LOSE);
     CM.pops.push({ text: tr('opLose', CM_LOSE), x: cx, y: cy - g.cell * 0.5, t: 0, life: 0.8, size: 22, look: COMBO_LOOK[1] });
     gsfx('cmWrong', 1, 'hit'); buzz(30);
@@ -9737,7 +9847,7 @@ function cmGameOver() {
   setTimeout(() => gameEnd('chameleon'), 800);
 }
 // going on: where it stopped, with the clock full again (the minute it starts with)
-function cmRevive() { Object.assign(CM, { st: 'play', time: CM_T0 }); cmHud(); }
+function cmRevive() { Object.assign(CM, { st: 'play', time: CM_T0, combo: 0 }); cmHud(); }
 END.chameleon = { score: () => CM.score, on: () => CM.st === 'over', revive: cmRevive, again: () => { cmStart(); musicStart(true); }, list: () => closeChameleon(),
   pics: () => [CM_ART.joy, CM_ART.sad], best: ['cmBest', 'stage'] };
 function closeChameleon() {
@@ -9841,6 +9951,7 @@ function cmDraw(now) {
     miniText(c, p.text, 0, 0, p.size, p.look, now);
     c.restore();
   }
+  { const lx = cmGeo().top > 44 ? 12 + 54 + 10 : 16; comboLine(comboSlot('chameleon'), c, dpr, CM.combo, COMBO_STEP.chameleon, lx, cmGeo().top / 2 + 26); }   // the run, under the round
 }
 // a tap on a leaf
 cmcv.addEventListener('pointerdown', e => {
@@ -10012,8 +10123,9 @@ function bvTape(c, g, x, L, now) {
   c.restore();
 }
 function bvResize() {
-  const r = bvcv.getBoundingClientRect();
+  const r = bvcv.getBoundingClientRect(), hud = $('#beaver .hud').getBoundingClientRect();
   BV.W = Math.max(1, Math.round(r.width)); BV.H = Math.max(1, Math.round(r.height));
+  BV.hudB = Math.max(0, Math.round(hud.bottom - r.top));   // (the canvas runs under the top bar: the combo line goes under the bar)
   bvcv.width = Math.round(BV.W * dpr); bvcv.height = Math.round(BV.H * dpr);
 }
 function bvHud() {
@@ -10041,7 +10153,7 @@ function bvStart() {
   bvResize();
   endBest('beaver');
   const g = bvGeo(), w0 = g.W * 0.24;
-  Object.assign(BV, { st: 'play', stumps: [{ x: g.stand - w0, w: w0 }], cur: 0, log: 0, lean: 0, logs: [], cam: 0, camTo: 0, t: 0, phase: 'idle', n: 0, score: 0,
+  Object.assign(BV, { st: 'play', stumps: [{ x: g.stand - w0, w: w0 }], cur: 0, log: 0, lean: 0, logs: [], cam: 0, camTo: 0, t: 0, phase: 'idle', n: 0, score: 0, plain: 0, combo: 0,
     best: bvBest(), pops: [], drops: [], rings: [], spin: 0, held: false, by: 0, vy: 0, splashed: false, tape: 0 });
   bvNext();
   BV.bx = g.stand - g.bh * 0.35; BV.by = 0;
@@ -10067,10 +10179,11 @@ function bvJudge() {
 }
 function bvCrossed() {
   const g = bvGeo(), b = BV.stumps[BV.cur + 1];
-  const pts = BV.perfect ? BV_PTS * 2 : BV_PTS;
-  BV.score += pts; BV.n++; bvHud(); pstAdd('beaver');   // bridges crossed
+  BV.combo = (BV.combo || 0) + 1;
+  const base = BV.perfect ? BV_PTS * 2 : BV_PTS, m = comboMult(BV.combo, COMBO_STEP.beaver), pts = base * m;
+  BV.score += pts; BV.plain += base; BV.n++; bvHud(); pstAdd('beaver');   // bridges crossed
   const x = b.x + b.w / 2 - BV.cam;
-  BV.pops.push({ text: '+' + pts.toLocaleString(), x, y: g.top - g.bh - 30 * g.s, t: 0, life: 0.8, size: BV.perfect ? 24 : 20, look: BV.perfect ? GOLD_LOOK : SCORE_LOOK });
+  BV.pops.push({ text: '+' + pts.toLocaleString(), x, y: g.top - g.bh - 30 * g.s, t: 0, life: 0.8, size: BV.perfect ? 24 : 20, look: BV.perfect || m > 1 ? GOLD_LOOK : SCORE_LOOK });
   BV.logs.push({ x: BV.stumps[BV.cur].x + BV.stumps[BV.cur].w, L: BV.log });   // the bridge stays where it lies
   BV.cur++; BV.log = 0; BV.lean = 0;
   bvNext();
@@ -10099,7 +10212,7 @@ function bvGameOver() {
 // going on: back on the stump it set off from, the same gap to cross again
 function bvRevive() {
   const g = bvGeo(), a = BV.stumps[BV.cur];
-  Object.assign(BV, { st: 'play', phase: 'idle', log: 0, lean: 0, held: false, bx: a.x + a.w - g.bh * 0.35, by: 0, vy: 0, spin: 0, splashed: false, t: 0 });
+  Object.assign(BV, { st: 'play', phase: 'idle', log: 0, lean: 0, held: false, bx: a.x + a.w - g.bh * 0.35, by: 0, vy: 0, spin: 0, splashed: false, t: 0, combo: 0 });
   BV.cam = BV.camTo = a.x + a.w - g.stand;
 }
 END.beaver = { score: () => BV.score, on: () => BV.st === 'over', revive: bvRevive, again: () => { bvStart(); musicStart(true); }, list: () => closeBeaver(),
@@ -10232,6 +10345,7 @@ function bvDraw(now) {
     miniText(c, p.text, 0, 0, p.size, p.look, now);
     c.restore();
   }
+  comboLine(comboSlot('beaver'), c, dpr, BV.combo, COMBO_STEP.beaver, 16, (BV.hudB || 0) + 22);   // the run, top left (under the bar)
 }
 // hold anywhere to grow the log, let go to lay it
 bvcv.addEventListener('pointerdown', e => { if (BV.st !== 'play') return; e.preventDefault(); BV.held = true; bvPress(); });
@@ -10424,7 +10538,7 @@ function hhStart() {
   $('#hh-menu').hidden = true;
   hhResize();
   endBest('hedgehog');
-  Object.assign(HH, { st: 'play', score: 0, best: hhBest(), rot: 0, falls: [], pieces: [], chips: [], pops: [], sparks: [], kick: 0, shake: 0, flash: 0, throwT: 0 });
+  Object.assign(HH, { st: 'play', score: 0, plain: 0, combo: 0, best: hhBest(), rot: 0, falls: [], pieces: [], chips: [], pops: [], sparks: [], kick: 0, shake: 0, flash: 0, throwT: 0 });
   hhRound(1);
   hhHud();
   cancelAnimationFrame(HH.raf); HH.last = performance.now(); HH.raf = requestAnimationFrame(hhFrame);
@@ -10447,16 +10561,17 @@ function hhHit() {
     HH.berries.splice(bi, 1); pts += HH_BERRY; berry = true;
     const bx = g.cx, by = g.cy + g.R + g.br * 0.7;
     for (let k = 0; k < 10; k++) { const t = k * HH_TAU / 10; HH.sparks.push({ x: bx, y: by, vx: Math.cos(t) * 190, vy: Math.sin(t) * 190 - 40, t: 0, life: 0.5, c: k % 2 ? '#ffd0d8' : '#ff4d6a', s: 3 }); }
-    HH.pops.push({ text: '+' + (HH_PTS + HH_BERRY).toLocaleString(), x: bx + g.R * 0.7, y: by + 6, t: 0, life: 0.7, size: 22, look: GOLD_LOOK });
+    HH.pops.push({ text: '+' + ((HH_PTS + HH_BERRY) * comboMult(HH.combo + 1, COMBO_STEP.hedgehog)).toLocaleString(), x: bx + g.R * 0.7, y: by + 6, t: 0, life: 0.7, size: 22, look: GOLD_LOOK });
   }
-  HH.score += pts; hhHud(); pstAdd('hedgehog');   // quills stuck
+  HH.combo++;
+  HH.score += pts * comboMult(HH.combo, COMBO_STEP.hedgehog); HH.plain += pts; hhHud(); pstAdd('hedgehog');   // quills stuck
   if (HH.left === 0) hhClear();
   gsfx(HH.left === 0 ? 'hhClear' : berry ? 'hhBerry' : 'hhStick', 1, HH.left === 0 ? 'stage' : berry ? 'pick' : 'land');   // last: the state is already moved on
 }
 // every quill in: the log splits in four and flies apart with the quills, then the next log
 function hhClear() {
   const g = hhGeo();
-  HH.clearT = 0.95; HH.score += HH_CLEAR; hhHud();
+  HH.clearT = 0.95; HH.score += HH_CLEAR; HH.plain += HH_CLEAR; hhHud();
   for (let k = 0; k < 4; k++) { const a = HH.rot + k * Math.PI / 2 + Math.PI / 4; HH.pieces.push({ a0: HH.rot + k * Math.PI / 2, rot0: HH.rot, x: g.cx, y: g.cy, vx: Math.cos(a) * 260 * g.s, vy: Math.sin(a) * 260 * g.s - 120 * g.s, r: 0, vr: (k % 2 ? 1 : -1) * 4, t: 0 }); }
   for (const q of HH.quills) { const w = q.a + HH.rot, r = g.R - g.dig + g.q * 0.5; HH.falls.push({ x: g.cx + Math.cos(w) * r, y: g.cy + Math.sin(w) * r, a: w, vx: Math.cos(w) * 320 * g.s, vy: Math.sin(w) * 320 * g.s - 150 * g.s, vr: (Math.random() - 0.5) * 14, t: 0 }); }
   HH.quills = []; HH.berries = [];
@@ -10467,7 +10582,7 @@ function hhGuarded(tipY) {
   const g = hhGeo();
   shieldHit('hh-guard');   // the guard lights up and goes
   HH.falls.push({ x: g.cx, y: tipY + g.q * 0.5, a: Math.PI / 2, vx: (Math.random() < 0.5 ? -1 : 1) * 170 * g.s, vy: 160 * g.s, vr: (Math.random() < 0.5 ? -1 : 1) * 16, t: 0 });
-  HH.left++; HH.shake = 0.2; hhHud();
+  HH.left++; HH.shake = 0.2; HH.combo = 0; hhHud();
   for (let k = 0; k < 12; k++) { const t = k * HH_TAU / 12; HH.sparks.push({ x: g.cx, y: tipY, vx: Math.cos(t) * 200, vy: Math.sin(t) * 200 - 40, t: 0, life: 0.5, c: k % 2 ? '#fff' : '#7fd0ff', s: 3 }); }
   gsfx('hhBerry', 1, 'pick'); buzz(25);
 }
@@ -10494,7 +10609,7 @@ function hhGameOver() {
   gsfx('hhFail', 1, 'over');
 }
 // going on: the quill that bounced off comes back to be thrown again
-function hhRevive() { HH.left++; HH.st = 'play'; hhHud(); }
+function hhRevive() { HH.left++; HH.st = 'play'; HH.combo = 0; hhHud(); }
 END.hedgehog = { score: () => HH.score, on: () => HH.st === 'over', revive: hhRevive, again: () => { hhStart(); musicStart(true); }, list: () => closeHedgehog(),
   pics: () => [HH_FACE.joy, HH_FACE.sad], best: ['hhBest', 'stage'] };
 function closeHedgehog() {
@@ -10603,6 +10718,7 @@ function hhDraw(now) {
     miniText(c, p.text, 0, 0, p.size, p.look, now);
     c.restore();
   }
+  comboLine(comboSlot('hedgehog'), c, dpr, HH.combo, COMBO_STEP.hedgehog, 16, 48);   // the run, under the round
 }
 const HH_FACE = { joy: 'hh-joy.webp', sad: 'hh-cry.webp' };   // the end card (the games list shows hh-face.webp: the happy one without its marks)
 hhcv.addEventListener('pointerdown', e => { if (HH.st !== 'play') return; e.preventDefault(); hhThrow(); });
@@ -11396,7 +11512,7 @@ function cuStart() {
   $('#cu-menu').hidden = true;
   cuResize();
   endBest('cups');
-  Object.assign(CU, { st: 'play', hearts: CU_HEARTS, score: 0, best: cuBest(), pops: [], sparks: [] });
+  Object.assign(CU, { st: 'play', hearts: CU_HEARTS, score: 0, plain: 0, combo: 0, best: cuBest(), pops: [], sparks: [] });
   cuRound(1);
   cuHud();
   cancelAnimationFrame(CU.raf); CU.last = performance.now(); CU.raf = requestAnimationFrame(cuFrame);
@@ -11407,13 +11523,14 @@ function cuPick(k) {
   const g = cuGeo(), x = cuSlotX(g, CU.cups[k].slot);
   CU.picked = k; CU.right = k === CU.ac; CU.ph = 'reveal'; CU.t = 0;
   if (CU.right) {
-    const pts = CU_PTS + 100 * (CU.round - 1);
-    CU.score += pts; cuHud(); pstAdd('cups');   // right guesses
-    CU.pops.push({ text: '+' + pts.toLocaleString(), x, y: g.y - g.ch * 1.9, t: 0, life: 0.8, size: 24, look: SCORE_LOOK });
+    CU.combo++;
+    const base = CU_PTS + 100 * (CU.round - 1), m = comboMult(CU.combo, COMBO_STEP.cups), pts = base * m;
+    CU.score += pts; CU.plain += base; cuHud(); pstAdd('cups');   // right guesses
+    CU.pops.push({ text: '+' + pts.toLocaleString(), x, y: g.y - g.ch * 1.9, t: 0, life: 0.8, size: 24, look: m > 1 ? GOLD_LOOK : SCORE_LOOK });
     for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; CU.sparks.push({ x, y: g.y - g.ar, vx: Math.cos(a) * 180, vy: Math.sin(a) * 180 - 60, t: 0, life: 0.5, c: i % 2 ? '#fff6c8' : '#ffd84a', s: 3 }); }
     gsfx('cuRight', semi(Math.min(7, (CU.round - 1) % 8)), 'pick');
   } else {
-    CU.hearts--;
+    CU.hearts--; CU.combo = 0;
     buzz(40);
     gsfx('cuWrong', 1, 'back');
   }
@@ -11434,7 +11551,7 @@ function cuGameOver() {
   gsfx('cuOver', 1, 'over');
 }
 // going on: the hearts full again, the same round again, shuffled anew
-function cuRevive() { CU.hearts = CU_HEARTS; CU.st = 'play'; cuRound(CU.round, true); cuHud(); }
+function cuRevive() { CU.hearts = CU_HEARTS; CU.st = 'play'; CU.combo = 0; cuRound(CU.round, true); cuHud(); }
 END.cups = { score: () => CU.score, on: () => CU.st === 'over', revive: cuRevive, again: () => { cuStart(); musicStart(true); }, list: () => closeCups(),
   pics: () => ['fox-joy.webp', 'fox-sad.webp'], best: ['cuBest', 'stage'] };
 function closeCups() {
@@ -11572,6 +11689,7 @@ function cuDraw(now) {
     miniText(c, p.text, 0, 0, p.size, p.look, now);
     c.restore();
   }
+  comboLine(comboSlot('cups'), c, dpr, CU.combo, COMBO_STEP.cups, 16, 48);   // the run, under the round
 }
 loadCupsArt();   // small: in now
 
@@ -12393,6 +12511,11 @@ const FG_HOP = 0.14;   // s a hop takes
 // taps faster than the hops (2026-12-18: a tap in the air was lost, so a quick run of taps came up short): kept in order
 // and each taken the moment the frog lands, the hop in the air hurried along by how many wait (1 + FG_RUSH a tap)
 const FG_RUSH = 1.5, FG_QMAX = 8;
+// the combo (2026-12-24): hops in a quick run - each started within FG_COMBO_GAP s of the landing before it - count up, and
+// every FG_COMBO_STEP of them in a row raise the multiplier one step (x5 at most, as the acorn game's); a longer wait, a
+// wrong button the swim ring saved, or going on after a fall ends it
+const FG_COMBO_GAP = 0.5;
+const fgMult = () => comboMult(FG.combo, COMBO_STEP.frog);
 const FG_R0 = 0.5, FG_R1 = 4.2, FG_RAMP = 110;   // the stream: rows a second at the start, after FG_RAMP s
 const FG_AT = 0.64, FG_LOSE = 64;   // the frog no higher than this part of the screen (ahead, the view keeps up); its stone this far over the bottom and it is gone
 const FG_ART = { sit: 'frog-sit.webp', jump: 'frog-jump.webp', land: 'frog-land.webp', fall: 'frog-fall.webp', joy: 'frog-joy.webp', sad: 'frog-sad.webp' };
@@ -12463,7 +12586,7 @@ function fgTile(c, pic, off, x) {
   const w = pic.cw || pic.width / dpr, h = pic.ch || pic.height / dpr;
   for (let y = (((off % h) + h) % h) - h; y < FG.H; y += h) c.drawImage(pic, x, y, w, h);
 }
-const FG = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, q: [], n: 0, score: 0, best: 0, sink: null,
+const FG = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, q: [], n: 0, combo: 0, prot: 0, score: 0, best: 0, sink: null,
   leaves: [], splash: [], pops: [], shake: 0, landAt: -1, raf: 0, last: 0, img: null, sc: null, k: 1, lt: null };
 const fgcv = $('#fg-cv'), fgctx = fgcv.getContext('2d');
 function fgBest() { try { return parseInt(localStorage.getItem(FG_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
@@ -12525,7 +12648,7 @@ function fgStart() {
   fgResize();
   endBest('frog');
   const g = fgGeo();
-  Object.assign(FG, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, q: [], n: 0, score: 0, best: fgBest(), sink: null,
+  Object.assign(FG, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, t: 0, rows: [], at: 0, cam: 0, hop: null, q: [], n: 0, combo: 0, prot: 0, score: 0, plain: 0, best: fgBest(), sink: null,
     splash: [], pops: [], shake: 0, landAt: -1 });
   FG.leaves = Array.from({ length: 9 }, () => ({ x: g.bank + Math.random() * (g.W - g.bank * 2), y: Math.random() * g.H, a: Math.random() * 6, k: 0.7 + Math.random() * 0.5 }));
   for (let i = 0; i < 14; i++) fgRow();
@@ -12543,8 +12666,13 @@ function fgTap(lane) {
 function fgGo(lane) {
   const next = FG.rows[FG.at + 1];
   if (itemRun('frog', 'fgstar')) lane = next.lane;   // the star: any button, the right stone
-  if (next.lane === lane) { FG.hop = { from: FG.at, to: FG.at + 1, p: 0 }; gsfx('fgHop', 1, 'move'); return; }
+  if (next.lane === lane) {
+    if (FG.landAt >= 0 && FG.t - FG.landAt > FG_COMBO_GAP) FG.combo = 0;   // too long since the last landing: the run is over
+    FG.hop = { from: FG.at, to: FG.at + 1, p: 0 }; gsfx('fgHop', 1, 'move'); return;
+  }
   FG.q = [];   // (a wrong one: the taps after it were for stones it did not reach)
+  if (FG.prot > 0) { FG.shake = 0.25; return; }   // the star's grace: it stays (a little shake), nothing lost
+  FG.combo = 0;
   if (itemTake('frog', 'fgring')) { FG.shake = 0.35; missFx($('#frog'), fgcv); gsfx('stTheme', 1, 'missionNew'); buzz(25); return; }   // saved: it stays on its stone (the miss shown)
   fgFall(lane);
 }
@@ -12576,7 +12704,7 @@ function fgGameOver() {
 function fgRevive() {
   const g = fgGeo();
   FG.cam = FG.at * g.row;
-  Object.assign(FG, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, hop: null, q: [], sink: null });
+  Object.assign(FG, { st: 'play', phase: 'count', cd: ST_COUNT, cdT: 0, goT: 9, hop: null, q: [], sink: null, combo: 0, prot: 0 });
   gsfx('stTick', 1, 'pick');
   fgHud();
 }
@@ -12606,13 +12734,17 @@ function fgUpdate(dt) {
   if (FG.phase === 'run') FG.goT += dt;
   if (FG.st === 'play' && FG.phase === 'run') {
     FG.t += dt; musicTempo(Math.floor(FG.t / 60)); itemTick('frog', dt);   // the tune a step faster every minute
+    if (FG.prot > 0) FG.prot = Math.max(0, FG.prot - dt);
+    if (FG.combo && !FG.hop && FG.landAt >= 0 && FG.t - FG.landAt > FG_COMBO_GAP) FG.combo = 0;   // (its line goes as the run ends)
     FG.cam += fgFlow(g) * dt;
     if (FG.hop) {
       FG.hop.p += dt / FG_HOP * (1 + FG_RUSH * FG.q.length);   // (hurried when taps wait)
       if (FG.hop.p >= 1) {
-        FG.at = FG.hop.to; FG.hop = null; FG.n++; FG.landAt = FG.t; FG.score += FG_PTS; fgHud(); pstAdd('frog');   // stones crossed
+        FG.combo++;
+        const pts = FG_PTS * fgMult();
+        FG.at = FG.hop.to; FG.hop = null; FG.n++; FG.landAt = FG.t; FG.score += pts; FG.plain += FG_PTS; fgHud(); pstAdd('frog');   // stones crossed
         const x = fgX(g, FG.rows[FG.at].lane);
-        FG.pops.push({ text: '+' + FG_PTS, x: x > g.W / 2 ? x - 50 * g.s : x + 50 * g.s, y: fgY(g, FG.at) - 34 * g.s, t: 0, life: 0.45, size: 18, look: SCORE_LOOK });   // (short: three hops a second)
+        FG.pops.push({ text: '+' + pts, x: x > g.W / 2 ? x - 50 * g.s : x + 50 * g.s, y: fgY(g, FG.at) - 34 * g.s, t: 0, life: 0.45, size: 18, look: pts > FG_PTS ? GOLD_LOOK : SCORE_LOOK });   // (short: three hops a second)
         if (FG.n % 10 === 0) gsfx('fgCroak', 1, 'pick'); else gsfx('fgLand', 1, 'land');
         if (FG.q.length) fgGo(FG.q.shift());   // the next tap kept in the air, at once
       }
@@ -12621,7 +12753,7 @@ function fgUpdate(dt) {
     // down under it a row; before 2026-12-17 the view caught up only on landing, the whole screen dropping a row at once)
     const fy = fgFrogY(g); if (fy < g.at) FG.cam += g.at - fy;
     while (FG.rows.length < FG.at + 14) fgRow();
-    if (FG.st === 'play' && !FG.hop && fgY(g, FG.at) > g.lose) fgFall();
+    if (FG.st === 'play' && !FG.hop && !(FG.prot > 0) && fgY(g, FG.at) > g.lose) fgFall();
   } else if (FG.st === 'dying') {
     FG.sink.t += dt;
     if (FG.sink.t >= 0.9) { FG.sink.t = 0.9; fgGameOver(); }
@@ -12765,13 +12897,17 @@ function fgDraw(now) {
     const k = Math.min(1, FG.sink.t / 0.6), x = fgX(g, FG.sink.lane), y = fgY(g, FG.at) - FG.sink.off * g.row + 10 * s + 26 * k * s;
     c.save(); c.beginPath(); c.rect(0, 0, g.W, y - 8 * s - 8 * k * s); c.clip(); c.globalAlpha = 1 - k * 0.8;
     fgFrogAt(c, g, P, x, y, 'fall', now); c.restore(); c.globalAlpha = 1;
-  } else if (FG.hop) {
-    const k = Math.min(1, FG.hop.p), a = FG.rows[FG.hop.from], b = FG.rows[FG.hop.to];
-    const x = fgX(g, a.lane) + (fgX(g, b.lane) - fgX(g, a.lane)) * k, y = fgFrogY(g) - 4 * s - Math.sin(k * Math.PI) * 30 * s;
-    fgFrogAt(c, g, P, x, y, 'jump', now);
   } else {
-    const land = FG.st === 'play' && FG.phase === 'run' && FG.landAt >= 0 && FG.t - FG.landAt < 0.09;   // squashed for a moment on landing
-    fgFrogAt(c, g, P, fgX(g, FG.rows[FG.at].lane) + sh, fgY(g, FG.at) - 4 * s, land ? 'land' : 'sit', now);
+    if (FG.prot > 0 && Math.floor(now / 90) % 2) c.globalAlpha = 0.35;   // after the star: blinking, safe
+    if (FG.hop) {
+      const k = Math.min(1, FG.hop.p), a = FG.rows[FG.hop.from], b = FG.rows[FG.hop.to];
+      const x = fgX(g, a.lane) + (fgX(g, b.lane) - fgX(g, a.lane)) * k, y = fgFrogY(g) - 4 * s - Math.sin(k * Math.PI) * 30 * s;
+      fgFrogAt(c, g, P, x, y, 'jump', now);
+    } else {
+      const land = FG.st === 'play' && FG.phase === 'run' && FG.landAt >= 0 && FG.t - FG.landAt < 0.09;   // squashed for a moment on landing
+      fgFrogAt(c, g, P, fgX(g, FG.rows[FG.at].lane) + sh, fgY(g, FG.at) - 4 * s, land ? 'land' : 'sit', now);
+    }
+    c.globalAlpha = 1;
   }
   for (const p of FG.splash) {
     const k = Math.min(1, p.t / 0.8);
@@ -12790,6 +12926,7 @@ function fgDraw(now) {
   }
   // the stones crossed, top left (over the bank's dark edge: a little in)
   liveText(FG, c, tr('fgStones', numTxt(FG.n)), g.bank + 10 * s, 22, 18, SUB_LOOK, 'left');
+  comboLine(comboSlot('frog'), c, FG.k, FG.combo, COMBO_STEP.frog, g.bank + 10 * s, 48);   // the combo under it
   if (FG.phase === 'count' && FG.st === 'play') {
     c.save(); c.translate(g.W / 2, g.H * 0.3); const sc = popScale(FG.cdT * 1000); c.scale(sc, sc);
     miniText(c, String(Math.max(1, Math.ceil(FG.cd))), 0, 0, Math.min(120, g.W * 0.3), GOLD_LOOK, now);
@@ -13497,6 +13634,25 @@ function textImg(str, size, look, thin) {
   textCache.set(key, img);
   return img;
 }
+// Combos (2026-12-24, "every game but the dandelion"): a run of successes; every `step` of them in a row one more step of
+// the multiplier, x5 at most (the acorn game's rule, its step 10). What counts, what ends a run and each step: COMBO_STEP
+// and each game's own (a mistake that does not end the game, the game going on after one, or in some a wait too long)
+const COMBO_MAX = 5;
+// (merge, pebble and caterpillar had them for a moment and were taken out again: the user's choice, 2026-12-24)
+const COMBO_STEP = { stairs: 20, mushroom: 3, owlpost: 10, chameleon: 3, beaver: 5, hedgehog: 10, cups: 3, frog: 10 };
+const comboMult = (n, step) => Math.min(COMBO_MAX, 1 + Math.floor(n / step));
+// its line (from 2 in a row): the count and, past x1, the multiplier in gold; drawn last over the game at the canvas's
+// own scale k (one picture: liveText, made again only as it changes)
+function comboLine(slot, c, k, n, step, x, y) {
+  if (n < 2) return;
+  const m = comboMult(n, step);
+  c.save(); c.setTransform(k, 0, 0, k, 0, 0); c.globalAlpha = 1;
+  liveText(slot, c, tr('comboN', n) + (m > 1 ? '  x' + m : ''), x, y, 16, m > 1 ? GOLD_LOOK : SUB_LOOK, 'left');
+  c.restore();
+}
+const COMBO_LT = {};   // (each game's line's picture: COMBO_LT[game])
+const comboSlot = g => COMBO_LT[g] || (COMBO_LT[g] = {});
+addEventListener('load', () => setTimeout(() => { try { document.fonts.load("16px 'Jua'", tr('comboN', 0) + ' x0123456789').then(() => textCache.clear()).catch(() => {}); } catch (e) { /* old browsers */ } }, 1500));   // its letters before the first run
 // a line that changes now and then (a count going up), in one picture kept in slot.lt and made again only when the text
 // changes, at the canvas's own resolution: textImg would make a new picture (a new canvas) for every value (2026-12-18:
 // the dandelion's distance and the frog's stones, several a second). align 'left': x is where it starts
