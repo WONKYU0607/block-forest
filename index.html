@@ -1224,6 +1224,7 @@ html[lang="en"] #shop .sk-name { padding-top: 0.14em; font-size: calc(var(--k) *
 .nick-in:focus { border-color: #3f9c34; box-shadow: inset 0 3px 0 rgba(43, 26, 14, 0.1), 0 0 0 3px rgba(108, 207, 79, 0.45); }
 .nick-err { margin: -2px 0 0; min-height: 1.4em; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 14px; color: var(--bark); }
 .nick-err.bad { color: var(--mush); }
+.nick-cost { margin: -4px 0 0; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 14px; color: var(--bark); opacity: 0.85; }   /* what a change costs */
 .btn[disabled] { opacity: 0.6; pointer-events: none; }
 .card.pick { width: min(100%, 380px); }
 /* a long score (the caterpillar's) shrinks to fit (fitEnd, rkFit) instead of widening the card off the screen */
@@ -1838,6 +1839,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <p class="acct-msg" data-t="nickAsk">랭킹에 보일 이름을 정해 주세요</p>
     <input id="nick-in" class="nick-in" type="text" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="닉네임" data-ta="nickTitle">
     <p id="nick-err" class="nick-err"></p>
+    <p id="nick-cost" class="nick-cost"></p>
     <button class="btn primary" id="btn-nick" type="button" data-t="ok">확인</button>
     <button class="btn plain" id="btn-nick-no" type="button" data-t="cancel" hidden>취소</button>
   </div>
@@ -2094,6 +2096,8 @@ const STR = {
     loginErr: '연결할 수 없어요. 인터넷 연결을 확인해 주세요.', offStart: '인터넷 없이 시작했어요. 연결되면 저장돼요', loginBlocked: '로그인 창이 막혔어요. 다시 눌러 주세요.',
     nickTitle: '닉네임', nickAsk: '랭킹에 보일 이름을 정해 주세요', nickRule: '2~10자 · 한글, 영문, 숫자, _', nickTaken: '이미 사용 중인 닉네임이에요',
     nickBad: '2~10자, 한글·영문·숫자·_만 쓸 수 있어요', ok: '확인',
+    nickNo: '쓸 수 없는 닉네임이에요', nickCoins: '코인이 부족해요 (3,000 코인)', nickCost: n => `바꾸는 데 3,000 코인이 들어요 · 가진 코인 ${n}`,
+    nickOnce: '정한 뒤에 바꾸려면 3,000 코인이 들어요',
     loading: '불러오는 중…', 
     account: '계정', logout: '로그아웃', delAcct: '계정 삭제', delGo: '지우기', cancel: '취소', quitTitle: '게임 종료', quitAsk: '게임을 종료할까요?', quitGo: '종료', updTitle: '업데이트', updNew: '새 버전이 나왔어요', updText: '업데이트해야 게임을 할 수 있어요', updGo: '업데이트', updExit: '앱 종료하기',
     delText: '닉네임, 친구와 모든 순위 기록이 지워지고 되돌릴 수 없어요. 산 아이템과 광고 제거는 그대로예요.',
@@ -2168,6 +2172,8 @@ const STR = {
     loginErr: "Can't connect. Check your internet connection.", offStart: 'Playing offline. Saved once you are back online', loginBlocked: 'The sign-in window was blocked. Tap again.',
     nickTitle: 'Nickname', nickAsk: 'Pick the name others see in the rankings', nickRule: '2-10 letters, numbers or _', nickTaken: 'That nickname is taken',
     nickBad: 'Use 2-10 letters, numbers or _', ok: 'OK',
+    nickNo: 'That nickname is not allowed', nickCoins: 'Not enough coins (3,000)', nickCost: n => `Costs 3,000 coins · You have ${n}`,
+    nickOnce: 'Changing it later costs 3,000 coins',
     loading: 'Loading…', 
     account: 'Account', logout: 'Sign out', delAcct: 'Delete account', delGo: 'Delete', cancel: 'Cancel', quitTitle: 'Quit', quitAsk: 'Quit the game?', quitGo: 'Quit', updTitle: 'Update', updNew: 'A new version is out', updText: 'Update the app to keep playing', updGo: 'Update', updExit: 'Close app',
     delText: 'Your nickname, friends and all your ranking records will be deleted. This cannot be undone. Items and ad removal you bought stay.',
@@ -2598,6 +2604,9 @@ function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(
 function openNick() {
   $('#nick').hidden = false;
   const err = $('#nick-err'); err.textContent = tr('nickRule'); err.classList.remove('bad');
+  // (2026-12-25) the first one free, a change RENAME_COST coins: said on the card either way
+  $('#nick-cost').textContent = nickChanging ? tr('nickCost', (WAL.coins | 0).toLocaleString()) : tr('nickOnce');
+  $('#btn-nick').textContent = tr(nickChanging ? 'nickChange' : 'ok');
   setTimeout(() => { try { $('#nick-in').focus(); } catch (e) { /* no keyboard here */ } }, 60);
 }
 async function submitNick() {
@@ -2607,13 +2616,21 @@ async function submitNick() {
   if (!NET.NAME_RE.test(name)) return bad('nickBad');
   if (nickChanging && ME && name === ME.name) { nickClose(); return; }   // the same: nothing to change
   if (BOT_KEYS.has(name.toLowerCase())) return bad('nickTaken');   // one of the boards' made-up players
+  if (NET.nameBad && NET.nameBad(name)) return bad('nickNo');   // swearing and the like (the rules refuse them too)
+  const cost = NET.RENAME_COST || 3000;
+  if (nickChanging && !FREE_COINS && (WAL.coins | 0) < cost) return bad('nickCoins');
   btn.disabled = true;
   try {
+    // a change: the phone's coins up first (the account's pay for it, in the same write as the name)
+    if (nickChanging) { for (let i = 0; i < 50 && userBusy; i++) await new Promise(r => setTimeout(r, 100)); await userFlush(); }
     const prof = await NET.claimName(name, bestFor(16), bestFor(32)); sfx('pick');
-    if (nickChanging) { setMe({ uid: NET.me().uid, profile: prof }); nickClose(); profileUI(); toast(tr('nickDone')); }
+    if (nickChanging) {
+      WAL.coins = Math.max(0, (WAL.coins | 0) - cost); walletStore(); walletUI();   // (the account's already the same)
+      setMe({ uid: NET.me().uid, profile: prof }); nickClose(); profileUI(); toast(tr('nickDone'));
+    }
     else signedIn({ uid: NET.me().uid, profile: prof });
   }
-  catch (e) { bad(e.code === 'taken' ? 'nickTaken' : e.code === 'invalid' ? 'nickBad' : 'loginErr'); }
+  catch (e) { bad(e.code === 'taken' ? 'nickTaken' : e.code === 'invalid' ? 'nickBad' : e.code === 'bad' ? 'nickNo' : e.code === 'coins' ? 'nickCoins' : 'loginErr'); }
   finally { btn.disabled = false; }
 }
 // the bests: the higher of this phone's and the account's, on both
@@ -4467,7 +4484,7 @@ $('#btn-prof-nick').addEventListener('click', () => {
 });
 function nickClose() {
   nickChanging = false; $('#nick').hidden = true; $('#btn-nick-no').hidden = true;
-  $('#nick .acct-msg').textContent = tr('nickAsk');
+  $('#nick .acct-msg').textContent = tr('nickAsk'); $('#btn-nick').textContent = tr('ok');
 }
 $('#btn-nick-no').addEventListener('click', () => { sfx('back'); nickClose(); });
 // Block Forest: pick the board, and it starts
