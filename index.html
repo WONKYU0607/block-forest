@@ -2094,8 +2094,8 @@ const STR = {
     splash: '시작 화면', touch: '화면을 터치하세요',
     login: '로그인', google: 'Google 계정으로 시작', retry: '다시 시도', loginWait: '연결 중…',
     loginErr: '연결할 수 없어요. 인터넷 연결을 확인해 주세요.', offStart: '인터넷 없이 시작했어요. 연결되면 저장돼요', loginBlocked: '로그인 창이 막혔어요. 다시 눌러 주세요.',
-    nickTitle: '닉네임', nickAsk: '랭킹에 보일 이름을 정해 주세요', nickRule: '2~10자 · 한글, 영문, 숫자, _', nickTaken: '이미 사용 중인 닉네임이에요',
-    nickBad: '2~10자, 한글·영문·숫자·_만 쓸 수 있어요', ok: '확인',
+    nickTitle: '닉네임', nickAsk: '랭킹에 보일 이름을 정해 주세요', nickRule: '2~10자 · 한글, 영문, 숫자', nickTaken: '이미 사용 중인 닉네임이에요',
+    nickBad: '2~10자, 한글·영문·숫자만 쓸 수 있어요', ok: '확인',
     nickNo: '쓸 수 없는 닉네임이에요', nickCoins: '코인이 부족해요 (3,000 코인)', nickCost: n => `바꾸는 데 3,000 코인이 들어요 · 가진 코인 ${n}`,
     nickOnce: '정한 뒤에 바꾸려면 3,000 코인이 들어요',
     loading: '불러오는 중…', 
@@ -2170,8 +2170,8 @@ const STR = {
     splash: 'Title screen', touch: 'Touch to Start',
     login: 'Sign in', google: 'Continue with Google', retry: 'Try again', loginWait: 'Connecting…',
     loginErr: "Can't connect. Check your internet connection.", offStart: 'Playing offline. Saved once you are back online', loginBlocked: 'The sign-in window was blocked. Tap again.',
-    nickTitle: 'Nickname', nickAsk: 'Pick the name others see in the rankings', nickRule: '2-10 letters, numbers or _', nickTaken: 'That nickname is taken',
-    nickBad: 'Use 2-10 letters, numbers or _', ok: 'OK',
+    nickTitle: 'Nickname', nickAsk: 'Pick the name others see in the rankings', nickRule: '2-10 letters or numbers', nickTaken: 'That nickname is taken',
+    nickBad: 'Use 2-10 letters or numbers', ok: 'OK',
     nickNo: 'That nickname is not allowed', nickCoins: 'Not enough coins (3,000)', nickCost: n => `Costs 3,000 coins · You have ${n}`,
     nickOnce: 'Changing it later costs 3,000 coins',
     loading: 'Loading…', 
@@ -2623,9 +2623,10 @@ async function submitNick() {
   try {
     // a change: the phone's coins up first (the account's pay for it, in the same write as the name)
     if (nickChanging) { for (let i = 0; i < 50 && userBusy; i++) await new Promise(r => setTimeout(r, 100)); await userFlush(); }
-    const prof = await NET.claimName(name, bestFor(16), bestFor(32)); sfx('pick');
+    const prof = await NET.claimName(name, bestFor(16), bestFor(32), rkWeek()); sfx('pick');
     if (nickChanging) {
       WAL.coins = Math.max(0, (WAL.coins | 0) - cost); walletStore(); walletUI();   // (the account's already the same)
+      for (const k in rkSeen) delete rkSeen[k];   // the boards read again: my lines on them have the new name now (claimName)
       setMe({ uid: NET.me().uid, profile: prof }); nickClose(); profileUI(); toast(tr('nickDone'));
     }
     else signedIn({ uid: NET.me().uid, profile: prof });
