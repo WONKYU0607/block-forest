@@ -2600,7 +2600,19 @@ function signedIn(st) {
   openLobby(false, false); hideScreen('splash');   // the first screen (the games list from its Play)
   lobbyInfo();
 }
-function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); pstSend(); avSend(); avUI(); invN = null; setTimeout(invSoon, 0); setTimeout(() => frLoad(true), 0); setTimeout(ttlCheck, 0); }
+function setMe(st) { ME = { uid: st.uid, ...st.profile }; meOff = false; meKeep(st); syncBest(); bestsSync(); rkPull().catch(() => {}).then(() => { bestsSync(); rkSync(); }); goldOnSignIn(); walletOnSignIn(); pstSend(); avSend(); avUI(); invN = null; setTimeout(invSoon, 0); setTimeout(() => frLoad(true), 0); setTimeout(ttlCheck, 0); setTimeout(rkNameHeal, 4000); }
+// my lines on the boards (all-time, this week) under my nickname now, once per name on this phone: lines left under an
+// older name (changed on an older app, before they followed it, or refused by older rules). Again at the next sign-in if
+// a board could not be changed
+function rkNameHeal() {
+  if (!ME || !ME.name || !NET || !NET.boardsName) return;
+  const key = 'forest-rkname-' + ME.uid, name = ME.name;
+  try { if (localStorage.getItem(key) === name) return; } catch (e) { return; }
+  NET.boardsName(name, rkWeek()).then(r => {
+    if (r.n) for (const k in rkSeen) delete rkSeen[k];
+    if (!r.bad && ME && ME.name === name) { try { localStorage.setItem(key, name); } catch (e) { /* storage unavailable */ } }
+  }).catch(() => {});
+}
 function openNick() {
   $('#nick').hidden = false;
   const err = $('#nick-err'); err.textContent = tr('nickRule'); err.classList.remove('bad');
@@ -5123,9 +5135,11 @@ function itemDockUI() {
   if (!d || d.hidden || !IT) return;
   for (const b of d.children) {
     const id = b.dataset.id, st = IT.st[id];
-    b.className = 'it-btn ' + st;
-    const c = b.querySelector('.it-ring circle');
-    c.style.strokeDashoffset = st === 'run' ? (163.4 * (1 - IT.left[id] / IT.len[id])).toFixed(1) : '0';
+    const cn = 'it-btn ' + st; if (b.className !== cn) b.className = cn;
+    // (the ring's arc set only as it moves a whole unit of its 163: set to a tenth each frame, a 15 s booster's button was
+    // drawn again every frame)
+    const c = b.querySelector('.it-ring circle'), v = st === 'run' ? (163.4 * (1 - IT.left[id] / IT.len[id])).toFixed(0) : '0';
+    if (c.dataset.v !== v) { c.style.strokeDashoffset = v; c.dataset.v = v; }
   }
   itemClockUI();
 }
@@ -5679,9 +5693,10 @@ function contStop() {
 }
 // a score or a count as shown: in full below 100 000 000; from there in English units, three figures, cut (never rounded
 // up, so it never shows more than there is): 100M, 1.23B, 12.3T, 999T, 1.00Qa (the caterpillar's has no top)
+const NUM_FMT = new Intl.NumberFormat();   // (one formatter kept: toLocaleString made one each call, many a frame)
 function numTxt(n) {
   n = Math.max(0, Number(n) || 0);
-  if (n < 1e8) return Math.floor(n).toLocaleString();
+  if (n < 1e8) return NUM_FMT.format(Math.floor(n));
   // cut from the number's own digits (no dividing, so no 1.5399999 for 1.54 and no 1000B for 999,999,999,999): all 16 of
   // a whole number the phone holds exactly; past that (held only nearly: 1e33 is 999...945 underneath) 15, rounded
   n = Math.floor(n);
@@ -10897,7 +10912,8 @@ function cpBack(z, sx) {
 }
 function cpHud() {
   $('#cp-score').textContent = numTxt(CP.score); fitNum($('#cp-score'));
-  $('#cp-best').textContent = numTxt(Math.max(CP.best, CP.score)); fitNum($('#cp-best'));
+  const b = numTxt(Math.max(CP.best, CP.score)), e = $('#cp-best');
+  if (e.textContent !== b) { e.textContent = b; fitNum(e); }   // (only as it changes: set again each time, it was drawn again)
 }
 // a caterpillar of n segments with its head at (x, y) going a; stacked (it uncurls as it goes) or laid out straight back
 function cpWormNew(x, y, a, n, col, me, straight) {
@@ -11018,7 +11034,11 @@ function cpThink(w, dt) {
 // onto itself: its turning circle stays about as wide as its body), both by how much thicker than at the start it is
 function cpPace(w) {
   const n = cpLen(w), big = cpRad(n) / cpRad(CP_LEN0);
-  return { v: CP_SPEED * w.speed * (w.me && itemRun('caterpillar', 'speed') ? 1.5 : 1) * (1 - Math.min(0.18, (n - CP_LEN0) * 0.0015)) * Math.pow(big, 0.65), turn: (w.me ? CP_TURN : CP_TURN_BOT) * Math.pow(big, -0.35) };
+  // (its speed grows with its thickness to the 0.8, as the view draws back (cpCamera), so on the screen it keeps its pace,
+  // a fifth slower than at the start, till about 50 000 long and slowly after; 2026-12-26 "the bigger it gets the slower,
+  // a huge one hardly moves": to the 0.65 it was 0.61 of the start's pace at 5 000 long, 0.55 at 50 000, 0.40 at a million;
+  // now 0.82, 0.82, 0.69. The others' the same: it is the one rule)
+  return { v: CP_SPEED * w.speed * (w.me && itemRun('caterpillar', 'speed') ? 1.5 : 1) * (1 - Math.min(0.18, (n - CP_LEN0) * 0.0015)) * Math.pow(big, 0.8), turn: (w.me ? CP_TURN : CP_TURN_BOT) * Math.pow(big, -0.35) };
 }
 // k segments more to grow, at 50 a second or fast enough for all that is left to come within a second
 function cpFeed(w, k) { w.grow += k; w.rate = Math.max(50, w.grow); }
@@ -11275,10 +11295,15 @@ const cpHash = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.545
 // how many the player's has eaten, on its body just behind the face (at screen size: the view's scale undone), drawn
 // over the body and under the head, so when a hard turn curls the body round beside the head, the face stays on top
 const CP_TAG = {};   // (the body's number: its canvas, liveText)
-function cpTag(c, me, cam, z, W, H, sx, dpr, now) {
+// (2026-12-26 "a number on the others too, to see whether they are longer or shorter than mine": each other one's on its
+// body the same way - how much it has grown, as the player's shows how much it has eaten: its length less the length
+// all start at, with what it is still growing - in its own slot, w.tag; drawn only when on the screen)
+function cpTag(c, me, cam, z, W, H, sx, dpr, now, slot = CP_TAG, text = null) {
   // the point exactly 2.4 radii back along the body, between two segments (snapping to the nearest segment made it
   // jump a segment back and forth whenever the distance fell right on one)
-  const r = cpRad(cpLen(me)), want = r * 2.4, sg = me.segs;
+  // (another's: far enough back that its number clears its head - a short one's number is wider than its body, and its
+  // head, drawn after, hid the front of it)
+  const r = cpRad(cpLen(me)), tw = slot.lt ? slot.lt.w : 9 * (text || '').length, want = me.me ? r * 2.4 : Math.max(r * 2.4, r * 1.35 + (tw / 2 + 3) / z), sg = me.segs;
   let p = null, d = 0;
   for (let i = 1; i < sg.length; i++) {
     const L = Math.hypot(sg[i].x - sg[i - 1].x, sg[i].y - sg[i - 1].y);
@@ -11286,9 +11311,11 @@ function cpTag(c, me, cam, z, W, H, sx, dpr, now) {
     d += L;
   }
   if (!p) { const a = me.a; p = { x: sg[0].x - Math.cos(a) * want, y: sg[0].y - Math.sin(a) * want }; }
-  CP.tag = { x: (p.x - cam.x) * z + W / 2 + sx, y: (p.y - cam.y) * z + H / 2 };
+  const at = { x: (p.x - cam.x) * z + W / 2 + sx, y: (p.y - cam.y) * z + H / 2 };
+  if (me.me) CP.tag = at;
+  else if (at.x < -60 || at.x > W + 60 || at.y < -30 || at.y > H + 30) return;
   c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  liveText(CP_TAG, c, numTxt(Math.round(CP.score / CP_PTS)), CP.tag.x, CP.tag.y, 17, SUB_LOOK, 'center');
+  liveText(slot, c, text === null ? numTxt(Math.round(CP.score / CP_PTS)) : text, at.x, at.y, 17, SUB_LOOK, 'center');
   c.restore();
 }
 function cpDraw(now) {
@@ -11310,17 +11337,22 @@ function cpDraw(now) {
     else if (k < 0.75) { c.beginPath(); c.moveTo(x - 5, y + 3); c.lineTo(x - 2, y - 6); c.lineTo(x, y + 3); c.lineTo(x + 3, y - 7); c.lineTo(x + 5, y + 3); c.fillStyle = '#3d8433'; c.fill(); }
   }
   }
+  const LM = c.getTransform();   // (each leaf placed and turned by setting the transform: save, translate, rotate and restore for
+  // each of up to 400 leaves were four more calls a leaf - 2026-12-26)
   for (const l of CP.leaves) {
     if (l.x < view[0] - 20 || l.x > view[2] + 20 || l.y < view[1] - 20 || l.y > view[3] + 20) continue;
     const im = cpArt['food' + l.kind];
     if (!im) { cpLeaf(c, l.x, l.y, 12 * ease(l.s), now, l.rot); continue; }
     const k = Math.max(34, 15 / z) * ease(l.s) / Math.max(im.naturalWidth, im.naturalHeight);   // about 34 units across (at least 15 px on the screen)
-    c.save(); c.translate(l.x, l.y); c.rotate(Math.sin(now / 500 + l.x) * 0.12 + (l.rot % 0.6) - 0.3);
-    c.drawImage(im, -im.naturalWidth * k / 2, -im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); c.restore();
+    const an = Math.sin(now / 500 + l.x) * 0.12 + (l.rot % 0.6) - 0.3, cs = Math.cos(an), sn = Math.sin(an);
+    c.setTransform(LM.a * cs + LM.c * sn, LM.b * cs + LM.d * sn, LM.c * cs - LM.a * sn, LM.d * cs - LM.b * sn, LM.a * l.x + LM.c * l.y + LM.e, LM.b * l.x + LM.d * l.y + LM.f);
+    c.drawImage(im, -im.naturalWidth * k / 2, -im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k);
   }
+  c.setTransform(LM);
   // the others, shorter first (so a longer one passes over), then the player's
   const me = CP.me, mine = cpLen(me), others = CP.worms.filter(w => !w.me && w.alive).sort((a, b) => cpLen(a) - cpLen(b));
-  for (const w of others) cpDrawWorm(c, w, cpLen(w) > mine ? 'mad' : cpLen(w) < mine ? 'shy' : '', view);
+  for (const w of others) cpDrawWorm(c, w, cpLen(w) > mine ? 'mad' : cpLen(w) < mine ? 'shy' : '', view,
+    () => cpTag(c, w, cam, z, W, H, sx, dpr, now, w.tag || (w.tag = {}), numTxt(Math.max(0, cpLen(w) + Math.floor(w.grow || 0) - CP_LEN0))));
   if (me.alive && itemRun('caterpillar', 'magnet')) {   // cords to the leaves it is pulling in
     const h = me.segs[0], R = cpMagnetR(mine);
     magnetFx(c, 'caterpillar', h.x, h.y, cpRad(mine) * 1.6, now / 1000, CP.leaves.filter(l => (l.x - h.x) ** 2 + (l.y - h.y) ** 2 < R * R).slice(0, 14), 0, true);
@@ -11351,11 +11383,15 @@ function cpDraw(now) {
     c.restore();
   }
   if (cpTouch && CP.st === 'play') {   // the thumb's stick: a ring where it went down, the knob under the thumb
-    const dx = cpTouch.x - cpTouch.bx, dy = cpTouch.y - cpTouch.by, L = Math.hypot(dx, dy), k = L > CP_STICK ? CP_STICK / L : 1;
-    c.beginPath(); c.arc(cpTouch.bx, cpTouch.by, CP_STICK, 0, Math.PI * 2); c.fillStyle = 'rgba(20,40,15,0.18)'; c.fill();
-    c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.45)'; c.stroke();
-    c.beginPath(); c.arc(cpTouch.bx + dx * k, cpTouch.by + dy * k, 24, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,0.55)'; c.fill();
-    c.lineWidth = 3; c.strokeStyle = 'rgba(43,26,14,0.5)'; c.stroke();
+    // (pictures, drawn once - 2026-12-26: their rings were stroked here, and one stroke puts the whole canvas into its
+    // costly mode (shapePic); the stick shows all the time a thumb steers, so real play ran in it: a big caterpillar at
+    // 16 frames a second through the GPU path instead of 59, its magnet at 15. The tests never held a thumb down)
+    const dx = cpTouch.x - cpTouch.bx, dy = cpTouch.y - cpTouch.by, L = Math.hypot(dx, dy), k = L > CP_STICK ? CP_STICK / L : 1, o = CP_STICK + 3;
+    const base = shapePic(c, 'cpstick', o * 2, o * 2, d => {
+      d.beginPath(); d.arc(o, o, CP_STICK, 0, Math.PI * 2); d.fillStyle = 'rgba(20,40,15,0.18)'; d.fill(); d.lineWidth = 3; d.strokeStyle = 'rgba(255,255,255,0.45)'; d.stroke(); });
+    const knob = shapePic(c, 'cpknob', 54, 54, d => {
+      d.beginPath(); d.arc(27, 27, 24, 0, Math.PI * 2); d.fillStyle = 'rgba(255,255,255,0.55)'; d.fill(); d.lineWidth = 3; d.strokeStyle = 'rgba(43,26,14,0.5)'; d.stroke(); });
+    stampPic(c, base, cpTouch.bx, cpTouch.by, o, o); stampPic(c, knob, cpTouch.bx + dx * k, cpTouch.by + dy * k, 27, 27);
   }
 }
 // its picture for the games list and the end card (until the drawn art comes): a caterpillar curled round a leaf
@@ -11796,7 +11832,22 @@ function ddThemeLoad(i) {
   const T = ddThm[i];
   if (i === 0 || T.img || T.load) return;
   const names = Object.fromEntries([...DD_LAYERS, ...DD_LOGPICS, ...(DD_THEMES[i].logx || [])].map(n => [n, `dd-${DD_THEMES[i].key}-${n}.webp`])), store = {};
-  T.load = scenePics(names, store).then(ok => { T.load = null; if (ok.every(Boolean)) T.img = store; });
+  T.load = scenePics(names, store).then(ok => ok.every(Boolean) ? Promise.all(Object.values(store).map(im => im.decode().catch(() => {}))).then(() => ok) : ok)   // (decoded off the main thread first: drawn undecoded, a picture is decoded there and then)
+    .then(ok => ok.every(Boolean) ? ddThemeBmp(names).catch(() => null).then(b => { T.load = null; T.bmp = b; T.img = store; }) : (T.load = null));
+}
+// a scene's layers at their size on this screen, decoded and sized by the browser off the main thread (createImageBitmap
+// of the file's bytes, resized), so nothing is drawn to size in the game's frames (2026-12-25: each layer drawn to size in
+// a frame ahead of its turn held that frame up, 50 to 120 ms with the CPU four times slower; made from the picture element
+// instead of the bytes, the browser sized it on the main thread, one frame of 330 ms). Made again (ddLayerPic) if the
+// screen changed since
+function ddThemeBmp(names) {
+  if (!DD.W || !window.createImageBitmap) return Promise.resolve(null);
+  const g = ddGeo(), k = Math.min(dpr, DD_LAYER_DPR), out = { key: [DD.W, DD.H, dpr].join('|') };
+  return Promise.all(DD_LAYERS.map(n => {
+    const W = Math.ceil(DD_LAYER_WH[n][0] * g.s * k), H = Math.ceil(DD_LAYER_WH[n][1] * g.s * k);
+    return fetch(names[n]).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(bl => createImageBitmap(bl, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' })).then(b => { b.cw = W / k; b.ch = H / k; out[n] = b; });
+  })).then(() => out);
 }
 const ddThemeImg = i => (i === 0 ? (DD_LAYERS.every(n => ddSc[n]) ? ddSc : null) : ddThm[i].img);
 // the scene pictures at their size on screen, made again when the screen changes (sizes at a 390 screen times s): the
@@ -11835,8 +11886,9 @@ function ddThemeLayers(g, S, i, all = true) {
   if (!L) { for (const k in S.th) if (+k !== DD.thm.cur && +k !== DD.thm.from && +k !== i) delete S.th[k]; L = S.th[i] = {}; }
   ddLogPics(g, S, i, im);
   const size = n => [DD_LAYER_WH[n][0] * g.s, DD_LAYER_WH[n][1] * g.s];
-  const fin = () => { if (DD_LAYERS.every(n => L[n])) { L.done = true; if (i !== 0) ddThm[i].img = null; } };   // (drawn to size: the pictures let go)
-  for (const n of DD_LAYERS) { if (L[n]) continue; L[n] = ddLayerPic(im[n], ...size(n)); if (!all) break; }
+  const fin = () => { if (DD_LAYERS.every(n => L[n])) { L.done = true; if (i !== 0) { ddThm[i].img = null; ddThm[i].bmp = null; } } };   // (drawn to size: the pictures let go)
+  const B = i !== 0 && ddThm[i].bmp && ddThm[i].bmp.key === S.key ? ddThm[i].bmp : null;   // (made to size already: ddThemeBmp)
+  for (const n of DD_LAYERS) { if (L[n]) continue; if (B && B[n]) { L[n] = B[n]; L.warm = L.warm || []; L.warm.push(B[n]); continue; } L[n] = ddLayerPic(im[n], ...size(n)); if (!all) break; }
   fin();
   return L.done ? L : null;
 }
@@ -11871,8 +11923,8 @@ const ddSceneAt = (g, x) => (DD.thm.from !== null && x < ddWipeX(g) + 55 * g.s ?
 const ddThemeReady = i => !!((DD.sc && DD.sc.th[i] && DD.sc.th[i].done) || ddThemeImg(i));
 // a layer going by sideways, repeating, its top at y
 function ddTile(c, pic, off, y) {
-  const w = pic.cw || pic.width / dpr, h = pic.ch || pic.height / dpr;
-  for (let x = -(((off % w) + w) % w); x < DD.W; x += w) c.drawImage(pic, x, y, w, h);
+  const w = pic.cw || pic.width / dpr, h = pic.ch || pic.height / dpr, T = ddTX;
+  for (let x = -(((off % w) + w) % w); x < DD.W; x += w) if (!T || (x + w > T[0] && x < T[1])) c.drawImage(pic, x, y, w, h);
 }
 // a seed (the picture), its parachute up, turned a
 function ddSeedPic(c, S, x, y, a, k, alpha) {
@@ -11882,7 +11934,9 @@ function ddSeedPic(c, S, x, y, a, k, alpha) {
 const DD = { st: 'off', W: 0, H: 0, phase: 'count', cd: 0, cdT: 0, goT: 9, t: 0, y: 0, vy: 0, rot: 0, logs: [], dist: 0, m: 0, score: 0, best: 0, prot: 0,
   rotV: 0, bt: 0, b0: 0, rise: null, wingOut: 0, chunks: [], bits: [], shake: 0, grains: [], gpops: [], gx: null, gSnd: -9, flapT: 9, lastMid: 0, seeds: [], amb: [], pops: [], end: 0, raf: 0, last: 0, img: null, sc: null,
   thm: { cur: 0, from: null, k: 1 }, k: 1, skyKey: null, lt: null };   // the scene shown, the one fading out under it and how far in the new one is
-const ddcv = $('#dd-cv'), ddctx = ddcv.getContext('2d'), ddskx = $('#dd-sky').getContext('2d');
+// (the sky's canvas opaque (alpha: false), 2026-12-25: the screen's own forest picture under it is then left out when the
+// layers are put together each frame - it was drawn under the sky every frame, a whole screen of it)
+const ddcv = $('#dd-cv'), ddctx = ddcv.getContext('2d'), ddskx = $('#dd-sky').getContext('2d', { alpha: false });
 $('#dd-sky').addEventListener('contextrestored', () => { DD.skyKey = null; });   // (a phone may drop a canvas while away)
 function ddBest() { try { return parseInt(localStorage.getItem(DD_BEST) || '0', 10) || 0; } catch (e) { return 0; } }
 // sizes on screen: s scales to a 390px screen; the ground's top; where the mouse flies across
@@ -11909,10 +11963,12 @@ function ddResize() {
   const g = ddGeo(), sk = $('#dd-sky');
   sk.style.left = ddcv.offsetLeft + 'px'; sk.style.top = ddcv.offsetTop + 'px'; sk.style.width = DD.W + 'px'; sk.style.height = g.ground + 'px';
   sk.width = Math.round(DD.W * DD.k); sk.height = Math.round(g.ground * DD.k); DD.skyKey = null;
+  ddskx.setTransform(DD.k, 0, 0, DD.k, 0, 0); ddSky(ddskx, g, DD_THEMES[DD.thm.cur]);   // (made again, the canvas is black till drawn: the sky at once)
 }
 function ddHud() {
   $('#dd-score').textContent = numTxt(DD.score); fitNum($('#dd-score'));
-  $('#dd-best').textContent = numTxt(Math.max(DD.best, DD.score)); fitNum($('#dd-best'));
+  const b = numTxt(Math.max(DD.best, DD.score)), e = $('#dd-best');
+  if (e.textContent !== b) { e.textContent = b; fitNum(e); }   // (only as it changes: set again each time, it was drawn again)
 }
 // the next log pair at x: its gap's middle a way from the last one's (more as the ramp goes), inside the sky
 function ddLog(g, x) {
@@ -12085,7 +12141,14 @@ function ddUpdate(dt) {
     if (want !== TH.cur) { if (!ddThemeReady(want)) ddThemeLoad(want); }
     else if (DD.m % DD_THEME_M > DD_THEME_M * 0.6) {   // on the way to the next: its pictures fetched, then made one a frame
       const nx = (lap + 1) % DD_THEMES.length;
-      if (!ddThemeReady(nx)) ddThemeLoad(nx); else if (DD.sc && TH.from === null) ddThemeLayers(g, DD.sc, nx, false);
+      if (!ddThemeReady(nx)) ddThemeLoad(nx);
+      else if (DD.sc && TH.from === null && DD.t - (DD.aheadT || 0) >= 0.2) {   // (a fifth of a second apart; the skies of this one and the next too)
+        DD.aheadT = DD.t;
+        const L = DD.sc.th[nx];
+        if (!(L && L.done)) ddThemeLayers(g, DD.sc, nx, false);
+        else if (L.warm && L.warm.length) DD.warm = L.warm.shift();   // (each sent to the graphics card in a frame of its own: ddDraw)
+        else { ddSkyPic(g, TH.cur); ddSkyPic(g, nx); }
+      }
     }
     if (want !== TH.cur && TH.from === null && ddThemeReady(want)) Object.assign(TH, { from: TH.cur, cur: want, k: 0 });
     for (const l of DD.logs) {
@@ -12269,14 +12332,18 @@ function ddLogDraw(c, g, x, y0, y1, fromTop, w, leafy, th) {
 // canvas of its own faded by a gradient - slower, the band canvas going between the graphics card and the main memory)
 // The edges on whole device pixels, the bands meeting edge to edge (2026-12-18: each band was 0.5 px wider than its step,
 // the overlaps blended twice: faint vertical lines through the band)
+// (each part drawn with only the layers' pictures that reach into it: ddTX, ddTile - 2026-12-25, a strip of the edge drew
+// every picture across the screen, clipped away but each still sent: about 140 pictures a frame of the wipe)
+let ddTX = null;
 function ddWipe(c, g, k, y0, h, old, nu) {
   const K = c.getTransform().a, band = 110 * g.s, n = 12, x = g.W - k * (g.W + band), px = v => Math.round(v * K) / K, e = px(x + band);
-  if (e > 0) { c.save(); c.beginPath(); c.rect(0, y0, Math.min(g.W, e), h); c.clip(); old(c); c.restore(); }
-  if (e < g.W) { c.save(); c.beginPath(); c.rect(e, y0, g.W - e, h); c.clip(); nu(c); c.restore(); }
+  const part = (f, a, b) => { ddTX = [a, b]; f(c); ddTX = null; };
+  if (e > 0) { c.save(); c.beginPath(); c.rect(0, y0, Math.min(g.W, e), h); c.clip(); part(old, 0, Math.min(g.W, e)); c.restore(); }
+  if (e < g.W) { c.save(); c.beginPath(); c.rect(e, y0, g.W - e, h); c.clip(); part(nu, e, g.W); c.restore(); }
   for (let j = 0; j < n; j++) {
     const x0 = px(x + band * j / n), x1 = px(x + band * (j + 1) / n);
     if (x1 <= 0 || x0 >= g.W || x1 <= x0) continue;
-    c.save(); c.globalAlpha = (j + 0.5) / n; c.beginPath(); c.rect(x0, y0, x1 - x0, h); c.clip(); nu(c); c.restore();
+    c.save(); c.globalAlpha = (j + 0.5) / n; c.beginPath(); c.rect(x0, y0, x1 - x0, h); c.clip(); part(nu, x0, x1); c.restore();
   }
 }
 // a scene's sky: its gradient, its light (the day's sun's warmth top right; the sunset's sun low, behind the far
@@ -12304,13 +12371,27 @@ function ddSky(c, g, T) {
   c.fillStyle = 'rgba(190,170,120,0.35)';
   for (const [dx, dy, r] of [[-7, -4, 5], [6, 5, 4], [4, -9, 2.6], [-3, 9, 2.4]]) { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, Math.PI * 2); c.fill(); }
 }
+// (through the wipe the two scenes' skies from pictures, each drawn once: their gradients filled again each frame were a
+// screen of gradient a frame)
+function ddSkyPic(g, i) {
+  const key = [DD.W, DD.H, DD.k].join('|'), P = DD.skyPics && DD.skyPics.key === key ? DD.skyPics : (DD.skyPics = { key });
+  for (const k in P) if (k !== 'key' && +k !== DD.thm.cur && +k !== DD.thm.from && +k !== i) delete P[k];
+  if (!P[i]) {
+    const c = document.createElement('canvas'); c.width = Math.round(DD.W * DD.k); c.height = Math.round(g.ground * DD.k);
+    const x = c.getContext('2d'); x.setTransform(DD.k, 0, 0, DD.k, 0, 0); ddSky(x, g, DD_THEMES[i]); P[i] = c;
+  }
+  return P[i];
+}
 function ddSkyPaint(g, cur, from) {
   const TH = DD.thm, x = ddskx, key = from && cur ? 'wipe' : [cur ? TH.cur : TH.from, DD.W, DD.H, DD.k].join('|');
   if (key !== 'wipe' && key === DD.skyKey) return;
   DD.skyKey = key;
   x.setTransform(DD.k, 0, 0, DD.k, 0, 0);
-  if (from && cur) ddWipe(x, g, TH.k, 0, g.ground, y => ddSky(y, g, DD_THEMES[TH.from]), y => ddSky(y, g, DD_THEMES[TH.cur]));
-  else ddSky(x, g, DD_THEMES[cur ? TH.cur : TH.from]);
+  if (from && cur) {
+    const a = ddSkyPic(g, TH.from), b = ddSkyPic(g, TH.cur);
+    ddWipe(x, g, TH.k, 0, g.ground, y => y.drawImage(a, 0, 0, g.W, g.ground), y => y.drawImage(b, 0, 0, g.W, g.ground));
+  }
+  else { x.clearRect(0, 0, g.W, g.ground); ddSky(x, g, DD_THEMES[cur ? TH.cur : TH.from]); }
 }
 function ddBack(c, g, now = performance.now()) {
   const s = g.s, sc = DD.dist, S = ddScene(g), TH = DD.thm;
@@ -12382,15 +12463,30 @@ function ddGrainPic(g) {
   return pic;
 }
 // the booster's magnet round the mouse: a soft golden glow, rings drawing in to it
+// the booster's glow round the mouse and three rings, each from the magnet's reach in to the mouse in 0.6 s, fading in
+// and out: one disc of one gradient (2026-12-25: the glow and each ring were a disc of a gradient of their own, four filled
+// a frame, about half again the gradient work; the same picture, each ring laid over the glow in its stops)
 function ddAura(c, g, now) {
-  const s = g.s, x = g.hx, y = DD.y + DD_HIT.py * s / 2, t = now / 1000, R = DD_MAG_R * s;
-  const gl = c.createRadialGradient(x, y, 10 * s, x, y, 78 * s + 6 * s * Math.sin(t * 9));
-  gl.addColorStop(0, 'rgba(255,236,140,0.45)'); gl.addColorStop(0.6, 'rgba(255,214,90,0.18)'); gl.addColorStop(1, 'rgba(255,214,90,0)');
-  c.fillStyle = gl; c.beginPath(); c.arc(x, y, 90 * s, 0, Math.PI * 2); c.fill();
-  for (let i = 0; i < 3; i++) {   // three rings, each from the magnet's reach in to the mouse in 0.6 s, fading in and out
-    const k = (t / 0.6 + i / 3) % 1, r = R * (1 - k) + 34 * s * k, a = Math.sin(k * Math.PI) * 0.5;
-    c.globalAlpha = a; miniRing(c, x, y, r, (2 + 2 * k) * s, '#ffdc64'); c.globalAlpha = 1;   // (a ring of a gradient)
-  }
+  const s = g.s, x = g.hx, y = DD.y + DD_HIT.py * s / 2, t = now / 1000, R = DD_MAG_R * s, px = 0.5 / picScale(c);
+  const g0 = 10 * s, g1 = 78 * s + 6 * s * Math.sin(t * 9), gm = g0 + 0.6 * (g1 - g0), G0 = [255, 236, 140, 0.45], G1 = [255, 214, 90, 0.18], G2 = [255, 214, 90, 0];
+  const mix = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+  const glow = r => r <= g0 ? G0 : r <= gm ? mix(G0, G1, (r - g0) / (gm - g0)) : r <= g1 ? mix(G1, G2, (r - gm) / (g1 - gm)) : G2;
+  const rings = [0, 1, 2].map(i => { const k = (t / 0.6 + i / 3) % 1, r = R * (1 - k) + 34 * s * k, lw = (2 + 2 * k) * s; return { a: Math.sin(k * Math.PI) * 0.5, r0: r - lw / 2, r1: r + lw / 2 }; });
+  const at = r => {   // the colour at r: the rings (#ffdc64) over the glow
+    let C = glow(r);
+    for (const q of rings) {
+      const f = Math.max(0, Math.min(1, (r - (q.r0 - px)) / (2 * px))) * Math.max(0, Math.min(1, (q.r1 + px - r) / (2 * px))), a = q.a * f;
+      if (a <= 0) continue;
+      const A = a + C[3] * (1 - a), k = A > 0 ? 1 / A : 0;
+      C = [(255 * a + C[0] * C[3] * (1 - a)) * k, (220 * a + C[1] * C[3] * (1 - a)) * k, (100 * a + C[2] * C[3] * (1 - a)) * k, A];
+    }
+    return C;
+  };
+  const Rm = Math.max(90 * s, ...rings.map(q => q.r1 + px)), stops = [0, g0, gm, g1];
+  for (const q of rings) stops.push(q.r0 - px, q.r0 + px, q.r1 - px, q.r1 + px);
+  const gr = c.createRadialGradient(x, y, 0, x, y, Rm);
+  for (const r of stops.filter(r => r >= 0 && r <= Rm).sort((a, b) => a - b)) { const C = at(r); gr.addColorStop(r / Rm, `rgba(${C[0] | 0},${C[1] | 0},${C[2] | 0},${C[3].toFixed(4)})`); }
+  c.fillStyle = gr; c.beginPath(); c.arc(x, y, Rm, 0, Math.PI * 2); c.fill();
 }
 // a broken log's chunks (bark as the log's, an outline, the cut end on the one that had it, turning as they fly) and
 // its splinters and dust
@@ -12451,6 +12547,7 @@ function ddDraw(now) {
   const c = ddctx, g = ddGeo(), P = ddPics(), s = g.s;
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ddcv.width, ddcv.height);
   c.setTransform(DD.k, 0, 0, DD.k, 0, 0);
+  if (DD.warm) { c.save(); c.globalAlpha = 0.01; c.drawImage(DD.warm, 0, 0, 1 / DD.k, 1 / DD.k); c.restore(); DD.warm = null; }   // (the next scene's layer sent to the graphics card ahead, a pixel of it unseen: sent all at once in the wipe's first frame they held it up)
   if (DD.shake > 0) { const a = 7 * s * DD.shake / DD_SHAKE, t = now / 1000; c.translate(a * Math.sin(t * 2 * Math.PI * 23), a * 0.6 * Math.cos(t * 2 * Math.PI * 17)); }   // a log broken
   ddBack(c, g, now);
   const TH = DD.thm, wx = ddWipeX(g), pad = 24 * s;   // the logs in their scene's look: one the wipe is over, wiped with it
