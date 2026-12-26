@@ -5653,10 +5653,10 @@ function tutClose() {
 $('#tut').addEventListener('click', () => { if (tutOn && performance.now() - tutOn.t0 > 450) { sfx('pick'); tutClose(); } });
 addEventListener('resize', () => { if (tutOn) tutPlace(); });
 
-// an interstitial every 3rd game, when its result is left (again, or back to the list). In the app only one fetched
+// an interstitial every 4th game (every 3rd until 2026-12-26), when its result is left (again, or back to the list). In the app only one fetched
 // already shows: leaving the result never waits for an ad. It is fetched as that game starts (adsAhead); one that did not
 // show (not there yet, none to show) is owed: the next result tries again
-const GAMES_KEY = 'forest-games', INTER_EVERY = 3;
+const GAMES_KEY = 'forest-games', INTER_EVERY = 4;
 let gamesN = (() => { try { return parseInt(localStorage.getItem(GAMES_KEY), 10) || 0; } catch (e) { return 0; } })(), interDue = false, interOwe = false;
 function gameCounted() {
   gamesN++;
@@ -5668,7 +5668,8 @@ function gameCounted() {
 }
 // after the 4th game (any games), once: Google Play's own rating card, over the result (in the app only). Google decides
 // whether it shows (it limits how often), and asking anything first is not allowed. Never on an ad's game (it was the 3rd,
-// and took the place of the first ad, often with no card shown either)
+// and took the place of the first ad, often with no card shown either; with the ad on the 4th since 2026-12-26, the card
+// comes after the 5th)
 const REVIEW_KEY = 'forest-review', REVIEW_AT = 4;
 function reviewAsk() {
   const nat = NATIVE();
