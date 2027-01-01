@@ -1010,17 +1010,24 @@ html[lang="en"] .mg-row b { --nm: clamp(10px, min(9.5cqh, calc(var(--tw, 100cqw)
 .it-btn.on { box-shadow: 0 0 0 3px #7fd0ff, 0 3px 0 var(--ol); }
 .it-btn.aim { background: #fff36b; animation: it-aim 0.6s ease-in-out infinite alternate; }
 .it-btn.used { filter: grayscale(1); opacity: 0.4; box-shadow: none; cursor: default; }
+.it-n { position: absolute; right: -6px; top: -6px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 11px; background: #ff7a2f; border: 2px solid var(--ol); color: #fff; font: 14px/18px 'Jua', 'Do Hyeon', sans-serif; text-align: center; pointer-events: none; }   /* uses left (ITEM_USES) */
+.it-n[hidden] { display: none; }
 @keyframes it-aim { to { transform: scale(1.08); } }
 /* where each game's buttons sit: low on the screen, in reach of the thumb, clear of the game's own buttons and its play */
-.dock-acorn { left: 12px; flex-direction: row; gap: 8px; }   /* a row at the top left, left of the hearts (placed: dockTopPlace) */
+.dock-acorn { right: 12px; }   /* a column at the right, over the squirrel's head (placed: dockTopPlace) */
 .dock-stairs, .dock-beaver, .dock-hedgehog, .dock-caterpillar, .dock-dandelion { right: 12px; bottom: calc(var(--sa-b) + 16px); }
 .dock-merge { left: 50%; transform: translateX(-50%); bottom: calc(var(--sa-b) + 10px); flex-direction: row; gap: 22px; }   /* a row under the box (room kept: fmGeo) */
-.dock-owlpost { left: 12px; }
-.dock-frog { right: 12px; }   /* top right, under the top bar (placed: dockTopPlace) */   /* top left, under the clock bar, beside the owl (placed: dockTopPlace) */
+.dock-owlpost { right: 12px; }   /* right of the column, over the friends (placed: dockTopPlace) */
+.dock-frog { right: 2px; gap: 8px; }   /* on the right bank over its buttons, smaller: the stream's right lane stays seen (placed: dockTopPlace) */
+.dock-frog .it-btn { width: 46px; height: 46px; }
+.dock-frog { transition: opacity 0.15s; }
+.dock-frog.fade { opacity: 0.35; }   /* the frog down by them on the right lane: seen through them (fgDockFade) */
+.dock-frog .it-btn img { width: 34px; height: 34px; }
+.dock-frog .it-ring { left: -3.4px; top: -3.4px; width: 52.8px; height: 52.8px; }
 .dock-pebble { left: 12px; bottom: calc(var(--sa-b) + 14px); flex-direction: row; }
 .dock-mushroom { left: 12px; bottom: calc(var(--sa-b) + 14px); }   /* a column left of the undo button */
 .dock-cups { left: 50%; transform: translateX(-50%); bottom: calc(var(--sa-b) + 22px); flex-direction: row; }
-.dock-chameleon { left: 12px; flex-direction: row; }   /* top left, in the round and clock row (made taller: cmTop; placed: dockTopPlace) */
+.dock-chameleon { left: 50%; transform: translateX(-50%); flex-direction: row; }   /* under the leaves (room kept: cmBot; placed: dockTopPlace) */
 .dock-block { left: 50%; transform: translateX(-50%); flex-direction: row; align-items: center; gap: 22px; }   /* top: the row under the board (script) */
 .dock-block.call .it-btn.ready { animation: it-aim 0.5s ease-in-out infinite alternate; box-shadow: 0 0 0 4px #ffd23a, 0 3px 0 var(--ol); }
 .it-give { height: 40px; padding: 0 16px; border: 3px solid var(--ol); border-radius: 20px; background: #fff6dc; box-shadow: 0 3px 0 var(--ol);
@@ -1154,6 +1161,12 @@ html[lang="en"] #shop .sk-name { padding-top: 0.14em; font-size: calc(var(--k) *
 .ic-btn img.gold-ic { width: 30px; height: 30px; flex: none; display: block; }
 /* a game's end: the continue card, the stand-in ad, the result */
 #cont, #result { z-index: 34; }
+/* (2026-12-31) the six games that had only the plain forest: the dandelion flight's scene pictures put together once as a still
+   picture (forest-src/scene/make_bg.py; the acorn game's autumn, without its ground: the game draws that at its own ground line) */
+#stairs, #merge, #mushroom, #owlpost, #chameleon { background: linear-gradient(rgba(12, 40, 18, 0.30), rgba(12, 40, 18, 0.16) 55%, rgba(12, 40, 18, 0.06)), url(bg-forest-day.webp) center bottom / cover no-repeat, #8fc9e8; }
+#mini { background: linear-gradient(rgba(12, 40, 18, 0.30), rgba(12, 40, 18, 0.16) 55%, rgba(12, 40, 18, 0.06)), url(bg-forest-autumn-bare.webp) center bottom / cover no-repeat, #a9cfe0; }
+#rvcount { position: fixed; left: 0; z-index: 33; pointer-events: none; }   /* over a game (32), under its continue card (34) */
+#rvcount[hidden] { display: none; }
 #rkup { z-index: 36; }   /* over the result; under the ranking card */
 /* up a board: its lines round mine, mine climbing over them (rkUpShow) */
 .rkup-win { position: relative; overflow: hidden; margin: 0 -6px; }
@@ -1187,6 +1200,15 @@ html[lang="en"] #shop .sk-name { padding-top: 0.14em; font-size: calc(var(--k) *
 .tut-l2 { margin: 6px 0 0; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 15px; line-height: 1.3; color: var(--bark); word-break: keep-all; text-wrap: balance; }
 .tut-go { margin: 12px 0 0; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 13px; color: #fff; display: inline-block; padding: 5px 12px; border-radius: 12px; background: var(--leaf); border: 2px solid var(--ol); animation: tutBlink 1.4s ease-in-out infinite; }
 @keyframes tutBlink { 50% { opacity: 0.55; } }
+/* the note to tap fast (tapCall): the tutorial's hand pressing over a line, in the game's screen under its menu */
+.tapcall { position: absolute; left: 0; right: 0; top: 36%; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; animation: tcIn 2.2s ease-out both; }
+.tapcall.low { top: auto; bottom: calc(132px + var(--sa-b)); }
+.tapcall[hidden] { display: none; }
+.tc-hand { width: 54px; height: 63px; filter: drop-shadow(0 4px 0 rgba(20, 10, 0, 0.35)); animation: tcTap 0.3s ease-in-out infinite alternate; }
+.tc-hand svg { width: 100%; height: 100%; display: block; }
+.tc-line { margin: 0; font-family: var(--num); font-size: clamp(18px, 5.4vw, 27px); letter-spacing: 0.03em; color: #fff; -webkit-text-stroke: 7px var(--ol); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ol); white-space: nowrap; }
+@keyframes tcIn { 0% { opacity: 0; transform: scale(0.6); } 9% { opacity: 1; transform: scale(1.08); } 15% { transform: scale(1); } 84% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tcTap { 0% { transform: translateY(0) scale(1); } 100% { transform: translateY(-6px) scale(0.92); } }
 .tut-hand { position: absolute; left: 0; top: 0; width: 54px; height: 63px; pointer-events: none; transform-origin: 19.6px 3.4px; filter: drop-shadow(0 4px 0 rgba(20, 10, 0, 0.35)); will-change: transform; }
 .tut-hand svg { width: 100%; height: 100%; display: block; }
 .tut-ring { position: absolute; left: 0; top: 0; width: 60px; height: 60px; margin: -34px 0 0 -34px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 0 0 3px rgba(43, 26, 14, 0.5); pointer-events: none; opacity: 0; }
@@ -1356,6 +1378,46 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
 /* small plates: how to start, a new best, the titles' number, share, worn, the head's title */
 .tut-go { padding-top: calc(5px + 0.15em); padding-bottom: calc(5px - 0.15em); }
 #res-new { padding-top: calc(4px + 0.11em); padding-bottom: calc(4px - 0.11em); }
+/* (2027-01-01) the result card's two round buttons either side of its picture: a challenge to a friend, the result shared.
+   Placed by resSides (the picture's middle, halfway between it and the card's edge); out of the card's flow */
+.res-side { position: absolute; left: var(--rs-x, 20%); top: var(--rs-y, 160px); z-index: 1; width: 72px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translate(-50%, -50%); -webkit-tap-highlight-color: transparent; }
+.res-side.rs-share { left: calc(100% - var(--rs-x, 20%)); }
+.res-side[hidden] { display: none; }
+.res-side .rs-ic { width: 54px; height: 54px; box-sizing: border-box; border: 3px solid var(--ol); border-radius: 50%; box-shadow: 0 4px 0 var(--ol); display: grid; place-items: center; }
+.res-side .rs-ic svg { width: 34px; height: 34px; display: block; }
+.rs-chal .rs-ic { background: linear-gradient(#ffc27a, #ff8a3d); }
+.rs-share .rs-ic { background: linear-gradient(#9fe2ff, #4aa9ef); }
+.res-side span { font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 14px; line-height: 1.1; color: var(--ol); white-space: nowrap; }
+.res-side:active .rs-ic { transform: translateY(2px); box-shadow: 0 2px 0 var(--ol); }
+.res-side[disabled] { opacity: 0.55; pointer-events: none; }
+@media (max-height: 700px) { .res-side .rs-ic { width: 46px; height: 46px; } .res-side .rs-ic svg { width: 29px; height: 29px; } .res-side span { font-size: 13px; } }
+.res-chal { margin: 0; align-self: center; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 15px; line-height: 1.25; color: var(--bark); word-break: keep-all; text-wrap: balance; }
+.res-chal[hidden] { display: none; }
+.res-chal.win { color: #e0342a; }
+/* the challenge cards: to send (over the result), one come (over the lobby), the answers to mine (over the lobby) */
+#chalpick, #chalin, #chalres, #sharepick { z-index: 35; }
+.shp-card { width: min(100%, 320px); }
+.btn.shp-kakao { background: linear-gradient(#fff066, #fddc00); }
+.chal-sub { margin: 0; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 17px; line-height: 1.3; color: var(--ol); word-break: keep-all; text-wrap: balance; }
+.chal-prize { margin: 0; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 14px; line-height: 1.3; color: var(--bark); word-break: keep-all; text-wrap: balance; }
+.chp-card .fr-list { min-height: 120px; }
+.chi-card, .chr-card { width: min(100%, 350px); }
+.chi-who { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#chi-av { flex: none; display: flex; }   /* (the picture is a span: sized only in a flex box, as in the friends' rows) */
+.chi-from { margin: 0; min-width: 0; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 18px; line-height: 1.25; color: var(--ol); word-break: keep-all; }
+.chi-game { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.chi-pic { flex: none; width: 46px; height: 46px; display: grid; place-items: center; }
+.chi-pic > * { width: 100% !important; height: 100% !important; object-fit: contain; }
+.chi-game b { font-family: var(--num); font-weight: 400; font-size: 23px; line-height: 1.15; color: var(--ol); }
+.chi-ask { margin: 0; text-align: center; font-family: var(--num); font-size: 20px; line-height: 1.2; color: var(--ol); }
+.chr-list { display: flex; flex-direction: column; gap: 7px; max-height: min(46vh, 360px); overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 6px; margin: 0 -2px; }
+.chr-sc { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-family: var(--num); font-size: 16px; line-height: 1.1; color: var(--ol); font-variant-numeric: tabular-nums; }
+.chr-sc small { font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 12px; color: var(--bark); }
+.chr-tag { flex: none; min-width: 44px; box-sizing: border-box; text-align: center; padding: 4px 6px 3px; border: 2.5px solid var(--ol); border-radius: 10px; background: #9a9a9a;
+  font-family: var(--num); font-size: 14px; line-height: 1.1; color: #fff; -webkit-text-stroke: 4px var(--ol); paint-order: stroke fill; }
+.chr-tag.win { background: #ff4d6d; }
+.chr-tag.tie { background: #e3a82b; }
 .ttl-no b { box-sizing: border-box; padding-top: 3.2px; }
 .ttl-pct { line-height: 22px; }
 .ttl-worn { padding-top: 3px; }
@@ -1978,9 +2040,12 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
   <div class="card">
     <div class="ribbon"><h2 id="res-name"></h2></div>
     <div class="rk-pic" id="res-pic" aria-hidden="true"></div>
+    <button class="res-side rs-chal" id="btn-res-chal" type="button" hidden><i class="rs-ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 9h26a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3Z" fill="#fff7e0" stroke="#2b1a0e" stroke-width="3" stroke-linejoin="round"/><path d="M5.5 11.5 20 22l14.5-10.5" fill="none" stroke="#2b1a0e" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="22.5" r="6.2" fill="#ff4d4d" stroke="#2b1a0e" stroke-width="2.6"/><path d="m20 18.6 1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3Z" fill="#ffe14d"/></svg></i><span data-t="chalBtn">도전장</span></button>
+    <button class="res-side rs-share" id="btn-res-share" type="button"><i class="rs-ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M27.5 11.5 12.5 20l15 8.5" fill="none" stroke="#2b1a0e" stroke-width="3.4" stroke-linecap="round"/><circle cx="28" cy="11" r="6" fill="#fff" stroke="#2b1a0e" stroke-width="3"/><circle cx="12" cy="20" r="6" fill="#fff" stroke="#2b1a0e" stroke-width="3"/><circle cx="28" cy="29" r="6" fill="#fff" stroke="#2b1a0e" stroke-width="3"/></svg></i><span data-t="shareBtn">공유</span></button>
     <div class="bigscore"><span class="label" data-t="score">점수</span><span id="res-score" class="num">0</span><p class="res-split" id="res-split" hidden><span class="rs-base"><span data-t="resBase">기본</span><b id="res-base">0</b></span><span class="rs-adds"><span class="rs-add" data-k="hero" hidden><i>+</i><span data-t="bnHero">강화</span><b>0</b></span><span class="rs-add" data-k="ttl" hidden><i>+</i><span data-t="bnTtl">칭호</span><b>0</b></span><span class="rs-add" data-k="skin" hidden><i>+</i><span data-t="bnSkin">스킨</span><b>0</b></span></span></p></div>
     <p class="hero-plus" id="res-hero" hidden></p>
     <p id="res-new" class="gap hot" hidden data-t="newBest">새 최고 기록!</p>
+    <p id="res-chal" class="res-chal" hidden></p>
     <div class="rk-recs">
       <div class="rk-rec me"><span class="lab" data-t="rkMine">내 최고</span><b class="nm"></b><span class="sc num" id="res-best">0</span></div>
       <div class="res-ranks">
@@ -2001,6 +2066,46 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <div class="rkup-win" id="rkup-win"></div>
     <p class="rkup-move" id="rkup-move"></p>
     <button class="btn primary" id="btn-rkup-ok" type="button" data-t="ok">확인</button>
+  </div>
+</section>
+
+<section id="chalpick" class="overlay" hidden aria-label="도전장 보내기" data-ta="chalTitle">
+  <div class="card fr-card chp-card">
+    <div class="ribbon"><h2 data-t="chalTitle">도전장 보내기</h2></div>
+    <p class="chal-sub" id="chp-sub"></p>
+    <p class="chal-prize" data-t="chalPrize">받은 친구는 참가만 해도 100코인, 이긴 사람은 100코인 더!</p>
+    <div class="fr-list" id="chp-list"></div>
+    <button class="btn plain" id="btn-chp-close" type="button" data-t="close">닫기</button>
+  </div>
+</section>
+
+<section id="sharepick" class="overlay" hidden aria-label="공유" data-ta="shareBtn">
+  <div class="card shp-card">
+    <div class="ribbon"><h2 data-t="shareBtn">공유</h2></div>
+    <button class="btn shp-kakao" id="btn-shp-kakao" type="button" data-t="shareKakao">카카오톡</button>
+    <button class="btn plain" id="btn-shp-other" type="button" data-t="shareOther">다른 앱</button>
+    <button class="btn plain" id="btn-shp-close" type="button" data-t="close">닫기</button>
+  </div>
+</section>
+
+<section id="chalin" class="overlay" hidden aria-label="도전장" data-ta="chalInT">
+  <div class="card chi-card">
+    <div class="ribbon"><h2 data-t="chalInT">도전장</h2></div>
+    <div class="chi-who"><span id="chi-av"></span><p class="chi-from" id="chi-from"></p></div>
+    <div class="chi-game"><span class="chi-pic" id="chi-pic" aria-hidden="true"></span><b id="chi-name"></b></div>
+    <div class="bigscore chi-score"><span class="label" data-t="chalBeat">넘어야 할 점수</span><span id="chi-score" class="num">0</span></div>
+    <p class="chi-ask" data-t="chalAsk">대결을 받으시겠어요?</p>
+    <p class="chal-prize" data-t="chalPrizeIn">참가하면 100코인, 이기면 100코인 더!</p>
+    <button class="btn primary" id="btn-chi-go" type="button" data-t="chalGo">대결하기</button>
+    <div class="btn-row"><button class="btn plain" id="btn-chi-later" type="button" data-t="chalLater">나중에</button><button class="btn plain" id="btn-chi-no" type="button" data-t="chalNo">거절</button></div>
+  </div>
+</section>
+
+<section id="chalres" class="overlay" hidden aria-label="도전 결과" data-ta="chalRes">
+  <div class="card chr-card">
+    <div class="ribbon"><h2 data-t="chalRes">도전 결과</h2></div>
+    <div class="chr-list" id="chr-list"></div>
+    <button class="btn primary" id="btn-chr-ok" type="button" data-t="ok">확인</button>
   </div>
 </section>
 
@@ -2092,7 +2197,7 @@ const STR = {
     skd_dragon: '모든 게임을 아기 용으로 플레이해요', skd_prince: '모든 게임을 눈꽃 왕자로 플레이해요', owned: '보유 중', shopDone: '구매했어요', shopPending: '결제가 확인되면 들어와요', shopFail: '구매하지 못했어요', adNone: '지금은 광고를 볼 수 없어요', adSkipped: '광고를 끝까지 보면 이어할 수 있어요', contAd: '광고 보고 이어하기', contItem: '황금 도토리 쓰기', contNo: '그만하기', ad: '광고', result: '결과', newBest: '새 최고 기록!', again: '다시 하기',
     lobby: '로비', start: '게임 시작',
     splash: '시작 화면', touch: '화면을 터치하세요',
-    login: '로그인', google: 'Google 계정으로 시작', retry: '다시 시도', loginWait: '연결 중…',
+    login: '로그인', google: 'Google 계정으로 시작', retry: '다시 시도', loginWait: '연결 중…', tapCallAny: '아무 곳이나 연타하세요!', tapCallBtn: '아무 버튼이나 연타하세요!',
     loginErr: '연결할 수 없어요. 인터넷 연결을 확인해 주세요.', offStart: '인터넷 없이 시작했어요. 연결되면 저장돼요', loginBlocked: '로그인 창이 막혔어요. 다시 눌러 주세요.',
     nickTitle: '닉네임', nickAsk: '랭킹에 보일 이름을 정해 주세요', nickRule: '2~10자 · 한글, 영문, 숫자', nickTaken: '이미 사용 중인 닉네임이에요',
     nickBad: '2~10자, 한글·영문·숫자만 쓸 수 있어요', ok: '확인',
@@ -2115,6 +2220,18 @@ const STR = {
     frDrop: '친구 끊기', frDropAsk: '한 번 더 누르면 끊어요', frDropped: n => `${n}님과 친구를 끊었어요`,
     mailHearts: '친구가 보낸 하트', mailHeartsN: (a, n) => (n > 1 ? `${a} 외 ${n - 1}명` : a), mailAsk: '친구 신청', rkFr: '친구', heartGiftFull: n => `친구 하트는 ${n}개까지 쌓여요. 하트를 쓰고 다시 받아 주세요`,
     webOnlyText: '미니게임 포레스트는 안드로이드 앱으로 즐길 수 있어요.', webOnlyGo: 'Google Play에서 받기',
+    chalBtn: '도전장', shareBtn: '공유', chalTitle: '도전장 보내기', chalSub: (g, s) => `${g} ${s}점으로 친구에게 도전해요`,
+    chalPrize: '받은 친구는 참가만 해도 100코인, 이긴 사람은 100코인 더!', chalLeft: n => `오늘 ${n}번 더 보낼 수 있어요`, chalNoneLeft: '오늘은 다 보냈어요',
+    chalSend: '보내기', chalSentBtn: '다 보냄', chalSent: n => `${n}님에게 도전장을 보냈어요`, chalNoFr: '아직 친구가 없어요. 프로필의 친구에서 친구를 추가해 보세요',
+    chalFull: '오늘은 이 친구에게 다 보냈어요', chalFail: '도전장을 못 보냈어요. 잠시 뒤에 다시 해 주세요',
+    chalInT: '도전장', chalFrom: n => `${n}님의 도전장이 도착했어요!`, chalBeat: '넘어야 할 점수', chalAsk: '대결을 받으시겠어요?', chalPrizeIn: '참가하면 100코인, 이기면 100코인 더!',
+    chalGo: '대결하기', chalLater: '나중에', chalNo: '거절', chalOn: '도전 결과를 보내는 중…',
+    chalWin: (n, c) => `도전 성공! ${n}님을 이겼어요 · +${c}코인`, chalLose: (n, c) => `${n}님의 점수를 못 넘었어요 · 참가 보상 +${c}코인`,
+    chalOff: '연결이 안 돼 결과를 못 보냈어요. 도전장은 그대로 남아 있어요',
+    chalRes: '도전 결과', chalResWin: '승리', chalResLose: '패배', chalResTie: '무승부', chalVs: s => `상대 ${s}`,
+    shareMsg: (g, s) => `미니게임 포레스트 ${g}에서 ${s}점! 나를 이길 수 있을까?`, shareCan: '나를 이길 수 있을까?', shareScore: '점수',
+    shareKakao: '카카오톡', shareOther: '다른 앱', kakaoTitle: (g, s) => `${g} ${s}점!`, kakaoDesc: '나를 이길 수 있을까? 미니게임 포레스트', kakaoBtn: '나도 도전하기',
+    attNote: '오늘 출석 보상을 아직 안 받았어요. 들어와서 받아 가세요!', attNoteCh: '출석 알림',
      rank: '순위표', myName: '내 닉네임', rankEmpty: '아직 기록이 없어요',
     merge: '과일 합치기', mergeShort: '과일', pebble: '조약돌 깨기', pebbleShort: '조약돌', mushroom: '버섯 정리', mushroomShort: '버섯', owlpost: '부엉이 우체국', owlpostShort: '우체국', chameleon: '카멜레온 찾기', chameleonShort: '카멜레온', beaver: '비버 다리 놓기', beaverShort: '비버', hedgehog: '가시 꽂기', hedgehogShort: '가시', caterpillar: '애벌레 잎 먹기', caterpillarShort: '애벌레', cups: '도토리 컵 찾기', cupsShort: '컵 찾기', dandelion: '민들레 비행', dandelionShort: '민들레', frog: '개구리 징검다리', frogShort: '징검다리', fgLane1: '첫째 줄 돌로', fgLane2: '둘째 줄 돌로', fgLane3: '셋째 줄 돌로', fgLane4: '넷째 줄 돌로', ddMeters: n => `${n}m`, fgStones: n => `돌 ${n}개`, opLose: n => `-${n}초`, msUndo: '되돌리기', msLevel: n => `${n}판`, msBonus: n => `+${n}초`, stairs: '토끼 계단', stairsShort: '계단', stTurn: '방향 바꾸기', acorn: '도토리 받기', acornShort: '도토리', blockGame: '블록 포레스트', rkTop: '1위', rkAllTop: '전체 1위', rkWeekTop: '주간 1위', rkMine: '내 최고', rkPlace: n => `${n}위`, rkUp: '순위 상승!', rkUpFrom: (a, b) => `${a}위 → ${b}위`, rkUpIn: n => `${n}위로 진입!`, mail: '우편함', mailRank: '주간 랭킹', mailInv: '친구 초대 보상', mailInvN: n => `친구 ${n}명이 왔어요`, rkAll: '전체', rkWeek: '주간', rkNone: '아직 없어요', rkTopOf: (nm, sc) => `1위 ${nm} ${sc}`, rkMineOf: sc => `내 최고 ${sc}`, minis: '미니게임', toList: '목록으로', forfeit: '게임 포기', mgBest: n => `최고 ${n}`, go: '시작!', comboN: n => `콤보 ${n}`,
     sound: '소리·진동', soundAria: '소리와 진동', music: '배경음', sfx: '효과음', vib: '진동', on: '켜짐', off: '꺼짐', language: '언어', close: '닫기',
@@ -2168,7 +2285,7 @@ const STR = {
     skd_dragon: 'Play every game as the Baby Dragon', skd_prince: 'Play every game as the Snowflake Prince', owned: 'Owned', shopDone: 'Purchased', shopPending: 'It arrives once the payment clears', shopFail: 'Purchase failed', adNone: 'No ad right now', adSkipped: 'Watch the whole ad to continue', contAd: 'Watch an ad', contItem: 'Golden acorn', contNo: 'No thanks', ad: 'Ad', result: 'Result', newBest: 'New Best!', again: 'Play Again',
     lobby: 'Lobby', start: 'Play',
     splash: 'Title screen', touch: 'Touch to Start',
-    login: 'Sign in', google: 'Continue with Google', retry: 'Try again', loginWait: 'Connecting…',
+    login: 'Sign in', google: 'Continue with Google', retry: 'Try again', loginWait: 'Connecting…', tapCallAny: 'Tap anywhere, fast!', tapCallBtn: 'Tap any button, fast!',
     loginErr: "Can't connect. Check your internet connection.", offStart: 'Playing offline. Saved once you are back online', loginBlocked: 'The sign-in window was blocked. Tap again.',
     nickTitle: 'Nickname', nickAsk: 'Pick the name others see in the rankings', nickRule: '2-10 letters or numbers', nickTaken: 'That nickname is taken',
     nickBad: 'Use 2-10 letters or numbers', ok: 'OK',
@@ -2191,6 +2308,18 @@ const STR = {
     frDrop: 'Unfriend', frDropAsk: 'Tap again to unfriend', frDropped: n => `You unfriended ${n}`,
     mailHearts: 'Hearts from friends', mailHeartsN: (a, n) => (n > 1 ? `${a} and ${n - 1} more` : a), mailAsk: 'Friend request', rkFr: 'Friends', heartGiftFull: n => `Friends' hearts stack up to ${n}. Use some, then take the rest`,
     webOnlyText: 'Mini Game Forest is played in the Android app.', webOnlyGo: 'Get it on Google Play',
+    chalBtn: 'Challenge', shareBtn: 'Share', chalTitle: 'Challenge a Friend', chalSub: (g, s) => `Challenge a friend to beat ${s} in ${g}`,
+    chalPrize: 'Your friend gets 100 coins for playing, and the winner 100 more!', chalLeft: n => `${n} more today`, chalNoneLeft: 'All sent today',
+    chalSend: 'Send', chalSentBtn: 'All sent', chalSent: n => `Challenge sent to ${n}`, chalNoFr: 'No friends yet. Add some from Friends in your profile',
+    chalFull: "You've sent this friend all of today's challenges", chalFail: "Couldn't send the challenge. Try again in a moment",
+    chalInT: 'Challenge', chalFrom: n => `${n} has challenged you!`, chalBeat: 'Score to beat', chalAsk: 'Will you take it on?', chalPrizeIn: '100 coins for playing, 100 more if you win!',
+    chalGo: 'Play', chalLater: 'Later', chalNo: 'Decline', chalOn: 'Sending your result…',
+    chalWin: (n, c) => `You beat ${n}! +${c} coins`, chalLose: (n, c) => `${n} stays ahead · +${c} coins for playing`,
+    chalOff: "No connection: your result wasn't sent. The challenge is still there",
+    chalRes: 'Challenge Results', chalResWin: 'Won', chalResLose: 'Lost', chalResTie: 'Draw', chalVs: s => `Them ${s}`,
+    shareMsg: (g, s) => `I scored ${s} in ${g} on Mini Game Forest! Can you beat me?`, shareCan: 'Can you beat me?', shareScore: 'Score',
+    shareKakao: 'KakaoTalk', shareOther: 'Other apps', kakaoTitle: (g, s) => `${s} in ${g}!`, kakaoDesc: 'Can you beat me? Mini Game Forest', kakaoBtn: 'Play Now',
+    attNote: "You haven't claimed today's check-in reward yet. Come and get it!", attNoteCh: 'Check-in reminders',
      rank: 'Ranking', myName: 'My nickname', rankEmpty: 'No records yet',
     merge: 'Fruit Merge', mergeShort: 'Fruit', pebble: 'Pebble Break', pebbleShort: 'Pebbles', mushroom: 'Mushroom Sort', mushroomShort: 'Sort', owlpost: 'Owl Post', owlpostShort: 'Post', chameleon: 'Chameleon', chameleonShort: 'Hunt', beaver: 'Beaver Bridge', beaverShort: 'Bridge', hedgehog: 'Quill Toss', hedgehogShort: 'Quills', caterpillar: 'Leaf Munch', caterpillarShort: 'Munch', cups: 'Acorn Cups', cupsShort: 'Cups', dandelion: 'Dandelion Flight', dandelionShort: 'Dandelion', frog: 'Frog Hop', frogShort: 'Stones', fgLane1: 'To the stone in lane 1', fgLane2: 'To the stone in lane 2', fgLane3: 'To the stone in lane 3', fgLane4: 'To the stone in lane 4', ddMeters: n => `${n}m`, fgStones: n => `${n} stones`, opLose: n => `-${n}s`, msUndo: 'Undo', msLevel: n => `Round ${n}`, msBonus: n => `+${n}s`, stairs: 'Bunny Stairs', stairsShort: 'Stairs', stTurn: 'Turn', acorn: 'Acorn Catch', acornShort: 'Acorns', blockGame: 'Block Forest', rkTop: '1st', rkAllTop: 'Overall 1st', rkWeekTop: 'Weekly 1st', rkMine: 'My best', rkPlace: n => `#${n}`, rkUp: 'Up the board!', rkUpFrom: (a, b) => `#${a} → #${b}`, rkUpIn: n => `In at #${n}!`, mail: 'Mailbox', mailRank: 'Weekly ranking', mailInv: 'Invite reward', mailInvN: n => `${n} friend${n > 1 ? 's' : ''} joined`, rkAll: 'Overall', rkWeek: 'Weekly', rkNone: 'None yet', rkTopOf: (nm, sc) => `1st ${nm} ${sc}`, rkMineOf: sc => `My best ${sc}`, minis: 'Mini Games', toList: 'Game list', forfeit: 'Give up', mgBest: n => `Best ${n}`, go: 'GO!', comboN: n => `COMBO ${n}`,
     sound: 'Sound & Vibration', soundAria: 'Sound and vibration', music: 'Music', sfx: 'Sounds', vib: 'Vibrate', on: 'On', off: 'Off', language: 'Language', close: 'Close',
@@ -3016,16 +3145,35 @@ function blockStuckUI() {
   if (G.stuck && !gv) { gv = document.createElement('button'); gv.type = 'button'; gv.className = 'it-give'; gv.textContent = itemT().giveUp; d.append(gv); }
   else if (!G.stuck && gv) gv.remove();
 }
-// the item buttons at the top left of the acorn game, the owl post and the chameleon game: under the bar, on the
-// canvas (the acorn's by the hearts, the owl post's under its clock bar, the chameleon's in its round and clock row)
-const DOCK_TOP = { frog: () => [fgcv, 8], acorn: () => [mcv, 8], owlpost: () => [opcv, opGeo().top + 4], chameleon: () => [cmcv, (cmTop() - 54) / 2] };
+// the item buttons of the acorn game, the owl post, the frog and the chameleon game, placed on their canvas. Until
+// 2027-01-01 at the top, under the bar ("아이템 버튼이 너무 위에 있어서 급박한 게임 도중에 쓰기가 너무 불편해" -> 1안): now where the
+// thumb is - the acorn's at the right, just over the squirrel's head (it walks under them); the owl post's right of the
+// column, over the friends; the frog's (smaller) on the right bank over its buttons (both a way up from them: "너무 낮아,
+// 버튼이랑 겹칠 것 같은데 좀 더 올려서"); the chameleon's under the
+// leaves (room kept: cmBot). Each gets the buttons' height (h) and gives their top on its canvas
+const DOCK_AT = {
+  acorn: h => [mcv, miniGeo().top - 24 - h],
+  owlpost: h => { const g = opGeo(); return [opcv, g.badgeY - g.br - 50 - h]; },
+  frog: h => [fgcv, FG.H - 110 - h],
+  chameleon: h => { const g = cmGeo(); return [cmcv, (g.y + g.bh + g.H - h) / 2]; },
+};
 function dockTopPlace() {
   const d = $('#itemdock');
   if (!d || d.hidden) return;
-  const g = Object.keys(DOCK_TOP).find(n => d.classList.contains('dock-' + n));
+  const g = Object.keys(DOCK_AT).find(n => d.classList.contains('dock-' + n));
   if (!g) return;
-  const [cv, y] = DOCK_TOP[g](), sc = d.parentElement.getBoundingClientRect();
+  const [cv, y] = DOCK_AT[g](d.offsetHeight), sc = d.parentElement.getBoundingClientRect();
   d.style.top = Math.round(cv.getBoundingClientRect().top - sc.top + y) + 'px';
+  d._y = y;   // (its top on the canvas: fgDockFade)
+}
+// the frog's buttons, low on the right bank, are by the right lane's stones: the frog down there on that lane -> they fade
+// (still working) so the frog and its stone are seen through them
+function fgDockFade() {
+  const d = $('#itemdock');
+  if (!d || d.hidden || !d.classList.contains('dock-frog') || d._y == null) return;
+  const g = fgGeo(), h = FG.hop, row = FG.rows[h ? (h.p < 0.5 ? h.from : h.to) : FG.at];
+  const near = !!row && row.lane === FG_LANES - 1 && fgFrogY(g) + 40 * g.s > d._y;
+  if (d.classList.contains('fade') !== near) d.classList.toggle('fade', near);
 }
 // the item buttons' row, between the board and the tray (its place set by layout)
 const ITEM_ROW = 60;
@@ -3355,7 +3503,7 @@ SND.track = 'main'; SND.lvl = 0; SND.bufs = {}; SND.loads = {}; SND.posOf = {};
 const musVar = () => MUSIC[SND.track][SND.lvl];
 const musLoop = v => ({ start: v.loop[0] / 44100, end: v.loop[1] / 44100 });
 // which tune: the game being played
-function musicFor() { return G.state === 'play' ? 'main' : MG.st === 'play' ? 'acorn' : ST.st === 'play' ? 'stairs' : FM.st === 'play' ? 'merge' : PB.st === 'play' ? 'pebble' : MS.st === 'play' ? 'mushroom' : OP.st === 'play' ? 'owlpost' : CM.st === 'play' ? 'chameleon' : BV.st === 'play' ? 'beaver' : HH.st === 'play' ? 'hedgehog' : CP.st === 'play' ? 'caterpillar' : CU.st === 'play' ? 'cups' : DD.st === 'play' ? 'dandelion' : FG.st === 'play' ? 'frog' : null; }
+function musicFor() { return G.state === 'play' ? 'main' : rvOn(MG.st) ? 'acorn' : ST.st === 'play' ? 'stairs' : FM.st === 'play' ? 'merge' : PB.st === 'play' ? 'pebble' : rvOn(MS.st) ? 'mushroom' : rvOn(OP.st) ? 'owlpost' : rvOn(CM.st) ? 'chameleon' : BV.st === 'play' ? 'beaver' : HH.st === 'play' ? 'hedgehog' : rvOn(CP.st) ? 'caterpillar' : rvOn(CU.st) ? 'cups' : DD.st === 'play' ? 'dandelion' : FG.st === 'play' ? 'frog' : null; }
 function loadTune(url) {
   if (SND.bufs[url] || SND.loads[url] || !SND.ctx) return;
   SND.loads[url] = fetch(url)
@@ -3730,11 +3878,25 @@ function hideScreen(id) {
   el.classList.add('out');
   el._t = setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 340);
 }
-function openSplash() {
+// wait: 'touch the screen' held back until this phone's sign-in is known (splashTouch)
+function openSplash(wait = false) {
   const el = $('#splash');
   clearTimeout(el._t);
   el.hidden = false; el.classList.remove('out');
   covered = true;
+  splashTouch(!wait);
+}
+/* (2027-01-01 "구글 로그인이 연동돼 있어도 계정 연결 중 화면이 잠시 나타났다가 진입한다, 다 연동돼 있으면 바로 진입, 연결 중이면 다 된
+   다음 화면을 터치하세요가 뜨게") 'Touch the screen' comes up once the sign-in kept on this phone is known - signed in with its
+   profile read, not signed in, or no connection - so a signed-in touch goes straight in, with no 'connecting' card between.
+   A touch before that does nothing ("문구가 뜨기 전에 터치를 뭐하러 기억함"). A connection that hangs: the line comes up after
+   SPLASH_WAIT anyway (a touch then waits on the 'connecting' card, as before) */
+const SPLASH_WAIT = 8000;
+let splashKnown = true;
+function splashGo() { if (ME) { openLobby(false, false); hideScreen('splash'); } else enter(); }   // signed in already: the first screen
+function splashTouch(on) {
+  splashKnown = on;
+  const t = $('#splash-touch'); if (t && !WEB_ONLY) t.hidden = !on;
 }
 const bestFor = n => { try { return Number(localStorage.getItem(`rise7-best-${n}`)) || 0; } catch (e) { return 0; } };
 function lobbyInfo() {
@@ -4004,8 +4166,7 @@ function miniGameOver() {
 // going on: hearts full again, the sky cleared
 function miniRevive() {
   Object.assign(MG, { st: 'play', hearts: 3, items: [], combo: 0, hurt: 0, flash: 0, next: 0.9, drag: null, key: 0, end: 0 });
-  miniHud();
-  MG.pops.push({ text: tr('go'), x: MG.W / 2, y: MG.H * 0.36, t: 0, look: GOLD_LOOK, size: Math.min(64, MG.W * 0.15), life: 0.9 });
+  miniHud();   // ('go' is the count's, rvCount)
 }
 END.acorn = { score: () => MG.score, on: () => MG.st === 'over', revive: miniRevive, again: () => { miniStart(); musicStart(true); }, list: () => closeMini(),
   pics: () => ['mini-squirrel.webp', 'mini-squirrel-hurt.webp'], best: ['acBest', 'stage'] };
@@ -4249,6 +4410,7 @@ function miniCatch(it, g) {
     MG.pops.push({ text: 'x' + miniMult(), x: MG.W / 2, y: MG.H * 0.3, t: 0, look: RAINBOW_LOOK, size: Math.min(70, MG.W * 0.17), life: 1.0 });
   }
 }
+let miniGroundIm = null;
 function miniDraw(now) {
   const c = mctx, W = MG.W, H = MG.H, g = miniGeo(), P = miniPics(), t = now / 1000;
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4256,7 +4418,15 @@ function miniDraw(now) {
   c.save();
   // the ground: two rows of grassy bumps (shaded like the forest behind) - one picture (shapePic), its top on a pixel
   c.lineJoin = 'round';
-  stillPic(c, ['acorn-ground', W, H, g.gy].join('|'), 0, g.gy - 8, W, H - g.gy + 8, d => {
+  if (!miniGroundIm) { miniGroundIm = new Image(); miniGroundIm.src = 'dd-autumn-ground.webp'; }
+  if (miniGroundIm.complete && miniGroundIm.naturalWidth) {
+    const s = W / 390, gh = 124 * s, gw = 390 * s;
+    stillPic(c, ['acorn-ground2', W, H, g.gy].join('|'), 0, g.gy - 22 * s, W, H - g.gy + 22 * s, d => {
+      const y0 = g.gy - 22 * s;
+      for (let x = 0; x < W; x += gw) d.drawImage(miniGroundIm, x, y0, gw, gh);
+      if (y0 + gh < H) { d.fillStyle = '#6b4424'; d.fillRect(0, y0 + gh - 1, W, H); }
+    });
+  } else stillPic(c, ['acorn-ground', W, H, g.gy].join('|'), 0, g.gy - 8, W, H - g.gy + 8, d => {
     d.beginPath(); d.moveTo(-10, H + 10); d.lineTo(-10, g.gy + 6);
     for (let x = -10; x <= W + 30; x += 34) d.quadraticCurveTo(x + 17, g.gy - 10, x + 34, g.gy + 6);
     d.lineTo(W + 30, H + 10); d.closePath(); d.fillStyle = '#4e9b3f'; d.fill(); d.lineWidth = 3; d.strokeStyle = MOL; d.stroke();
@@ -4312,7 +4482,7 @@ function miniDraw(now) {
   if (MG.flash > 0) { c.fillStyle = `rgba(255,60,60,${(MG.flash / 0.35) * 0.1})`; c.fillRect(0, 0, W, H); }
 }
 mcv.addEventListener('pointerdown', e => {
-  if (MG.st !== 'play') return;
+  if (!rvOn(MG.st)) return;   // (in the count too: the basket put where the thumb is before it goes on)
   MG.drag = { id: e.pointerId, x0: e.clientX, bx: MG.tx };
   try { mcv.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
   e.preventDefault();
@@ -4327,8 +4497,8 @@ for (const ev of ['pointerup', 'pointercancel']) mcv.addEventListener(ev, e => {
 addEventListener('keydown', e => { if (MG.st === 'play' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { MG.key = e.key === 'ArrowLeft' ? -1 : 1; e.preventDefault(); } });
 addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') MG.key = 0; });
 addEventListener('resize', () => { if (MG.st !== 'off') miniResize(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && MG.st === 'play') miniPause(); });
-function miniPause() { if (MG.st !== 'play') return; MG.st = 'pause'; MG.drag = null; MG.key = 0; musicStop(); $('#mini-menu').hidden = false; }
+document.addEventListener('visibilitychange', () => { if (document.hidden && (MG.st === 'play' || MG.st === 'count')) miniPause(); });
+function miniPause() { if (MG.st !== 'play' && MG.st !== 'count') return; MG.st = 'pause'; MG.drag = null; MG.key = 0; musicStop(); $('#mini-menu').hidden = false; }
 $('#mg-acorn').addEventListener('click', () => { sfx('pick'); openMini(); });
 $('#btn-home-set').addEventListener('click', () => { sfx('pick'); openSettings('lobby'); });
 /* ---------- the first screen: mini games (the list), shop, profile, settings ---------- */
@@ -4508,6 +4678,7 @@ function openBlockPick() {
   rkTops(['block16', 'block32']).then(tops => tops.forEach((t, i) => { const n = i ? 32 : 16; $(`#bf-${n}-top`).textContent = t === undefined ? '' : t ? tr('rkTopOf', t.name, t.score.toLocaleString()) : tr('rkTop') + ' ' + tr('rkNone'); }));
 }
 function startBlock(size) {
+  if (!chalGate('block' + size)) CH.cur = null;   // (a friend's challenge taken: this one answers it)
   if (!heartUse()) { heartNoneOpen(); return; }
   pstPlay('block');
   $('#bfpick').hidden = true;
@@ -4762,6 +4933,7 @@ function rkGate(game, go) {
   $('#rkintro').hidden = false; itemFit();
   fitEnd($('#rki-me'));
   rkIntroFill(game);
+  if (chalGate(game)) rkStart();   // (2027-01-01) a friend's challenge taken: no start card
 }
 async function rkIntroFill(game) {
   const n = ++rkN;
@@ -4804,23 +4976,24 @@ const FREE_COINS = false;
 const HEART_MAX = 5, HEART_MS = 10 * 60 * 1000;
 const coinsOK = n => FREE_COINS || WAL.coins >= n;
 const ITEMS_OF = { block: ['bomb', 'drill'], acorn: ['shield', 'magnet'], stairs: ['wing', 'boost'], merge: ['hammer', 'shake'], pebble: ['fire', 'rows'],
-  mushroom: ['basket', 'time'], owlpost: ['hourglass', 'boost'], chameleon: ['glass'], beaver: ['tape'], hedgehog: ['guard'], caterpillar: ['magnet', 'speed'], cups: ['xray'], dandelion: ['ddwing', 'ddboost'], frog: ['fgring', 'fgstar'] };
-const ITEM_WAIT = ['shield', 'wing', 'guard', 'ddwing', 'fgring'];   // on from the start, used up when their moment comes
+  mushroom: ['basket', 'time'], owlpost: ['hourglass', 'boost'], chameleon: ['glass'], beaver: ['tape', 'bvring'], hedgehog: ['guard'], caterpillar: ['magnet', 'speed'], cups: ['xray'], dandelion: ['ddwing', 'ddboost'], frog: ['fgring', 'fgstar'] };
+const ITEM_WAIT = ['shield', 'wing', 'guard', 'ddwing', 'fgring', 'bvring'];   // on from the start, used up when their moment comes
 const ITEM_FILE = Object.fromEntries(['bomb', 'drill', 'shield', 'magnet', 'wing', 'boost', 'hammer', 'shake', 'fire', 'rows', 'basket', 'time', 'hourglass', 'glass', 'tape', 'speed', 'xray', 'ddboost', 'ddwing', 'fgstar', 'fgring']
-  .map(k => [k, `item-${k}.webp`]));   // the pictures (the hedgehog's guard: the shield's)
-const itemPic = id => ITEM_FILE[id === 'guard' ? 'shield' : id];
+  .map(k => [k, `item-${k}.webp`]));   // the pictures (the hedgehog's guard: the shield's; the beaver's swim ring: the frog's)
+const ITEM_SAME = { guard: 'shield', bvring: 'fgring' };
+const itemPic = id => ITEM_FILE[ITEM_SAME[id] || id];
 const ITEM_TXT = {
   ko: {
     name: { bomb: '폭탄', drill: '드릴', shield: '방패', magnet: '자석', wing: '날개', boost: '부스터', hammer: '망치', shake: '흔들기', fire: '불 조약돌', rows: '3줄 지우기',
-      basket: '빈 바구니', time: '시간 +10초', hourglass: '모래시계', glass: '돋보기', tape: '줄자', guard: '보호막', speed: '스피드 업', xray: '투시경', ddboost: '부스터', ddwing: '날개', fgstar: '무적', fgring: '구명 튜브' },
+      basket: '빈 바구니', time: '시간 +10초', hourglass: '모래시계', glass: '돋보기', tape: '줄자', guard: '보호막', speed: '스피드 업', xray: '투시경', ddboost: '부스터', ddwing: '날개', fgstar: '무적', fgring: '구명 튜브', bvring: '구명 튜브' },
     desc: { 'block.bomb': '판의 한 곳을 골라 5×5 칸을 터뜨려요', 'block.drill': '세로줄 하나를 골라 통째로 지워요',
       'acorn.shield': '돌에 처음 맞을 때 하트를 지켜 줘요', 'acorn.magnet': '10초 동안 모든 도토리를 끌어당겨요',
       'stairs.wing': '헛디딤을 한 번 봐줘요', 'stairs.boost': '10초 동안 2배 빠르기로 알아서 올라가요',
       'merge.hammer': '과일 하나를 눌러 없애요', 'merge.shake': '상자를 세게 한 번 흔들어요',
       'pebble.fire': '한 턴 동안 조약돌 하나가 5씩 깎아요', 'pebble.rows': '맨 아래 3줄을 없애요',
       'mushroom.basket': '빈 바구니를 하나 더 놓아요 (이번 판)', 'mushroom.time': '시작할 때 제한 시간이 10초 늘어나요',
-      'owlpost.hourglass': '시작할 때 제한 시간이 10초 늘어나요', 'owlpost.boost': '10초 동안 아무 데나 눌러도 알맞은 동물에게 가요', 'chameleon.glass': '다른 잎이 있는 구역을 알려줘요',
-      'beaver.tape': '다음 다리 5개는 딱 맞는 길이에 표시선이 떠요', 'hedgehog.guard': '가시에 부딪혀도 한 번 봐줘요',
+      'owlpost.hourglass': '시작할 때 제한 시간이 10초 늘어나요', 'owlpost.boost': '10초 동안 아무 데나 눌러도 알맞은 동물에게 가요', 'chameleon.glass': '다른 잎이 있는 구역을 알려줘요 (2번 쓸 수 있어요)',
+      'beaver.tape': '다음 다리 5개는 딱 맞는 길이에 표시선이 떠요', 'beaver.bvring': '강에 빠져도 한 번 건져 줘요', 'hedgehog.guard': '가시에 부딪혀도 한 번 봐줘요',
       'caterpillar.magnet': '30초 동안 주변 잎을 끌어당겨요', 'caterpillar.speed': '15초 동안 1.5배 빨라져요', 'cups.xray': '섞은 뒤 도토리가 든 컵이 잠깐 빛나요',
       'dandelion.ddboost': '15초 동안 3배 빠르기로 통나무를 부수며 날아요', 'dandelion.ddwing': '떨어져도 한 번 날개를 달고 다시 올라가요',
       'frog.fgstar': '15초 동안 어느 버튼을 눌러도 건너가요', 'frog.fgring': '버튼을 잘못 눌러도 한 번 봐줘요' },
@@ -4829,15 +5002,15 @@ const ITEM_TXT = {
   },
   en: {
     name: { bomb: 'Bomb', drill: 'Drill', shield: 'Shield', magnet: 'Magnet', wing: 'Wings', boost: 'Booster', hammer: 'Hammer', shake: 'Shake', fire: 'Fire Pebbles', rows: 'Clear 3 Rows',
-      basket: 'Extra Basket', time: '+10 Seconds', hourglass: 'Hourglass', glass: 'Magnifier', tape: 'Tape Measure', guard: 'Guard', speed: 'Speed Up', xray: 'X-Ray Goggles', ddboost: 'Booster', ddwing: 'Wings', fgstar: 'Invincible', fgring: 'Swim Ring' },
+      basket: 'Extra Basket', time: '+10 Seconds', hourglass: 'Hourglass', glass: 'Magnifier', tape: 'Tape Measure', guard: 'Guard', speed: 'Speed Up', xray: 'X-Ray Goggles', ddboost: 'Booster', ddwing: 'Wings', fgstar: 'Invincible', fgring: 'Swim Ring', bvring: 'Swim Ring' },
     desc: { 'block.bomb': 'Pick a spot: breaks a 5x5 square', 'block.drill': 'Pick a column: clears all of it',
       'acorn.shield': 'Saves a heart the first time a stone hits', 'acorn.magnet': 'Pulls in every acorn for 10 seconds',
       'stairs.wing': 'Saves you from one misstep', 'stairs.boost': 'Climbs by itself at double speed for 10 seconds',
       'merge.hammer': 'Tap a fruit to smash it', 'merge.shake': 'Gives the box one big shake',
       'pebble.fire': 'For one turn each pebble hits for 5', 'pebble.rows': 'Clears the 3 lowest rows',
       'mushroom.basket': 'Adds one more empty basket (this round)', 'mushroom.time': 'Starts with 10 more seconds on the clock',
-      'owlpost.hourglass': 'Starts with 10 more seconds on the clock', 'owlpost.boost': 'For 10 seconds any tap sends it to the right friend', 'chameleon.glass': 'Shows the part where the odd leaf is',
-      'beaver.tape': 'Marks the exact length for the next 5 logs', 'hedgehog.guard': 'Saves you once from hitting a quill',
+      'owlpost.hourglass': 'Starts with 10 more seconds on the clock', 'owlpost.boost': 'For 10 seconds any tap sends it to the right friend', 'chameleon.glass': 'Shows the part where the odd leaf is (twice)',
+      'beaver.tape': 'Marks the exact length for the next 5 logs', 'beaver.bvring': 'Pulls you out of the river once', 'hedgehog.guard': 'Saves you once from hitting a quill',
       'caterpillar.magnet': 'Pulls in nearby leaves for 30 seconds', 'caterpillar.speed': '1.5x speed for 15 seconds', 'cups.xray': 'After a shuffle the cup with the acorn glows',
       'dandelion.ddboost': 'Triple speed for 15 s, smashing through logs', 'dandelion.ddwing': 'Wings lift you back up once after a fall',
       'frog.fgstar': 'For 15 seconds any button hops you on', 'frog.fgring': 'Forgives one wrong button' },
@@ -4894,20 +5067,28 @@ function itemsBegin(game) {
   if (!pick.length || !coinsOK(cost)) return;
   if (!FREE_COINS) walletPut(w => { w.coins -= cost; });
   IT = { game: g, st: Object.fromEntries(pick.map(id => [id, ITEM_WAIT.includes(id) ? 'on' : 'ready'])), left: {}, len: {}, grace: {},
-    paid: Object.fromEntries(pick.map(id => [id, FREE_COINS ? 0 : itemCost(id)])) };
+    paid: Object.fromEntries(pick.map(id => [id, FREE_COINS ? 0 : itemCost(id)])),
+    uses: Object.fromEntries(pick.filter(id => ITEM_USES[id]).map(id => [id, ITEM_USES[id]])) };
 }
 // the game is over for good (its result, or left from the pause): what was paid for and never used goes back (one in
 // hand, or one waiting for a moment that never came)
 function itemsSettle() {
   if (!IT) return;
-  const back = Object.keys(IT.st).filter(id => ['ready', 'on', 'aim'].includes(IT.st[id])).reduce((n, id) => n + ((IT.paid || {})[id] || 0), 0);
+  const part = id => (ITEM_USES[id] && IT.uses && IT.uses[id] != null ? IT.uses[id] / ITEM_USES[id] : 1);   // (one of two uses left: half back)
+  const back = Object.keys(IT.st).filter(id => ['ready', 'on', 'aim'].includes(IT.st[id])).reduce((n, id) => n + Math.round(((IT.paid || {})[id] || 0) * part(id)), 0);
   itemsOff();
   if (back > 0) { walletPut(w => { w.coins += back; }); toast(tr('itemBack', back.toLocaleString())); }
 }
 const itemHas = (g, id) => !!IT && IT.game === g && (IT.st[id] === 'ready' || IT.st[id] === 'on');
 const itemRun = (g, id) => !!IT && IT.game === g && IT.st[id] === 'run';
 // one used up (a shield's moment, a tap): its button goes dim
-function itemTake(g, id) { if (!itemHas(g, id)) return false; IT.st[id] = 'used'; itemDockUI(); return true; }
+// (2027-01-01 "돋보기는 하나에 2번까지 쓸 수 있게") an item bought once and good for this many uses (the button shows what is left)
+const ITEM_USES = { glass: 2 };
+function itemTake(g, id) {
+  if (!itemHas(g, id)) return false;
+  if (IT.uses && IT.uses[id] > 1) IT.uses[id]--; else { IT.st[id] = 'used'; if (IT.uses && id in IT.uses) IT.uses[id] = 0; }
+  itemDockUI(); return true;
+}
 // one that runs for s seconds of the game's own time (itemTick counts them down from the game's frame)
 function itemStart(g, id, s) { if (!itemHas(g, id)) return false; IT.st[id] = 'run'; IT.left[id] = IT.len[id] = s; itemDockUI(); return true; }
 const ITEM_END = {};   // a game's running items' ends: ITEM_END[game][id]()
@@ -5115,7 +5296,9 @@ function itemDock(game, scr) {
       itemDockUI();
     });
   }
-  const ids = IT && IT.game === g ? Object.keys(IT.st).filter(id => !itemAuto(g, id)) : [];
+  // (2027-01-01 "자동으로 써지는 애들은 굳이 아이템 안 띄워도 되잖아") the ones that wait for their moment by themselves (ITEM_WAIT: the
+  // shield, the wings, the guard, the swim rings) have no button either, as the ones used at the start (itemAuto)
+  const ids = IT && IT.game === g ? Object.keys(IT.st).filter(id => !itemAuto(g, id) && !ITEM_WAIT.includes(id)) : [];
   if (!ids.length || !scr) { d.hidden = true; return; }
   d.className = 'itemdock dock-' + g; d.style.cssText = '';
   scr.append(d);
@@ -5128,7 +5311,7 @@ function itemDock(game, scr) {
   d.hidden = false;
   itemDockUI(true);
   if (g === 'block') { blockDockPlace(); blockStuckUI(); for (const id in IT.st) itemIcon(id, 10); }
-  if (g in DOCK_TOP) dockTopPlace();
+  if (g in DOCK_AT) dockTopPlace();
 }
 function itemDockUI() {
   const d = $('#itemdock');
@@ -5140,6 +5323,10 @@ function itemDockUI() {
     // drawn again every frame)
     const c = b.querySelector('.it-ring circle'), v = st === 'run' ? (163.4 * (1 - IT.left[id] / IT.len[id])).toFixed(0) : '0';
     if (c.dataset.v !== v) { c.style.strokeDashoffset = v; c.dataset.v = v; }
+    if (ITEM_USES[id]) {   // the uses left, on the button's corner
+      let n = b.querySelector('.it-n'); if (!n) { n = document.createElement('b'); n.className = 'it-n'; b.append(n); }
+      const t = st === 'ready' && IT.uses ? String(IT.uses[id]) : ''; if (n.textContent !== t) { n.textContent = t; n.hidden = !t; }
+    }
   }
   itemClockUI();
 }
@@ -5225,7 +5412,7 @@ ITEM_USE.pebble = {
 // the mushrooms: one more empty basket for this round, 10 s more on the clock
 ITEM_USE.mushroom = { basket: () => MS.st === 'play' && !MS.clearT && itemTake('mushroom', 'basket') && (msExtraBasket(), true) };
 // the owl post: the booster runs 10 s
-ITEM_USE.owlpost = { boost: () => OP.st === 'play' && itemStart('owlpost', 'boost', 10) && (gsfx('opRight', 1, 'catch'), buzz(25), true) };   // 10 s: any tap to the right friend
+ITEM_USE.owlpost = { boost: () => OP.st === 'play' && itemStart('owlpost', 'boost', 10) && (gsfx('opRight', 1, 'catch'), buzz(25), tapCall('owlpost'), true) };   // 10 s: any tap to the right friend
 ITEM_END.owlpost = { boost: () => { OP.prot = ITEM_GRACE; } };   // then a moment blinking: a tap on a wrong friend does nothing (that friend shakes)
 // items that work by themselves as the game starts (no button): 10 s more on the clock (up to 99), shown over the game
 const ITEM_AUTO = {
@@ -5240,7 +5427,7 @@ function itemsAuto(g) {
   if (any) gsfx('msDone', 1, 'catchGold');
 }
 // the chameleon: the magnifier shows the quarter its leaf is in (this board)
-ITEM_USE.chameleon = { glass: () => CM.st === 'play' && !CM.found && itemTake('chameleon', 'glass') && (cmHintOn(), true) };
+ITEM_USE.chameleon = { glass: () => CM.st === 'play' && !CM.found && !CM.hint && itemTake('chameleon', 'glass') && (cmHintOn(), true) };   // (not twice on one board: its quarter is shown already)
 // the beaver: the tape measure shows the right length for the next 5 logs
 ITEM_USE.beaver = { tape: () => BV.st === 'play' && itemTake('beaver', 'tape') && (BV.tape = 5, gsfx('bvPerfect', 1, 'combo', { combo: 4 }), true) };
 // the caterpillar: the magnet runs 30 s, the speed-up 15 s (both once the game has started moving)
@@ -5258,7 +5445,26 @@ ITEM_USE.dandelion = { ddboost: () => {
 } };
 ITEM_END.dandelion = { ddboost: () => { DD.prot = ITEM_GRACE; } };   // (DD_PROT, 1.4 s, until 2026-12-24; the wings and going on keep it)
 // the frog: the star runs 15 s, any button the right one (the swim ring waits for a wrong one: fgTap)
-ITEM_USE.frog = { fgstar: () => FG.st === 'play' && FG.phase === 'run' && itemStart('frog', 'fgstar', 15) && (gsfx('stGo', 1, 'missionNew'), buzz(25), true) };
+ITEM_USE.frog = { fgstar: () => FG.st === 'play' && FG.phase === 'run' && itemStart('frog', 'fgstar', 15) && (gsfx('stGo', 1, 'missionNew'), buzz(25), tapCall('frog'), true) };
+/* (2027-01-01 "부스터 쓰고 연타하는 게임들, 연타해야 되는지 사용자들이 잘 모르는 것 같아. 부스터 아이템 쓰면 버튼을 연타하라는 안내 잠시")
+   The two items that want taps as fast as they come - the owl post's booster (any tap, the right friend) and the frog's
+   star (any button, the right stone) - show as they start, for TAP_CALL_MS, the tutorial's hand tapping over a line
+   (tapCallAny / tapCallBtn). In the game's own screen: over its picture, under its pause menu; taps go through it. (The
+   stairs' booster climbs by itself and the dandelion's flies as ever: no note) */
+const TAP_CALL_MS = 2200;
+function tapCall(game) {
+  const scr = $('#' + game); if (!scr) return;
+  let el = scr.querySelector(':scope > .tapcall');
+  if (!el) {
+    el = document.createElement('div'); el.className = 'tapcall'; el.hidden = true; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<div class="tc-hand">${$('#tut-hand').innerHTML.replaceAll('tut-hg', 'tc-hg-' + game)}</div><p class="tc-line"></p>`;
+    scr.insertBefore(el, scr.querySelector(':scope > .overlay'));
+  }
+  el.querySelector('.tc-line').textContent = tr(game === 'frog' ? 'tapCallBtn' : 'tapCallAny');
+  el.classList.toggle('low', game === 'frog');   // (the frog's: just over its buttons)
+  el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+  clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, TAP_CALL_MS);
+}
 ITEM_END.frog = { fgstar: () => { FG.prot = ITEM_GRACE; } };   // then a moment blinking: a wrong button does nothing, the stream does not take it
 // fruit merge: the hammer aims first (a tap on its button again puts it back), the shake goes at once
 ITEM_USE.merge = {
@@ -5396,7 +5602,7 @@ function goldOnSignIn() {
 }
 const CONT_PER_GAME = 1, END_CONT = {};   // going on: once a game
 // a game starts: its best before it (for "new best"), its continue not used yet; the ad for going on is fetched ahead
-const endBest = game => { END_BEST[game] = RK_LOCAL[game](); END_CONT[game] = 0; HERO_ADD[game] = 0; BONUS_OF[game] = {}; endGiveUp = null; adsAhead(); };
+const endBest = game => { if (RV.game === game) rvStop(); END_BEST[game] = RK_LOCAL[game](); END_CONT[game] = 0; HERO_ADD[game] = 0; BONUS_OF[game] = {}; endGiveUp = null; adsAhead(); };
 // a game given up from its pause menu: it ends where it is, at its score, and goes straight to its result (no continue card)
 let endGiveUp = null;
 const endUsed = game => (END[game].used ? END[game].used() : END_CONT[game] || 0);
@@ -5447,8 +5653,82 @@ function contGo(how) {
     heroUndo(game);   // (its own points again while played)
     e.revive();
     musicStart(false);
+    rvCount(game);   // (the games that run by themselves: 3, 2, 1 first)
   };
   if (how === 'ad' && !noAds) showRewardedAd(go, () => {}); else go();
+}
+/* ---------- going on, in the games that run by themselves (2026-12-31): 3, 2, 1 and 'go' over the game before it goes on,
+   as the bunny stairs, the dandelion and the frog count theirs (the same numbers, sizes and ticks). Meanwhile the game is
+   held: its state 'count' (drawn, not moved, taps not taken; the acorn's basket and the caterpillar's stick can be put
+   where the thumb is). Paused in the count (its button, or the app sent to the back): counted from 3 again when it goes
+   on. The turn games (the blocks, fruit, pebbles, the beaver, the hedgehog) wait for the player's move anyway. The numbers
+   are on a band of their own over the game (#rvcount), so no game's drawing changes ---------- */
+const RV_N = 3;
+const RV_GAMES = { acorn: () => MG, mushroom: () => MS, owlpost: () => OP, chameleon: () => CM, caterpillar: () => CP, cups: () => CU };
+const RV = { game: null, ph: '', cd: 0, cdT: 0, goT: 0, raf: 0, last: 0, cv: null, key: '' };
+const rvOn = st => st === 'play' || st === 'count';
+function rvCount(game) {
+  const S = RV_GAMES[game] && RV_GAMES[game]();
+  if (!S || S.st !== 'play') return;
+  S.st = 'count';
+  Object.assign(RV, { game, ph: 'count', cd: RV_N, cdT: 0, goT: 0 });
+  rvRun();
+}
+function rvRun() {
+  gsfx('stTick', 1, 'pick');   // (the first tick)
+  rvShow(true);
+  cancelAnimationFrame(RV.raf); RV.last = performance.now(); RV.raf = requestAnimationFrame(rvFrame);
+}
+// 'resume' in a game's pause menu: held for the count again (from 3) if it was paused in it, else on it goes
+function rvBack(game) {
+  if (RV.game !== game || RV.ph !== 'count') return 'play';
+  Object.assign(RV, { cd: RV_N, cdT: 0 });
+  rvRun();
+  return 'count';
+}
+function rvStop() { cancelAnimationFrame(RV.raf); Object.assign(RV, { raf: 0, game: null, ph: '' }); rvShow(false); }
+function rvShow(on) {
+  if (on && !RV.cv) { RV.cv = document.createElement('canvas'); RV.cv.id = 'rvcount'; RV.cv.hidden = true; document.body.append(RV.cv); }
+  if (!RV.cv) return;
+  if (!on && !RV.cv.hidden) RV.cv.getContext('2d').clearRect(0, 0, RV.cv.width, RV.cv.height);
+  RV.cv.hidden = !on;
+}
+function rvFrame(now) {
+  RV.raf = 0;
+  const S = RV.game && RV_GAMES[RV.game]();
+  if (!S) return rvStop();
+  const dt = Math.min(0.05, Math.max(0, (now - RV.last) / 1000)); RV.last = now;
+  if (RV.ph === 'count') {
+    if (S.st === 'pause') { rvShow(false); return; }   // its menu: the count waits for 'resume' (rvBack)
+    if (S.st !== 'count') return rvStop();   // ended, started again, or left
+    const was = Math.ceil(RV.cd);
+    RV.cd -= dt; RV.cdT += dt;
+    if (RV.cd <= 0) { RV.ph = 'go'; RV.goT = 0; S.st = 'play'; S.last = performance.now(); gsfx('stGo', 1, 'missionNew'); }
+    else if (Math.ceil(RV.cd) !== was) { RV.cdT = 0; gsfx('stTick', 1, 'pick'); }
+  } else if ((RV.goT += dt) >= 0.8 || S.st !== 'play') return rvStop();
+  rvDraw(now);
+  RV.raf = requestAnimationFrame(rvFrame);
+}
+// the band: the screen's width, 440 tall round the numbers' middle (36% down the screen, where they sit in the stairs)
+function rvDraw(now) {
+  const cv = RV.cv, W = innerWidth, H = innerHeight, bh = Math.min(H, 440), mid = H * 0.36, top = Math.max(0, Math.min(H - bh, mid - bh / 2));
+  const key = W + '|' + bh + '|' + top + '|' + dpr;
+  if (RV.key !== key) {
+    RV.key = key;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(bh * dpr);
+    cv.style.width = W + 'px'; cv.style.height = bh + 'px'; cv.style.top = top + 'px';
+  }
+  const c = cv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.translate(W / 2, mid - top);
+  if (RV.ph === 'count') {
+    const sc = popScale(RV.cdT * 1000); c.scale(sc, sc);
+    miniText(c, String(Math.max(1, Math.ceil(RV.cd))), 0, 0, Math.min(120, W * 0.3), GOLD_LOOK, now);
+  } else {
+    c.globalAlpha = RV.goT > 0.55 ? (0.8 - RV.goT) / 0.25 : 1; const sc = popScale(RV.goT * 1000); c.scale(sc, sc);
+    miniText(c, tr('go'), 0, 0, Math.min(72, W * 0.18), GOLD_LOOK, now);
+    c.globalAlpha = 1;
+  }
 }
 /* ---------- ads. In the app (Android) they are AdMob's, through the app's native part: window.ForestNative, put in by
    forest-app's native.js (there is none on the web, where a 3 second stand-in shows in an ad's place). Ad removal,
@@ -5727,9 +6007,11 @@ function showResult(game) {
   $('#res-new').hidden = !isBest;
   $('#res-best').textContent = numTxt(Math.max(RK_LOCAL[game](), score));
   $('#res-all').textContent = $('#res-wk').textContent = rkOnline() ? '…' : '-';
+  $('#btn-res-chal').hidden = !(ME && !meOff && NET && NET.chalSend && score > 0);   // (2027-01-01) the challenge and share buttons by the picture
   $('#result').hidden = false;
   fitEnd($('#res-best'));
   resRoll(game, score);
+  chalResult(game, score); resSides();
   gameCounted();
   misGame(game, score);
   itemsSettle();
@@ -5754,6 +6036,14 @@ function resFit(on) {
   const r = pic.getBoundingClientRect(), h = Math.max(48, r.height - over);
   pic.style.height = h + 'px'; pic.style.width = (r.width * h / r.height) + 'px';
 }
+// the two round buttons either side of the picture (challenge, share): at its middle, halfway between it and the card's edge
+function resSides() {
+  if ($('#result').hidden) return;
+  const card = $('#result .card'), pic = $('#res-pic');
+  card.style.setProperty('--rs-x', Math.round((card.clientWidth - pic.offsetWidth) / 4) + 'px');
+  card.style.setProperty('--rs-y', Math.round(pic.offsetTop + pic.offsetHeight / 2) + 'px');
+}
+addEventListener('resize', resSides);
 // the split on one line if it fits; else the base over the shares (that line made smaller to fit, down to 12px); else the
 // shares over two lines (big scores on a small phone)
 function splitFit(sp) {
@@ -5850,7 +6140,7 @@ async function resRanks(game) {
   put('all', withBots(all, 'all')); put('wk', withBots(wk, 'w' + w));
   rkUpMaybe(game, n, { all, ['w' + w]: wk });
 }
-function resClose() { $('#result').hidden = true; $('#rkup').hidden = true; rkUpN++; resN++; const g = endGame; endGame = null; return g; }
+function resClose() { $('#result').hidden = true; $('#rkup').hidden = true; rkUpN++; resN++; CH.res1 = null; const g = endGame; endGame = null; return g; }
 /* ---------- up a board: once the result card has counted its score, if this game took me past others on a board
    (all-time; else this week's), a card shows that board round me: my line climbing, passing each one (it slides down
    under mine), a tick at each (quick in the middle: a 'tr-r-r-r'), my place counting down with it; then from where to
@@ -6054,6 +6344,7 @@ async function srvSync() {
       walletUI();   // the day known: check-in, missions, the ads (and the badges)
       if (!$('#daily').hidden) dailyUI();
       if (!$('#shop').hidden) shopUI();
+      attNotePlan();   // (the day known: the evening reminders)
     }
   } catch (e) { /* offline: the hearts wait for the clock */ } finally { srvBusy = false; }
   rkPrizeCheck();   // the week known: last week's prizes
@@ -6284,7 +6575,33 @@ function attClaim() {
   });
   if (gold) contPut(contN + 1);
   sfx('pick'); toast(gold ? tr('gotAll', 1, ATT_COINS) : tr('gotCoins', ATT_COINS));
+  attNoteAsk();
 }
+/* the evening reminder (2027-01-01 "출석 안 한 날 저녁"): the app only (native.js notify). A day whose check-in is not taken
+   gets a notification at ATT_NOTE_H that day. The next ATT_NOTE_DAYS days are planned each time the day is known (the app
+   opening), the app comes back to the front and the check-in is taken (today's dropped once taken or past the hour); not
+   opened for that long, they stop. The phone's permission (Android 13 and up) asked once, right after a check-in */
+const ATT_NOTE_H = 20, ATT_NOTE_DAYS = 7, ATT_NOTE_ASKED = 'forest-note-asked';
+const attNote = () => { const n = NATIVE(); return n && n.notify && typeof n.notify.plan === 'function' ? n.notify : null; };
+function attNotePlan() {
+  const n = attNote(), t = srvDate();
+  if (!n || !t) return;
+  const skew = srvNow() - Date.now(), at = [];   // (the phone's alarm goes by the phone's clock)
+  for (let d = 0; d < ATT_NOTE_DAYS; d++) {
+    const when = new Date(t.getFullYear(), t.getMonth(), t.getDate() + d, ATT_NOTE_H, 0, 0).getTime();
+    if (d === 0 && (!attCan() || when <= t.getTime())) continue;
+    at.push(when - skew);
+  }
+  Promise.resolve().then(() => n.plan({ at, title: tr('title'), body: tr('attNote'), channel: tr('attNoteCh') })).catch(() => {});
+}
+function attNoteAsk() {
+  const n = attNote();
+  if (!n) return;
+  let asked = false;
+  try { asked = !!localStorage.getItem(ATT_NOTE_ASKED); localStorage.setItem(ATT_NOTE_ASKED, '1'); } catch (e) { /* storage unavailable */ }
+  Promise.resolve().then(() => (asked || typeof n.ask !== 'function' ? null : n.ask())).catch(() => {}).then(attNotePlan);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) attNotePlan(); });
 
 // the day's five missions: the same on every phone of the account (from the date and the account), new at midnight
 function misList(day) {
@@ -6656,6 +6973,161 @@ async function invShare() {
 }
 $('#btn-inv-go').addEventListener('click', invShare);
 
+/* ---------- a result shared (2027-01-01 "결과 이미지 + 설치 링크"): the round button by the result's picture. A picture
+   made here (1080 x 1350: the forest and the game's name over it, the game's character, the score, the nickname, "나를 이길
+   수 있을까?") and the invite link (as the invite card's: installed by it, the friend is counted as invited) to the phone's
+   share sheet (the app: native.js writes the picture to a file; the web: the browser's share with the file where it can,
+   else the link), or the link copied ---------- */
+const SHARE_W = 1080, SHARE_H = 1350;
+// the two layouts: the share sheet's picture (4:5) and KakaoTalk's card (1:1: KakaoTalk crops a picture that is not 1:1,
+// 2:1 or 4:3; the line "can you beat me?" is the card's own text there). bg: where the art is drawn (the logo above the
+// ribbon); P: the panel; pic: the character's box; y: the score's label, the score, the nickname (from the panel's top)
+const SHARE_LAY = {
+  tall: { H: SHARE_H, bg: -70, P: [70, 705, 575], pic: [50, 95, 300, 330], y: [135, 250, 385], can: true },
+  square: { H: 1080, bg: -165, P: [70, 560, 480], pic: [50, 90, 300, 330], y: [130, 240, 370], can: false },
+};
+const shareImg = src => new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
+// the game's character for the card: its glad picture (the skin's with one on), else the games' list picture
+function sharePicSrc(game) {
+  const p = OUTFIT ? [ofPic('p02')] : END[game].pics && END[game].pics();
+  if (p && p[0]) return p[0];
+  const ic = $('#mg-' + itemGame(game) + ' .mg-ic');
+  if (!ic) return null;
+  const im = ic.tagName === 'IMG' ? ic : ic.querySelector('img');
+  if (im) return im.currentSrc || im.src;
+  const sv = ic.tagName === 'svg' || ic.tagName === 'SVG' ? ic : ic.querySelector('svg');
+  return sv ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(sv)) : null;
+}
+function shareRound(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+async function shareCard(game, score, name, square = false) {
+  const gname = chalName(game), sc = numTxt(score), can = tr('shareCan'), L = SHARE_LAY[square ? 'square' : 'tall'];
+  await Promise.all([`64px Jua`, `150px Jua`].map(f => document.fonts.load(f, gname + sc + can + name + tr('shareScore')).catch(() => {})));
+  const [bg, pic] = await Promise.all([shareImg(ART[LANG].wide), (() => { const s = sharePicSrc(game); return s ? shareImg(s).catch(() => null) : null; })()]);
+  const cv = document.createElement('canvas'); cv.width = SHARE_W; cv.height = L.H;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#6fbf5a'; c.fillRect(0, 0, SHARE_W, L.H);
+  const k = SHARE_W / bg.naturalWidth;   // the splash art (the logo at its top) across the width
+  c.drawImage(bg, 0, L.bg, SHARE_W, bg.naturalHeight * k);   // (the logo's sprout clear of the ribbon)
+  // the panel: cream, dark edge and a hard shadow (as the game's cards)
+  const [PX, PY, PH] = L.P, PW = SHARE_W - 2 * PX;
+  c.fillStyle = MOL; shareRound(c, PX, PY + 14, PW, PH, 52); c.fill();
+  c.fillStyle = '#fffaf0'; shareRound(c, PX, PY, PW, PH, 52); c.fill();
+  c.lineWidth = 10; c.strokeStyle = MOL; c.stroke();
+  // the game's name on a red ribbon over the panel's top edge
+  c.font = `64px ${FANCY}`;
+  const RW = Math.min(PW - 40, c.measureText(gname).width + 120), RH = 112;
+  c.save(); c.translate(SHARE_W / 2, PY); c.rotate(-3 * Math.PI / 180);
+  c.fillStyle = MOL; shareRound(c, -RW / 2, -RH / 2 + 11, RW, RH, 30); c.fill();
+  c.fillStyle = '#ff4d6d'; shareRound(c, -RW / 2, -RH / 2, RW, RH, 30); c.fill(); c.lineWidth = 9; c.stroke();
+  const rs = Math.min(64, 64 * (RW - 90) / Math.max(1, c.measureText(gname).width));
+  fancyLive(c, gname, 0, -4, rs, SUB_LOOK, 0, 'center', false);
+  c.restore();
+  // the character on the left, the score and the nickname on the right
+  if (pic) {
+    const [bx, by, bw, bh] = L.pic, s = Math.min(bw / pic.naturalWidth, bh / pic.naturalHeight);
+    const w = pic.naturalWidth * s, h = pic.naturalHeight * s;
+    c.drawImage(pic, PX + bx + (bw - w) / 2, PY + by + (bh - h) / 2, w, h);
+  }
+  const RX = pic ? PX + 360 : PX, RWd = PW - (pic ? 400 : 80), cx = RX + RWd / 2;
+  c.font = `46px ${FANCY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#8a5a2b';
+  c.fillText(tr('shareScore'), cx, PY + L.y[0]);
+  c.font = `150px ${FANCY}`;
+  const ss = Math.min(150, 150 * RWd / Math.max(1, c.measureText(sc).width + 60));
+  fancyLive(c, sc, cx, PY + L.y[1], ss, GOLD_LOOK, 0, 'center', false);
+  if (name) {
+    c.font = `54px ${FANCY}`;
+    const ns = Math.min(54, 54 * RWd / Math.max(1, c.measureText(name).width));
+    c.font = `${ns}px ${FANCY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = MOL;
+    c.fillText(name, cx, PY + L.y[2]);
+  }
+  // across the bottom: can you beat me?
+  if (L.can) {
+    c.font = `62px ${FANCY}`;
+    const cs = Math.min(62, 62 * (PW - 80) / Math.max(1, c.measureText(can).width));
+    fancyLive(c, can, SHARE_W / 2, PY + PH - 92, cs, { stops: ['#fff3f0', '#ff8a6b', '#e0342a'], edge: '#3a0a04', rim: '#fff', glow: 'rgba(255,80,60,0.6)' }, 0, 'center', false);
+  }
+  return new Promise(res => cv.toBlob(res, 'image/jpeg', square ? 0.88 : 0.92));
+}
+const shareB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
+// what a share says: the score, the nickname, the line and the invite link (the link out: who came by it is looked for)
+function shareWhat(game) {
+  const score = END[game].score(), name = ME ? ME.name || '' : '';
+  if (ME && ME.uid) { try { localStorage.setItem(INV_SENT + ':' + ME.uid, '1'); } catch (e) { /* storage unavailable */ } }
+  const url = ME && ME.uid ? `${INV_SITE}/${LANG === 'en' ? 'invite-en' : 'invite'}.html?u=${encodeURIComponent(ME.uid)}` : $('#btn-store').href;
+  return { score, name, url, text: tr('shareMsg', chalName(game), numTxt(score)), title: tr('title') };
+}
+// the phone's share sheet (any app): the picture and the line with the link; else the link copied
+async function shareSheet(game) {
+  const w = shareWhat(game);
+  let blob = null;
+  try { blob = await shareCard(game, w.score, w.name); } catch (e) { blob = null; }
+  const copy = async () => { try { await navigator.clipboard.writeText(w.text + '\n' + w.url); toast(tr('invCopied')); } catch (e) { toast(w.url, 4000); } };
+  const nat = NATIVE();
+  try {
+    if (nat && nat.share) await nat.share({ title: w.title, text: w.text, url: w.url, image: blob ? { data: await shareB64(blob), name: 'forest-result.jpg' } : null });
+    else {
+      const file = blob ? new File([blob], 'forest-result.jpg', { type: 'image/jpeg' }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: w.title, text: w.text + '\n' + w.url, files: [file] });
+      else if (navigator.share) await navigator.share({ title: w.title, text: w.text, url: w.url });
+      else await copy();
+    }
+  } catch (e) { if (!e || e.name !== 'AbortError') await copy(); }
+}
+/* KakaoTalk (2027-01-01): given a picture and a line together by the share sheet, KakaoTalk sends only the picture (the
+   link is lost), so KakaoTalk gets Kakao's own sharing (the Kakao JavaScript SDK, loaded the first time): a card with the
+   square picture (uploaded to Kakao), the game and score, "can you beat me?" and a button to the invite link. The app only
+   (its ForestIntent plugin opens KakaoTalk from the web view), with KakaoTalk installed and the key set: the share button
+   then asks which (KakaoTalk, or another app through the share sheet). Anything going wrong on the way: the share sheet */
+const KAKAO_JS_KEY = '593e98b2796f3427e89257457d60678c';   // 카카오디벨로퍼스 [앱] > [플랫폼 키] > [JavaScript 키] (공개 키: JavaScript SDK 도메인에 등록한 곳에서만 동작). 비어 있으면 카카오톡 공유 없음
+const KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
+let kakaoP = null;
+function kakaoLoad() {
+  if (!kakaoP) kakaoP = new Promise((res, rej) => {
+    if (window.Kakao) { res(window.Kakao); return; }
+    const sc = document.createElement('script');
+    sc.src = KAKAO_SDK; sc.crossOrigin = 'anonymous'; sc.async = true;
+    sc.onload = () => (window.Kakao ? res(window.Kakao) : rej(new Error('kakao')));
+    sc.onerror = () => rej(new Error('kakao'));
+    document.head.append(sc);
+  }).then(K => { if (!K.isInitialized()) K.init(KAKAO_JS_KEY); return K; }).catch(e => { kakaoP = null; throw e; });
+  return kakaoP;
+}
+const kakaoOn = async () => { const n = NATIVE(); return !!(KAKAO_JS_KEY && n && n.kakao && typeof n.kakao.installed === 'function') && (await Promise.resolve().then(() => n.kakao.installed()).catch(() => false)) === true; };
+async function shareKakao(game) {
+  const w = shareWhat(game);
+  const [K, blob] = await Promise.all([kakaoLoad(), shareCard(game, w.score, w.name, true)]);
+  const dt = new DataTransfer(); dt.items.add(new File([blob], 'forest-result.jpg', { type: 'image/jpeg' }));   // (uploadImage takes a file list, as an input's)
+  const up = await K.Share.uploadImage({ file: dt.files }), img = up && up.infos && up.infos.original && up.infos.original.url;
+  if (!img) throw new Error('upload');
+  const link = { mobileWebUrl: w.url, webUrl: w.url };
+  K.Share.sendDefault({ objectType: 'feed',
+    content: { title: tr('kakaoTitle', chalName(game), numTxt(w.score)), description: tr('kakaoDesc'), imageUrl: img, imageWidth: 800, imageHeight: 800, link },
+    buttons: [{ title: tr('kakaoBtn'), link }] });
+}
+let sharing = false, shareGame = null;
+async function shareRun(fn) {
+  if (sharing) return;
+  sharing = true; $('#btn-res-share').disabled = true;
+  try { await fn(); } finally { sharing = false; $('#btn-res-share').disabled = false; }
+}
+function resShare() {
+  const game = endGame;
+  if (!game || sharing) return;
+  sfx('pick');
+  shareRun(async () => {
+    if (await kakaoOn()) { shareGame = game; $('#sharepick').hidden = false; return; }
+    await shareSheet(game);
+  });
+}
+$('#btn-res-share').addEventListener('click', resShare);
+$('#btn-shp-kakao').addEventListener('click', () => {
+  sfx('pick'); $('#sharepick').hidden = true;
+  const g = shareGame;
+  if (g) shareRun(() => shareKakao(g).catch(() => shareSheet(g)));
+});
+$('#btn-shp-other').addEventListener('click', () => { sfx('pick'); $('#sharepick').hidden = true; const g = shareGame; if (g) shareRun(() => shareSheet(g)); });
+$('#btn-shp-close').addEventListener('click', () => { sfx('back'); $('#sharepick').hidden = true; });
+
 /* ---------- friends (net.js: each player's mail document). From the profile: ask by nickname, answer the asks, the
    friends (each one's card: their records and games played; a heart a day to each), the asks still waiting. In the mailbox
    too (the asks, and the hearts to take with the rest) and in the rankings (the Friends tab: their bests and mine). Read at
@@ -6879,6 +7351,205 @@ $('#btn-frc-drop').addEventListener('click', async () => {   // twice to unfrien
   $('#frcard').hidden = true;
 });
 $('#btn-frc-close').addEventListener('click', () => { sfx('back'); clearTimeout(frDropT); $('#frcard').hidden = true; });
+
+/* ---------- challenges (2027-01-01 "친구 도전장", net.js: chal documents). From a game's result (the round button by its
+   picture): a friend challenged to beat its score, three a day to one friend. The one challenged finds it on coming to the
+   lobby ("…님의 도전장이 도착했어요! 대결을 받으시겠어요?"): Play starts that game at once (a heart as any game, no items)
+   and its result answers it: 100 coins for playing and 100 more for a score over the one to beat. Later: none of the ones
+   waiting comes up again until the app opens again. Decline: answered no (the next one waiting comes up). The sender gets the answers on coming to the lobby (the results card): 100
+   coins for each one the friend did not beat. Read at sign-in, then on coming back to the lobby or the app back in front at
+   most every 5 minutes (one query: one read when there are none); one a week old is dropped unanswered ---------- */
+const CHAL_PLAY = 100, CHAL_WIN = 100, CHAL_FRESH = 300000, CHAL_KEEP = 7;   // coins; ms (read again at most every 5 minutes: one read when none); days
+// mine: { inbox, outbox } as read; later: the ones put off (this run); go: the game that starts as the challenge's at its
+// start card; cur: the challenge being played (its game's result answers it); showing: the card up (an id, 'res')
+const CH = { uid: null, mine: null, at: 0, busy: null, profs: {}, later: new Set(), go: null, cur: null, showing: null, top: false, sending: false };
+const chalMine = () => (CH.mine && ME && CH.uid === ME.uid ? CH.mine : null);
+const chalProf = uid => frProf(uid) || (CH.profs[uid] && !CH.profs[uid].gone ? CH.profs[uid] : null);
+const chalGone = uid => !!((FRS.profs[uid] && FRS.profs[uid].gone) || (CH.profs[uid] && CH.profs[uid].gone));
+const chalName = g => (g.startsWith('block') ? `${tr('blockGame')} ${tr('size', +g.slice(5))}` : tr(g));
+function chalPull(force, fresh = CHAL_FRESH) {
+  if (!ME || !NET || !NET.chalsMine || meOff) return Promise.resolve(chalMine());
+  if (CH.busy) return CH.busy;
+  if (!force && chalMine() && Date.now() - CH.at < fresh) return Promise.resolve(CH.mine);
+  const uid = ME.uid;
+  CH.busy = (async () => {
+    try {
+      const m = await NET.chalsMine(), t = Date.now();
+      if (!ME || ME.uid !== uid) return null;
+      if (CH.uid !== uid) { CH.profs = {}; CH.later.clear(); }
+      const need = [...new Set([...m.inbox.map(c => c.from), ...m.outbox.map(c => c.to)])]
+        .filter(u => !frProf(u) && (!CH.profs[u] || t - CH.profs[u].at > FR_PROF_TTL));
+      if (need.length) { const ps = await NET.profilesOf(need); for (const u of need) CH.profs[u] = ps[u] ? { ...ps[u], at: t } : { gone: true, at: t }; }
+      if (!ME || ME.uid !== uid) return null;
+      CH.uid = uid; CH.mine = m; CH.at = Date.now();
+      chalTidy(m);
+      return m;
+    } catch (e) { return chalMine(); }   // offline: as it was
+    finally { CH.busy = null; }
+  })();
+  return CH.busy;
+}
+// gone for good: to me, a week old or from a player who is not there any more (or no longer a friend, unanswered); mine,
+// from before today once answered no or seen
+function chalTidy(m) {
+  const today = frToday(), fm = frMine();
+  if (today == null) return;
+  const old = c => c.day <= today - CHAL_KEEP;
+  const inDrop = m.inbox.filter(c => old(c) || chalGone(c.from) || (!c.r && fm && !fm.friends.some(f => f.uid === c.from))).map(c => c.id);
+  const outDrop = m.outbox.filter(c => c.day < today && (c.seen || c.r === 'no' || (old(c) && !c.r))).map(c => c.id);
+  for (const ids of [inDrop, outDrop]) if (ids.length) NET.chalDrop(ids).catch(() => {});
+  const gone = new Set([...inDrop, ...outDrop]);
+  m.inbox = m.inbox.filter(c => !gone.has(c.id)); m.outbox = m.outbox.filter(c => !gone.has(c.id));
+}
+// the answers to mine to show (played, not seen yet), and the next one come to me
+const chalAnswers = () => { const m = chalMine(); return m ? m.outbox.filter(c => c.r === 'play' && !c.seen && chalProf(c.to)).sort((a, b) => a.t - b.t) : []; };
+const chalNext = () => { const m = chalMine(); return m ? m.inbox.filter(c => !c.r && !CH.later.has(c.id) && chalProf(c.from)).sort((a, b) => a.t - b.t)[0] || null : null; };
+// the lobby with nothing over it (no card, no panel, not the games' list)
+const hubTop = () => bkVis('hub') && !bkVis('minis') && !bkVis('splash') && bkWant() === 1
+  && !['quitask', 'appupd', 'login', 'nick', 'delacct', 'webonly', 'evolve', 'adfake', 'tut', 'chalin', 'chalres', 'chalpick', 'shop', 'daily', 'heroes'].some(bkVis);
+function chalShow() {
+  if (CH.showing || !hubTop()) return;
+  const a = chalAnswers();
+  if (a.length) { chalResOpen(a.slice(0, 8)); return; }
+  const c = chalNext();
+  if (c) chalInOpen(c);
+}
+// coming to the lobby: read again (at most every 5 minutes) and show what is there
+setInterval(() => {
+  const top = !!ME && hubTop();
+  if (top && !CH.top) chalPull(false).then(() => chalShow());
+  else if (top) chalShow();
+  CH.top = top;
+}, 600);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ME) chalPull(false); });
+const chalById = id => { const m = chalMine(); return m ? m.inbox.find(c => c.id === id) || null : null; };
+// ---- one come: from whom, the game, the score to beat
+function chalInOpen(c) {
+  CH.showing = c.id;
+  const p = chalProf(c.from) || {};
+  $('#chi-av').replaceChildren(frAvEl(p, true));
+  $('#chi-from').textContent = tr('chalFrom', p.name || '');
+  $('#chi-name').textContent = chalName(c.g);
+  const ic = $('#mg-' + itemGame(c.g) + ' .mg-ic');
+  $('#chi-pic').replaceChildren(...(ic ? [ic.cloneNode(true)] : []));
+  $('#chi-score').textContent = numTxt(c.s);
+  $('#chalin').hidden = false; sfx('mission');
+  fitEnd($('#chi-score')); fitLine([$('#chi-name')], 14);
+}
+function chalInClose() { $('#chalin').hidden = true; const id = CH.showing; CH.showing = null; return chalById(id); }
+$('#btn-chi-go').addEventListener('click', () => {
+  const c = chalInClose();
+  if (!c) return;
+  sfx('pick');
+  CH.cur = { ...c, name: (chalProf(c.from) || {}).name || '' };
+  if (c.g.startsWith('block')) { CH.go = c.g; if (ITEM_PICK.block) ITEM_PICK.block.clear(); startBlock(+c.g.slice(5)); return; }
+  CH.go = c.g;
+  const tile = $('#mg-' + c.g);
+  if (tile) tile.click(); else CH.go = CH.cur = null;
+});
+$('#btn-chi-later').addEventListener('click', () => {   // later: this one and the others waiting now (not one after another)
+  sfx('back'); chalInClose();
+  const m = chalMine();
+  if (m) for (const c of m.inbox) if (!c.r) CH.later.add(c.id);
+});
+$('#btn-chi-no').addEventListener('click', () => {
+  sfx('back');
+  const c = chalInClose();
+  if (!c) return;
+  CH.later.add(c.id);   // (offline: not again this run)
+  NET.chalAnswer(c.id, null).then(() => { c.r = 'no'; }, () => toast(tr('delOff')));
+});
+// a game's start card: the challenge's game starts at once (no items: none picked); any other game is not the challenge's
+function chalGate(game) {
+  if (CH.go !== game) { CH.go = null; CH.cur = null; return false; }
+  CH.go = null;
+  if (ITEM_PICK[itemGame(game)]) ITEM_PICK[itemGame(game)].clear();
+  itemPickUI(game);
+  return true;
+}
+// the challenge's game has ended (its result is up): the answer sent, then the coins (100, and 100 more for beating it)
+function chalResult(game, score) {
+  const el = $('#res-chal'), c = CH.cur, tok = CH.res1 = {};   // (this result: its line changed only while it is up)
+  el.hidden = true; el.className = 'res-chal';
+  if (!c || c.g !== game) return;
+  CH.cur = null;
+  const win = score > c.s, coins = CHAL_PLAY + (win ? CHAL_WIN : 0), here = () => CH.res1 === tok && !$('#result').hidden;
+  el.textContent = tr('chalOn'); el.hidden = false; resFit(true); resSides();
+  NET.chalAnswer(c.id, score).then(() => {
+    c.r = 'play'; const k = chalById(c.id); if (k) { k.r = 'play'; k.bs = score; }
+    walletPut(w => { w.coins += coins; });
+    if (win) sfx('mission');
+    if (here()) { el.textContent = tr(win ? 'chalWin' : 'chalLose', c.name, coins); el.classList.toggle('win', win); resFit(true); resSides(); }
+    else toast(tr('gotCoins', coins));
+  }, () => { if (here()) { el.textContent = tr('chalOff'); resFit(true); resSides(); } });
+}
+// ---- the answers to mine: each friend, the game, my score and theirs; 100 coins for each they did not beat (once seen: the
+// coins said in a line as it closes; 2027-01-01 the summary line under the list taken out)
+function chalResOpen(list) {
+  CH.showing = 'res'; CH.res = list;
+  const wins = list.filter(c => c.bs < c.s).length;
+  $('#chr-list').replaceChildren(...list.map(c => {
+    const k = c.bs < c.s ? 'win' : c.bs > c.s ? 'lose' : 'tie', sc = document.createElement('span'), tag = document.createElement('b'), mine = document.createElement('span'), them = document.createElement('small');
+    sc.className = 'chr-sc'; mine.textContent = numTxt(c.s); them.textContent = tr('chalVs', numTxt(c.bs)); sc.append(mine, them);
+    tag.className = 'chr-tag ' + k; tag.textContent = tr(k === 'win' ? 'chalResWin' : k === 'lose' ? 'chalResLose' : 'chalResTie');
+    if (!FRS.profs[c.to] && CH.profs[c.to]) FRS.profs[c.to] = CH.profs[c.to];   // (frRow reads the friends' profiles: one no longer a friend too)
+    const row = frRow(c.to, chalName(c.g), [sc, tag]); row.classList.add('chr-row');
+    return row;
+  }));
+  $('#chalres').hidden = false; sfx(wins ? 'mission' : 'pick');
+  fitLine([...$('#chr-list').querySelectorAll('.fr-tx b')], 12);
+}
+$('#btn-chr-ok').addEventListener('click', () => {
+  sfx('pick');
+  $('#chalres').hidden = true; CH.showing = null;
+  const list = CH.res || []; CH.res = null;
+  for (const c of list) c.seen = true;   // (not shown again this run; offline: again when read next time)
+  NET.chalSeen(list.map(c => c.id)).then(done => {
+    const w = list.filter(c => done.includes(c.id) && c.bs < c.s).length;
+    if (w) { walletPut(x => { x.coins += w * CHAL_WIN; }); toast(tr('gotCoins', numTxt(w * CHAL_WIN))); }
+    if (done.length < list.length) CH.at = 0;
+  }, () => { CH.at = 0; });
+});
+// ---- sending: from the result, the friends (today's left for each)
+let chpGame = null, chpScore = 0;
+function chalPickOpen() {
+  if (!endGame || !ME) return;
+  chpGame = endGame; chpScore = END[endGame].score();
+  $('#chp-sub').textContent = tr('chalSub', chalName(chpGame), numTxt(chpScore));
+  $('#chalpick').hidden = false; chalPickUI(); $('#chp-list').scrollTop = 0;
+  Promise.all([frLoad(true), chalPull(true)]).then(chalPickUI);
+}
+function chalPickUI() {
+  if ($('#chalpick').hidden) return;
+  const list = $('#chp-list'), m = frMine(), cm = chalMine(), today = frToday();
+  if (!m || !cm || today == null) { list.replaceChildren(pickNote(tr(FRS.busy || CH.busy ? 'loading' : 'loginErr'))); return; }
+  const friends = m.friends.filter(f => frProf(f.uid)).sort((a, b) => (frProf(b.uid).seen || 0) - (frProf(a.uid).seen || 0));
+  if (!friends.length) { list.replaceChildren(pickNote(tr('chalNoFr'))); return; }
+  const top = list.scrollTop;
+  list.replaceChildren(...friends.map(f => {
+    const left = Math.max(0, NET.CHAL_DAY - cm.outbox.filter(o => o.to === f.uid && o.day === today).length);
+    const b = frBtn(tr(left ? 'chalSend' : 'chalSentBtn'), left ? 'yes' : '', () => chalSendTo(f.uid));
+    b.disabled = !left || CH.sending;
+    return frRow(f.uid, left ? tr('chalLeft', left) : tr('chalNoneLeft'), [b]);
+  }));
+  list.scrollTop = top;
+  fitLine([...list.querySelectorAll('.fr-tx b')], 12);
+}
+async function chalSendTo(uid) {
+  const cm = chalMine(), today = frToday();
+  if (CH.sending || !cm || today == null || !chpGame) return;
+  CH.sending = true; chalPickUI();
+  try {
+    const r = await NET.chalSend(uid, chpGame, chpScore, today, cm.outbox);
+    cm.outbox.push({ id: r.id, from: ME.uid, to: uid, g: chpGame, s: chpScore, t: Date.now(), day: today, r: '', bs: null, seen: false });
+    sfx('pick'); toast(tr('chalSent', frName(uid)));
+  } catch (e) {
+    sfx('back'); toast(tr(e && e.code === 'full' ? 'chalFull' : e && e.code === 'offline' ? 'delOff' : 'chalFail'));
+    if (e && e.code === 'full') await chalPull(true);
+  } finally { CH.sending = false; chalPickUI(); }
+}
+$('#btn-res-chal').addEventListener('click', () => { sfx('pick'); chalPickOpen(); });
+$('#btn-chp-close').addEventListener('click', () => { sfx('back'); $('#chalpick').hidden = true; });
 
 // ---- titles: 50, from easy to hard, earned from the account's own records (games played, each game's count, bests, the
 // heroes, friends, invites, the weekly rankings' places); once earned they stay. Kept with the wallet (ttl: { got: the
@@ -7509,7 +8180,7 @@ $('#btn-res-again').addEventListener('click', () => { sfx('pick'); const g = res
 $('#btn-res-rank').addEventListener('click', () => { sfx('pick'); if (endGame) rkBoard(endGame); });
 $('#btn-res-list').addEventListener('click', () => { sfx('pick'); const g = resClose(); if (g) afterResult(() => END[g].list()); });
 $('#btn-mini-pause').addEventListener('click', () => { sfx('pick'); miniPause(); });
-$('#btn-mini-resume').addEventListener('click', () => { sfx('pick'); $('#mini-menu').hidden = true; MG.st = 'play'; MG.last = performance.now(); musicStart(false); });
+$('#btn-mini-resume').addEventListener('click', () => { sfx('pick'); $('#mini-menu').hidden = true; MG.st = rvBack('acorn'); MG.last = performance.now(); musicStart(false); });
 $('#btn-mini-quit').addEventListener('click', () => { sfx('pick'); miniFinish(); closeMini(); });
 
 /* ---------- mini game: 토끼 계단 (Bunny Stairs). After a 3 second countdown the rabbit hops up the zigzag steps on its
@@ -8045,20 +8716,37 @@ function fmPics() {
   const k = g.rh / FM_RAC_H;
   for (const n of Object.keys(FM_ART)) if (fmArt[n]) P.rac[n] = artPic(fmArt[n], fmArt[n].naturalWidth * k, fmArt[n].naturalHeight * k);
   P.k = k;
-  // the box: a wooden tub open at the top, a light panel inside
+  // the box (2026-12-31): a wooden crate open at the top - its planks with grain, iron corners and nails - round a
+  // pane of glass (light at its top, two soft glints)
   const w = g.bw + g.wall * 2, h = g.bh + g.wall;
   P.box = miniPic(w + 4, h + 8, x => {
-    const X = 2, Y = 0, r = 14;
-    x.fillStyle = 'rgba(255, 248, 225, 0.16)'; x.fillRect(X + g.wall, Y, g.bw, g.bh);
-    const wood = (x0, y0, ww, hh, rad) => {
-      rr(x, x0, y0 + 4, ww, hh, rad); x.fillStyle = 'rgba(0,0,0,0.28)'; x.fill();
-      rr(x, x0, y0, ww, hh, rad);
-      const gr = x.createLinearGradient(x0, y0, x0 + ww, y0 + hh); gr.addColorStop(0, '#d9a066'); gr.addColorStop(1, '#a5672f'); x.fillStyle = gr; x.fill();
-      x.lineWidth = 3; x.strokeStyle = MOL; x.stroke();
+    const X = 2, Y = 0, ww = g.wall, iw = g.bw, ih = g.bh;
+    const gl = x.createLinearGradient(0, Y, 0, Y + ih); gl.addColorStop(0, 'rgba(235,250,255,0.30)'); gl.addColorStop(1, 'rgba(210,240,255,0.12)');
+    x.fillStyle = gl; x.fillRect(X + ww, Y, iw, ih);
+    x.save(); x.beginPath(); x.rect(X + ww, Y, iw, ih); x.clip();
+    x.fillStyle = 'rgba(255,255,255,0.13)';
+    for (const [f, k] of [[0.18, 0.09], [0.34, 0.035]]) { x.beginPath(); x.moveTo(X + ww + iw * f, Y + ih); x.lineTo(X + ww + iw * (f + k), Y + ih); x.lineTo(X + ww + iw * (f + k + 0.5), Y); x.lineTo(X + ww + iw * (f + 0.5), Y); x.closePath(); x.fill(); }
+    x.restore();
+    x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1.5; x.strokeRect(X + ww + 1, Y + 1, iw - 2, ih - 2);
+    const plank = (x0, y0, pw, ph, rad, along) => {
+      rr(x, x0, y0 + 4, pw, ph, rad); x.fillStyle = 'rgba(0,0,0,0.28)'; x.fill();
+      rr(x, x0, y0, pw, ph, rad);
+      const gr = along ? x.createLinearGradient(0, y0, 0, y0 + ph) : x.createLinearGradient(x0, 0, x0 + pw, 0);
+      gr.addColorStop(0, '#e8b47a'); gr.addColorStop(0.45, '#c88a4c'); gr.addColorStop(1, '#9a5e2a'); x.fillStyle = gr; x.fill();
+      x.save(); rr(x, x0, y0, pw, ph, rad); x.clip(); x.strokeStyle = 'rgba(90,50,20,0.38)'; x.lineWidth = 1.1;
+      if (along) for (const f of [0.35, 0.68]) { x.beginPath(); x.moveTo(x0, y0 + ph * f); x.bezierCurveTo(x0 + pw * 0.3, y0 + ph * (f - 0.12), x0 + pw * 0.6, y0 + ph * (f + 0.12), x0 + pw, y0 + ph * f); x.stroke(); }
+      else for (const f of [0.32, 0.66]) { x.beginPath(); x.moveTo(x0 + pw * f, y0); x.bezierCurveTo(x0 + pw * (f - 0.12), y0 + ph * 0.3, x0 + pw * (f + 0.12), y0 + ph * 0.6, x0 + pw * f, y0 + ph); x.stroke(); }
+      x.fillStyle = 'rgba(255,240,210,0.35)'; if (along) x.fillRect(x0, y0 + 1, pw, 2); else x.fillRect(x0 + 1, y0, 2, ph);
+      x.restore();
+      rr(x, x0, y0, pw, ph, rad); x.lineWidth = 3; x.strokeStyle = MOL; x.stroke();
     };
-    wood(X, Y - 4, g.wall, h + 4, 5);
-    wood(X + w - g.wall, Y - 4, g.wall, h + 4, 5);
-    wood(X, Y + g.bh, w, g.wall, Math.min(r, g.wall / 2));
+    plank(X, Y - 4, ww, h + 4, 4, false);
+    plank(X + w - ww, Y - 4, ww, h + 4, 4, false);
+    plank(X, Y + ih, w, ww, Math.min(5, ww / 2), true);
+    const iron = (cx, cy) => { rr(x, cx - 7, cy - 7, 14, 14, 3); x.fillStyle = '#6f7682'; x.fill(); x.lineWidth = 2; x.strokeStyle = MOL; x.stroke();
+      x.beginPath(); x.arc(cx, cy, 2.2, 0, Math.PI * 2); x.fillStyle = '#d6dbe2'; x.fill(); };
+    iron(X + ww / 2, Y + ih + ww / 2); iron(X + w - ww / 2, Y + ih + ww / 2);
+    for (const px of [X + ww / 2, X + w - ww / 2]) for (const f of [0.08, 0.5]) { x.beginPath(); x.arc(px, Y + ih * f, 1.8, 0, Math.PI * 2); x.fillStyle = '#4b2e16'; x.fill(); }
   });
   return (FM.img = P);
 }
@@ -9258,7 +9946,7 @@ function closeMushroom() {
   hideScreen('mushroom');
   lobbyInfo();
 }
-function msPause() { if (MS.st !== 'play') return; MS.st = 'pause'; musicStop(); $('#ms-menu').hidden = false; }
+function msPause() { if (MS.st !== 'play' && MS.st !== 'count') return; MS.st = 'pause'; musicStop(); $('#ms-menu').hidden = false; }
 function msFrame(now) {
   MS.raf = requestAnimationFrame(msFrame);
   const dt = Math.min(0.05, Math.max(0, (now - MS.last) / 1000)); MS.last = now;
@@ -9352,10 +10040,10 @@ mscv.addEventListener('pointerdown', e => {
   else if (MS.sel >= 0) { MS.sel = -1; gsfx('msDrop', 1, 'back'); }   // a tap off the baskets puts the lifted ones back
 });
 addEventListener('resize', () => { if (MS.st !== 'off') msResize(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && MS.st === 'play') msPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (MS.st === 'play' || MS.st === 'count')) msPause(); });
 $('#mg-mushroom').addEventListener('click', () => { sfx('pick'); openMushroom(); });
 $('#btn-ms-pause').addEventListener('click', () => { sfx('pick'); msPause(); });
-$('#btn-ms-resume').addEventListener('click', () => { sfx('pick'); $('#ms-menu').hidden = true; MS.st = 'play'; MS.last = performance.now(); musicStart(false); });
+$('#btn-ms-resume').addEventListener('click', () => { sfx('pick'); $('#ms-menu').hidden = true; MS.st = rvBack('mushroom'); MS.last = performance.now(); musicStart(false); });
 $('#btn-ms-quit').addEventListener('click', () => { sfx('pick'); msFinish(); closeMushroom(); });
 $('#ms-undo').addEventListener('click', () => msUndo());
 /* ---------- mini game: 부엉이 우체국 (Owl Post). Things wait in a column that comes down out of the owl's post box:
@@ -9540,7 +10228,7 @@ function closeOwlPost() {
   hideScreen('owlpost');
   lobbyInfo();
 }
-function opPause() { if (OP.st !== 'play') return; OP.st = 'pause'; musicStop(); $('#op-menu').hidden = false; }
+function opPause() { if (OP.st !== 'play' && OP.st !== 'count') return; OP.st = 'pause'; musicStop(); $('#op-menu').hidden = false; }
 function opFrame(now) {
   OP.raf = requestAnimationFrame(opFrame);
   const dt = Math.min(0.05, Math.max(0, (now - OP.last) / 1000)); OP.last = now;
@@ -9714,10 +10402,10 @@ addEventListener('keydown', e => {
   if (i >= 0) { opSend(i); e.preventDefault(); }
 });
 addEventListener('resize', () => { if (OP.st !== 'off') opResize(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && OP.st === 'play') opPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (OP.st === 'play' || OP.st === 'count')) opPause(); });
 $('#mg-owlpost').addEventListener('click', () => { sfx('pick'); openOwlPost(); });
 $('#btn-op-pause').addEventListener('click', () => { sfx('pick'); opPause(); });
-$('#btn-op-resume').addEventListener('click', () => { sfx('pick'); $('#op-menu').hidden = true; OP.st = 'play'; OP.last = performance.now(); musicStart(false); });
+$('#btn-op-resume').addEventListener('click', () => { sfx('pick'); $('#op-menu').hidden = true; OP.st = rvBack('owlpost'); OP.last = performance.now(); musicStart(false); });
 $('#btn-op-quit').addEventListener('click', () => { sfx('pick'); opFinish(); closeOwlPost(); });
 /* ---------- mini game: 카멜레온 찾기 (Chameleon Hunt). A board of the same leaf, and one of them is the chameleon: like a
    spot-the-difference, a tiny bite is nibbled out of its edge (top, bottom or a side).
@@ -9772,12 +10460,13 @@ function cmBest() { try { return parseInt(localStorage.getItem(CM_BEST) || '0', 
 // sizes on screen: the round and the clock on top, the board in the middle of what is left, its square cells as big as
 // fit (the full width, up to 520px)
 // with items, the round and clock row taller: their button at its left
-const cmTop = () => (IT && IT.game === 'chameleon' ? 66 : 44);
+const cmTop = () => 44;
+const cmBot = () => (IT && IT.game === 'chameleon' ? 74 : 0);   // (2027-01-01) the item button's room, under the leaves (the round and clock row was made taller for it)
 function cmGeo() {
-  const W = CM.W, H = CM.H, top = cmTop(), pad = 14, inner = 10, cols = CM.cols, rows = CM.rows;
-  const cell = Math.min((Math.min(W - 2 * pad, 520) - 2 * inner) / cols, (H - top - 2 * pad - 2 * inner) / rows);
+  const W = CM.W, H = CM.H, Hb = H - cmBot(), top = cmTop(), pad = 14, inner = 10, cols = CM.cols, rows = CM.rows;
+  const cell = Math.min((Math.min(W - 2 * pad, 520) - 2 * inner) / cols, (Hb - top - 2 * pad - 2 * inner) / rows);
   const bw = cols * cell + 2 * inner, bh = rows * cell + 2 * inner;
-  const x = Math.round((W - bw) / 2), y = Math.round(top + (H - top - bh) / 2);
+  const x = Math.round((W - bw) / 2), y = Math.round(top + (Hb - top - bh) / 2);
   return { W, H, top, x, y, bw, bh, cols, rows, inner, cell, leaf: cell * 0.86 };
 }
 const cmCell = (g, i) => ({ cx: g.x + g.inner + (i % g.cols + 0.5) * g.cell, cy: g.y + g.inner + (Math.floor(i / g.cols) + 0.5) * g.cell });
@@ -9826,7 +10515,7 @@ function openChameleon() {
 function cmStart() {
   $('#cm-menu').hidden = true;
   cmResize();
-  CM.seq = cmSizes(CM.W, CM.H, cmTop());
+  CM.seq = cmSizes(CM.W, CM.H - cmBot(), cmTop());
   endBest('chameleon');
   Object.assign(CM, { st: 'play', time: CM_T0, score: 0, plain: 0, combo: 0, best: cmBest(), found: 0, shake: -1, shakeT: 0, pops: [], sparks: [] });
   cmRound(1);
@@ -9890,7 +10579,7 @@ function closeChameleon() {
   hideScreen('chameleon');
   lobbyInfo();
 }
-function cmPause() { if (CM.st !== 'play') return; CM.st = 'pause'; musicStop(); $('#cm-menu').hidden = false; }
+function cmPause() { if (CM.st !== 'play' && CM.st !== 'count') return; CM.st = 'pause'; musicStop(); $('#cm-menu').hidden = false; }
 function cmFrame(now) {
   CM.raf = requestAnimationFrame(cmFrame);
   const dt = Math.min(0.05, Math.max(0, (now - CM.last) / 1000)); CM.last = now;
@@ -9997,10 +10686,10 @@ cmcv.addEventListener('pointerdown', e => {
   cmTap(row * g.cols + col);
 });
 addEventListener('resize', () => { if (CM.st !== 'off') cmResize(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && CM.st === 'play') cmPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (CM.st === 'play' || CM.st === 'count')) cmPause(); });
 $('#mg-chameleon').addEventListener('click', () => { sfx('pick'); openChameleon(); });
 $('#btn-cm-pause').addEventListener('click', () => { sfx('pick'); cmPause(); });
-$('#btn-cm-resume').addEventListener('click', () => { sfx('pick'); $('#cm-menu').hidden = true; CM.st = 'play'; CM.last = performance.now(); musicStart(false); });
+$('#btn-cm-resume').addEventListener('click', () => { sfx('pick'); $('#cm-menu').hidden = true; CM.st = rvBack('chameleon'); CM.last = performance.now(); musicStart(false); });
 $('#btn-cm-quit').addEventListener('click', () => { sfx('pick'); cmFinish(); closeChameleon(); });
 /* ---------- mini game: 비버 다리 놓기 (Beaver Bridge). The beaver stands on the edge of a stump in the river. Hold the
    screen: a log grows up from the edge. Let go: it falls across to the next stump. Long enough and not too long, the
@@ -10229,6 +10918,64 @@ function bvFell() {
   BV.phase = 'drop'; BV.t = 0; BV.vy = -120 * g.s; BV.splashed = false;
   gsfx('bvFall', 1, 'over'); buzz(40);
 }
+/* The swim ring (2026-12-31 "떨어졌을 때 살려내는 아이템"): bought on the start card, it waits; the first fall into the river,
+   at the splash, the beaver comes up in a red and white ring, floats a moment, and leaps back onto the stump it fell from
+   (the view going back with it); the log that failed slides under the water. The miss shown as the other saves show it
+   (the screen's red edges, the shake), and the run of crossings over. Times in s: up out of the water; afloat until; the leap */
+const BV_SAVE = { up: 0.22, jump: 0.62, leap: 0.42 };
+function bvSave() {
+  const g = bvGeo(), a = BV.stumps[BV.cur];
+  BV.save = { x: BV.bx, cam: BV.cam, home: a.x + a.w - g.bh * 0.35, camHome: a.x + a.w - g.stand };
+  Object.assign(BV, { phase: 'save', t: 0, spin: 0, vy: 0, combo: 0 });
+  missFx($('#beaver'), bvcv); gsfx('stTheme', 1, 'missionNew'); buzz(25);
+}
+// the ring: an upright ellipse ring R wide (half), the hole r, squashed k (as the stumps' tops are seen), in two halves -
+// the far one (above the hole's middle) drawn behind the beaver, the near one in front of it. A picture each (shapePic)
+const BV_TUBE = { R: 0.62, r: 0.3, k: 0.4 };   // parts of the beaver's height
+function bvTubePic(c, g, near) {
+  const R = BV_TUBE.R * g.bh, r = BV_TUBE.r * g.bh, k = BV_TUBE.k, t = R - r, ry = R * k + t * 0.62, hy = -t * k * 0.45, o = 3 * g.s + 2;
+  return { R, ry, hy, o, pic: shapePic(c, ['bv-tube', near ? 1 : 0, g.bh].join('|'), 2 * (R + o), 2 * (ry + o), d => {
+    d.translate(R + o, ry + o);
+    d.beginPath(); if (near) d.rect(-R - o, hy, 2 * (R + o), ry + o - hy); else d.rect(-R - o, -ry - o, 2 * (R + o), hy + ry + o); d.clip();
+    const edge = () => { d.beginPath(); d.ellipse(0, 0, R, ry, 0, 0, Math.PI * 2); d.moveTo(r, hy); d.ellipse(0, hy, r, r * k, 0, 0, Math.PI * 2); };
+    d.save(); edge(); d.clip('evenodd');
+    d.fillStyle = '#ef4128'; d.fillRect(-R, -ry, 2 * R, 2 * ry);
+    d.fillStyle = '#fff6ea';   // four white bands, across the tube
+    for (const a of [0.25, 0.75, 1.25, 1.75]) {
+      const u = a * Math.PI, w = 0.17;
+      d.beginPath(); d.moveTo(0, hy); d.lineTo(Math.cos(u - w) * R * 2, hy + Math.sin(u - w) * R * 2 * k); d.lineTo(Math.cos(u + w) * R * 2, hy + Math.sin(u + w) * R * 2 * k); d.closePath(); d.fill();
+    }
+    const rd = d.createRadialGradient(0, hy - ry * 0.2, r * 0.9, 0, hy, R * 1.05);   // the tube's roundness: shade by the hole and the rim, lit between
+    rd.addColorStop(0, 'rgba(60,0,0,0.35)'); rd.addColorStop(0.25, 'rgba(255,255,255,0)'); rd.addColorStop(0.55, 'rgba(255,255,255,0.18)'); rd.addColorStop(0.8, 'rgba(0,0,0,0)'); rd.addColorStop(1, 'rgba(60,0,0,0.3)');
+    d.save(); d.scale(1, ry / R); d.fillStyle = rd; d.fillRect(-R, -R * 2, 2 * R, 4 * R); d.restore();
+    const sh = d.createLinearGradient(0, -ry, 0, ry);   // light on the top, shade toward the water
+    sh.addColorStop(0, 'rgba(255,255,255,0.15)'); sh.addColorStop(0.55, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(70,10,0,0.32)');
+    d.fillStyle = sh; d.fillRect(-R, -ry, 2 * R, 2 * ry);
+    d.strokeStyle = 'rgba(255,255,255,0.8)'; d.lineWidth = 2.6 * g.s; d.lineCap = 'round';   // the glints on the near side
+    const gr = (R + r) / 2, gy = hy + (ry - r * k) * 0.28;
+    d.beginPath(); d.ellipse(0, gy, gr, gr * k + t * 0.1, 0, Math.PI * 0.6, Math.PI * 0.82); d.stroke();
+    d.beginPath(); d.ellipse(0, gy, gr, gr * k + t * 0.1, 0, Math.PI * 1.15, Math.PI * 1.3); d.stroke();
+    d.restore();
+    d.lineWidth = 2.4 * g.s; d.strokeStyle = MOL; edge(); d.stroke();
+  }) };
+}
+function bvSaveDraw(c, g, P, X) {
+  const S = BV.save, t = BV.t, wl = g.base, jump = t >= BV_SAVE.jump, q = jump ? Math.min(1, (t - BV_SAVE.jump) / BV_SAVE.leap) : 0;
+  const ringY = wl - 2 * g.s + (t > BV_SAVE.up ? Math.sin((t - BV_SAVE.up) * 10) * 1.6 * g.s : 0), afloat = ringY + g.bh * 0.18;
+  const fy = t < BV_SAVE.up ? wl + g.bh * 1.15 + (afloat - wl - g.bh * 1.15) * ease(t / BV_SAVE.up)   // up out of the water
+    : !jump ? afloat : afloat + (g.top - afloat) * q - g.bh * 3.2 * q * (1 - q);   // afloat; the leap (an arc)
+  const rx = X(S.x) + g.bh * 0.04, ra = jump ? Math.max(0, 1 - q * 1.6) : 1, rs = popScale(t * 1000), sink = jump ? q * 6 * g.s : 0;
+  const far = bvTubePic(c, g, false), near = bvTubePic(c, g, true);
+  const tube = T => { c.save(); c.globalAlpha = ra; c.translate(rx, ringY + sink); c.scale(rs, rs); stampPic(c, T.pic, 0, 0, T.R + T.o, T.ry + T.o); c.restore(); };
+  if (ra > 0) tube(far);
+  c.save(); c.beginPath(); c.rect(0, 0, BV.W, wl + 1 * g.s); c.clip();   // under the water line, hidden
+  c.translate(X(BV.bx), fy);
+  const n = jump && q < 1 ? 'joy1' : 'idle', pic = P[n] || P.idle;
+  if (pic) { const w = pic.width / dpr, h = pic.height / dpr; c.drawImage(pic, -BV_POSE[n][0] * w, -BV_POSE[n][1] * h, w, h); }
+  else bvBeaver(c, g.s, 'stand', 0);
+  c.restore();
+  if (ra > 0) tube(near);
+}
 function bvFinish() {
   if (BV.st === 'over' || BV.st === 'off') return false;
   BV.st = 'over';
@@ -10278,6 +11025,11 @@ function bvUpdate(dt) {
       const q = Math.min(1, BV.t / BV_PAN);
       BV.cam = BV.camFrom + (BV.camTo - BV.camFrom) * ease(q);
       if (q >= 1) { BV.cam = BV.camTo; BV.phase = 'idle'; if (BV.held) bvPress(); }   // held through the move: grow at once
+    } else if (BV.phase === 'save') {   // in the swim ring: up, afloat a moment, then a leap back onto the stump (the view with it)
+      const S = BV.save, q = Math.max(0, Math.min(1, (BV.t - BV_SAVE.jump) / BV_SAVE.leap));
+      BV.sink = (g.base - g.top + g.lw * 2) * ease(Math.min(1, BV.t / BV_SAVE.jump));   // the log that failed slides under
+      BV.bx = S.x + (S.home - S.x) * q; BV.cam = S.cam + (S.camHome - S.cam) * ease(q);
+      if (q >= 1) { Object.assign(BV, { phase: 'idle', t: 0, log: 0, lean: 0, sink: 0, by: 0, vy: 0, spin: 0, splashed: false, bx: S.home, cam: S.camHome, camTo: S.camHome, save: null }); if (BV.held) bvPress(); }
     } else if (BV.phase === 'drop') {   // the beaver falls, turning; the log tips down after it
       BV.vy += 1600 * g.s * dt; BV.by += BV.vy * dt; BV.spin += dt * 5;
       if (BV.lean < 2) BV.lean = Math.min(2, BV.lean + dt / 0.3);
@@ -10286,6 +11038,7 @@ function bvUpdate(dt) {
         for (let i = 0; i < 12; i++) { const a = -Math.PI * (0.15 + 0.7 * i / 11); BV.drops.push({ x: BV.bx - BV.cam, y: g.base, vx: Math.cos(a) * 160 * g.s, vy: Math.sin(a) * 260 * g.s, t: 0 }); }
         for (let i = 0; i < 3; i++) BV.rings.push({ x: BV.bx - BV.cam, t: -i * 0.18 });
         gsfx('bvSplash', 1, 'land');   // last: the splash is already set going
+        if (itemTake('beaver', 'bvring')) { bvSave(); return; }   // the swim ring: out of the river again
       }
       if (BV.t > 0.9) bvGameOver();
     }
@@ -10353,11 +11106,13 @@ function bvDraw(now) {
   c.save(); c.beginPath(); c.rect(0, 0, BV.W, g.base); c.clip();
   for (const l of BV.logs) if (X(l.x + l.L) > -20) bvLog(c, g, X(l.x), g.top, l.L, 1);
   const a = BV.stumps[BV.cur];
-  if (a) bvLog(c, g, X(a.x + a.w), g.top, BV.log, BV.lean, true);
+  if (a) bvLog(c, g, X(a.x + a.w), g.top + (BV.sink || 0), BV.log, BV.lean, true);
   c.restore();
   if (BV.tape > 0 && (BV.phase === 'idle' || BV.phase === 'grow') && a && BV.stumps[BV.cur + 1]) bvTape(c, g, X(a.x + a.w) - g.lw / 2, (BV.stumps[BV.cur + 1].x + BV.stumps[BV.cur + 1].w / 2) - (a.x + a.w), now);
-  // the beaver; falling, it turns over and goes under the water at the stumps' feet
-  if (BV.phase !== 'drop' || g.top + BV.by < g.base + g.bh * 1.2) {
+  // the beaver; falling, it turns over and goes under the water at the stumps' feet (saved by the swim ring: bvSaveDraw)
+  const ripples = () => { for (const r of BV.rings) if (r.t > 0) bvRing(c, g, r.x, g.bh * 0.3 + r.t * 30 * g.s, r.t, 1 - r.t); };
+  if (BV.phase === 'save') { ripples(); bvSaveDraw(c, g, P, X); }   // (the splash's rings under the swim ring)
+  else if (BV.phase !== 'drop' || g.top + BV.by < g.base + g.bh * 1.2) {
     c.save();
     if (BV.phase === 'drop') { c.beginPath(); c.rect(0, 0, BV.W, g.base); c.clip(); }
     const bob = BV.phase === 'walk' ? Math.abs(Math.sin(BV.t * Math.PI / BV_STEP)) * 2 * g.s : 0;
@@ -10368,7 +11123,7 @@ function bvDraw(now) {
     else bvBeaver(c, g.s, BV.phase === 'grow' ? 'hold' : BV.phase === 'walk' ? 'walk' : 'stand', BV.t * 14);
     c.restore();
   }
-  for (const r of BV.rings) if (r.t > 0) bvRing(c, g, r.x, g.bh * 0.3 + r.t * 30 * g.s, r.t, 1 - r.t);
+  if (BV.phase !== 'save') ripples();
   for (const d of BV.drops) { c.globalAlpha = Math.max(0, 1 - d.t / 0.8); c.beginPath(); c.arc(d.x, d.y, 3.2 * g.s, 0, Math.PI * 2); c.fillStyle = '#e4f7ff'; c.fill(); }
   c.globalAlpha = 1;
   for (const p of BV.pops) {
@@ -11171,7 +11926,7 @@ function closeCaterpillar() {
   hideScreen('caterpillar');
   lobbyInfo();
 }
-function cpPause() { if (CP.st !== 'play') return; CP.st = 'pause'; cpTouch = null; musicStop(); $('#cp-menu').hidden = false; }
+function cpPause() { if (CP.st !== 'play' && CP.st !== 'count') return; CP.st = 'pause'; cpTouch = null; musicStop(); $('#cp-menu').hidden = false; }
 function cpFrame(now) {
   CP.raf = requestAnimationFrame(cpFrame);
   const dt = Math.min(0.05, Math.max(0, (now - CP.last) / 1000)); CP.last = now;
@@ -11383,7 +12138,7 @@ function cpDraw(now) {
     liveText(p, c, p.text, 0, 0, p.size, p.look, 'center', dpr);
     c.restore();
   }
-  if (cpTouch && CP.st === 'play') {   // the thumb's stick: a ring where it went down, the knob under the thumb
+  if (cpTouch && rvOn(CP.st)) {   // the thumb's stick: a ring where it went down, the knob under the thumb
     // (pictures, drawn once - 2026-12-26: their rings were stroked here, and one stroke puts the whole canvas into its
     // costly mode (shapePic); the stick shows all the time a thumb steers, so real play ran in it: a big caterpillar at
     // 16 frames a second through the GPU path instead of 59, its magnet at 15. The tests never held a thumb down)
@@ -11429,7 +12184,7 @@ function cpStick(e) {
   if (L > 6) CP.me.aim = Math.atan2(dy, dx);
 }
 cpcv.addEventListener('pointerdown', e => {
-  if (CP.st !== 'play') return;
+  if (!rvOn(CP.st)) return;   // (in the count too: the stick set before it goes on)
   e.preventDefault();
   const r = cpcv.getBoundingClientRect();
   cpTouch = { id: e.pointerId, bx: e.clientX - r.left, by: e.clientY - r.top, x: 0, y: 0 };
@@ -11437,7 +12192,7 @@ cpcv.addEventListener('pointerdown', e => {
   if (!CP.started) { CP.started = true; CP.last = performance.now(); }
   cpStick(e);
 });
-cpcv.addEventListener('pointermove', e => { if (cpTouch && e.pointerId === cpTouch.id && CP.st === 'play') cpStick(e); });
+cpcv.addEventListener('pointermove', e => { if (cpTouch && e.pointerId === cpTouch.id && rvOn(CP.st)) cpStick(e); });
 for (const ev of ['pointerup', 'pointercancel']) cpcv.addEventListener(ev, e => { if (cpTouch && e.pointerId === cpTouch.id) cpTouch = null; });
 addEventListener('keydown', e => {   // on a keyboard: left and right turn it
   if (CP.st !== 'play') return;
@@ -11445,10 +12200,10 @@ addEventListener('keydown', e => {   // on a keyboard: left and right turn it
   if (d) { CP.started = true; CP.me.aim = cpAng(CP.me.a + d * 1.2); e.preventDefault(); }
 });
 addEventListener('resize', () => { if (CP.st !== 'off') cpResize(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && CP.st === 'play') cpPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (CP.st === 'play' || CP.st === 'count')) cpPause(); });
 $('#mg-caterpillar').addEventListener('click', () => { sfx('pick'); openCaterpillar(); });
 $('#btn-cp-pause').addEventListener('click', () => { sfx('pick'); cpPause(); });
-$('#btn-cp-resume').addEventListener('click', () => { sfx('pick'); $('#cp-menu').hidden = true; CP.st = 'play'; CP.last = performance.now(); musicStart(false); });
+$('#btn-cp-resume').addEventListener('click', () => { sfx('pick'); $('#cp-menu').hidden = true; CP.st = rvBack('caterpillar'); CP.last = performance.now(); musicStart(false); });
 $('#btn-cp-quit').addEventListener('click', () => { sfx('pick'); cpFinish(); closeCaterpillar(); });
 /* ---------- mini game: 도토리 컵 찾기 (Acorn Cups). The acorn is shown under one of the cups, the cup goes down, the cups
    are shuffled; tap the one it is under. Right: 1000 (100 more each round) and the next round, shuffled more and faster
@@ -11615,7 +12370,7 @@ function closeCups() {
   hideScreen('cups');
   lobbyInfo();
 }
-function cuPause() { if (CU.st !== 'play') return; CU.st = 'pause'; musicStop(); $('#cu-menu').hidden = false; }
+function cuPause() { if (CU.st !== 'play' && CU.st !== 'count') return; CU.st = 'pause'; musicStop(); $('#cu-menu').hidden = false; }
 function cuFrame(now) {
   CU.raf = requestAnimationFrame(cuFrame);
   const dt = Math.min(0.05, Math.max(0, (now - CU.last) / 1000)); CU.last = now;
@@ -12730,6 +13485,7 @@ function fgResize() {
   for (const [el, h] of [[wt.querySelector('.w'), 480 * k], [wt.querySelector('.sh'), 360 * k]]) {
     el.style.height = FG.H + h * 2 + 'px'; el.style.backgroundSize = `${rw}px ${h}px`; el.dataset.h = h;
   }
+  dockTopPlace();
 }
 // the water's two pictures moved to where the canvas would have drawn them (off: how far the stream has gone)
 function fgWater(off, off2) {
@@ -12838,6 +13594,7 @@ function fgFrame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - FG.last) / 1000)); FG.last = now;
   if (FG.st === 'play' || FG.st === 'dying' || FG.st === 'over') fgUpdate(dt);
   fgDraw(now);
+  fgDockFade();
 }
 function fgUpdate(dt) {
   const g = fgGeo();
@@ -13307,10 +14064,10 @@ cucv.addEventListener('pointerdown', e => {
   cuPick(CU.cups.findIndex(cup => cup.slot === slot));
 });
 addEventListener('resize', () => { if (CU.st !== 'off') cuResize(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && CU.st === 'play') cuPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && (CU.st === 'play' || CU.st === 'count')) cuPause(); });
 $('#mg-cups').addEventListener('click', () => { sfx('pick'); openCups(); });
 $('#btn-cu-pause').addEventListener('click', () => { sfx('pick'); cuPause(); });
-$('#btn-cu-resume').addEventListener('click', () => { sfx('pick'); $('#cu-menu').hidden = true; CU.st = 'play'; CU.last = performance.now(); musicStart(false); });
+$('#btn-cu-resume').addEventListener('click', () => { sfx('pick'); $('#cu-menu').hidden = true; CU.st = rvBack('cups'); CU.last = performance.now(); musicStart(false); });
 $('#btn-cu-quit').addEventListener('click', () => { sfx('pick'); cuFinish(); closeCups(); });
 /* ---------- giving up from a pause menu (2026-12-20 "중간에 게임 포기누르면 그 점수에서 끝나게"): the game ends where it is,
    as at its own game over (its sound, its score kept, the missions and the boards), and goes straight to its result with that
@@ -13345,9 +14102,9 @@ const WEB_ONLY = (() => {
 })();
 if (WEB_ONLY) { $('#webonly').hidden = false; $('#splash-touch').hidden = true; }
 $('#splash').addEventListener('click', e => {
-  if (WEB_ONLY || $('#splash').classList.contains('out') || !$('#login').hidden || !$('#nick').hidden) return;
+  if (WEB_ONLY || !splashKnown || $('#splash').classList.contains('out') || !$('#login').hidden || !$('#nick').hidden) return;   // (the line not up yet: nothing)
   sfx('pick');   // the first touch also wakes the audio
-  if (ME) { openLobby(false, false); hideScreen('splash'); } else enter();   // signed in already: the first screen
+  splashGo();
 });
 $('#btn-google').addEventListener('click', async () => {
   sfx('pick'); loginUI('wait');
@@ -13793,7 +14550,8 @@ function fancyLive(ctx, str, x, y, size, look, t, align, thin) {
   ctx.font = `${Math.round(size)}px ${look.font || FANCY}`;
   ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   const w = ctx.measureText(str).width, x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
-  const lw = size * (thin ? 0.24 : 0.28), drop = size * 0.1;
+  const tp = size <= 32 ? 1 : Math.max(0.5, 1 - (size - 32) / 176);   // (2026-12-31: big numbers' outline tapered - at 120 px it closed round a thin 1 or 2 into a dark slab)
+  const lw = size * (thin ? 0.24 : 0.28) * tp, drop = size * 0.1 * (0.5 + 0.5 * tp);
   ctx.fillStyle = OL; ctx.strokeStyle = OL; ctx.lineWidth = lw;
   ctx.strokeText(str, x, y + drop); ctx.fillText(str, x, y + drop);   // the hard shadow
   ctx.strokeText(str, x, y);                                         // the outline
@@ -14661,8 +15419,10 @@ function start(data) {
     newGame('moves', 32);
     G.started = false;
     G.state = 'menu';
-    openSplash();
-    loadNet().then(net => net.ready()).then(st => { if (st.uid && st.profile && !ME) setMe(st); }).catch(() => { /* the touch shows what went wrong */ });
+    openSplash(true);
+    const slow = setTimeout(() => splashTouch(true), SPLASH_WAIT);
+    loadNet().then(net => net.ready()).then(st => { if (st.uid && st.profile && !ME) setMe(st); }).catch(() => { /* the touch shows what went wrong */ })
+      .then(() => { clearTimeout(slow); if (!splashKnown) splashTouch(true); });
   }
   setLang(LANG, false);
   last = performance.now();
@@ -14686,10 +15446,10 @@ const BK_MINI = [['mini', 'mini'], ['stairs', 'st'], ['merge', 'fm'], ['pebble',
 function bkWant() {
   if (bkVis('splash')) return 0;
   const end = bkVis('cont') || bkVis('result');   // a game's end (any game)
-  for (const [scr, k] of BK_MINI) if (bkVis(scr)) return (bkVis(k + '-menu') || end || bkVis('rkintro') || bkVis('tut')) ? 5 + (bkVis('rkb') || bkVis('heartnone') || bkVis('rkup') ? 1 : 0) : 4;   // over the list
+  for (const [scr, k] of BK_MINI) if (bkVis(scr)) return (bkVis(k + '-menu') || end || bkVis('rkintro') || bkVis('tut')) ? 5 + (bkVis('rkb') || bkVis('heartnone') || bkVis('rkup') || bkVis('chalpick') || bkVis('sharepick') ? 1 : 0) : 4;   // over the list
   if (bkVis('minis')) return (bkVis('settings') || bkVis('bfpick') || bkVis('rkb') || bkVis('shop')) ? 3 + (bkVis('bfpick') && (bkVis('rkb') || bkVis('heartnone')) || bkVis('skinask') ? 1 : 0) : 2;
-  if (bkVis('hub')) return (bkVis('settings') || bkVis('shop') || bkVis('profile') || bkVis('daily') || bkVis('heroes') || bkVis('mailbox')) ? 2 + (bkVis('delacct') || bkVis('nick') || bkVis('evolve') || bkVis('avpick') || bkVis('skinask') || bkVis('titles') || bkVis('friends') ? 1 : 0) + (bkVis('frcard') ? 1 : 0) : 1;   // the first screen (the profile's titles, its friends and a friend's card over them)
-  return 3 + ((bkVis('menu') || end || bkVis('tut')) ? 1 : 0) + (bkVis('settings') || (end && (bkVis('rkb') || bkVis('rkup'))) ? 1 : 0);
+  if (bkVis('hub')) return (bkVis('settings') || bkVis('shop') || bkVis('profile') || bkVis('daily') || bkVis('heroes') || bkVis('mailbox') || bkVis('chalin') || bkVis('chalres')) ? 2 + (bkVis('delacct') || bkVis('nick') || bkVis('evolve') || bkVis('avpick') || bkVis('skinask') || bkVis('titles') || bkVis('friends') ? 1 : 0) + (bkVis('frcard') ? 1 : 0) : 1;   // the first screen (the profile's titles, its friends and a friend's card over them)
+  return 3 + ((bkVis('menu') || end || bkVis('tut')) ? 1 : 0) + (bkVis('settings') || (end && (bkVis('rkb') || bkVis('rkup') || bkVis('chalpick') || bkVis('sharepick'))) ? 1 : 0);
 }
 function bkSync() {
   if (!BK.act || BK.ignore) return;
@@ -14704,6 +15464,8 @@ function bkBack() {
   if (bkVis('delacct')) return press('btn-del-no');
   if (bkVis('evolve')) return press('btn-evolve-ok');
   if (bkVis('mailbox')) return press('btn-mail-close');
+  if (bkVis('chalin')) return press('btn-chi-later');   // (2027-01-01) a friend's challenge: later
+  if (bkVis('chalres')) return press('btn-chr-ok');
   if (bkVis('nick') && nickChanging) return press('btn-nick-no');
   if (bkVis('avpick')) return press('btn-av-close');
   if (bkVis('frcard')) return press('btn-frc-close');   // over the profile: a friend's card, the friends, the titles (each back to the one under it)
@@ -14713,6 +15475,8 @@ function bkBack() {
   if (bkVis('settings')) return press('btn-settings-close');
   if (bkVis('rkb')) return press('btn-rkb-close');
   if (bkVis('rkup')) return press('btn-rkup-ok');
+  if (bkVis('chalpick')) return press('btn-chp-close');
+  if (bkVis('sharepick')) return press('btn-shp-close');
   if (bkVis('skinask')) return press('btn-sk-no');
   if (bkVis('shop')) return press('btn-shop-close');
   if (bkVis('daily')) return press('btn-daily-close');
@@ -14771,7 +15535,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { miniStar, tr, acct: { srv: () => srvNow(), wal: () => JSON.parse(JSON.stringify(WAL)), dirty: () => walDirty }, bots: { on: botsOn, week: () => rkWeek(), weekAt: botWeekAt }, bonus: (g, X) => { HERO_ADD[g] = 0; heroScore(g, X); const pt = BONUS_OF[g]; HERO_ADD[g] = 0; BONUS_OF[g] = {}; return pt; }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, DD_ART, DD_POSE, FG_ART, FG_POSE, FG_TALL, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { miniStar, tr, share: { card: (g, s, n, q) => shareCard(g, s, n, q).then(b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); })) }, note: { plan: () => attNotePlan(), ask: () => attNoteAsk() }, chal: { CH, mine: () => chalMine(), pull: f => chalPull(f) }, acct: { srv: () => srvNow(), wal: () => JSON.parse(JSON.stringify(WAL)), dirty: () => walDirty }, bots: { on: botsOn, week: () => rkWeek(), weekAt: botWeekAt }, bonus: (g, X) => { HERO_ADD[g] = 0; heroScore(g, X); const pt = BONUS_OF[g]; HERO_ADD[g] = 0; BONUS_OF[g] = {}; return pt; }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, DD_ART, DD_POSE, FG_ART, FG_POSE, FG_TALL, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
@@ -14792,7 +15556,8 @@ if (location.hostname === '127.0.0.1') window.__rise = { miniStar, tr, acct: { s
                   frog: { FG, geo: fgGeo, open: openFrog, tap: fgTap, x: fgX, y: fgY, art: fgArt, draw: fgFrog, POSE: () => FG_POSE },
                   chameleon: { CM, geo: cmGeo, open: openChameleon, tap: cmTap, round: cmRound, sizes: cmSizes, SIZE: CM_SIZE, EDGES: CM_EDGES, T0: CM_T0, LOSE: CM_LOSE },
                   stairs: { ST, bg: stBg, theme: stTheme, turn: d => stTurn(d), geo: stGeo, more: stMore, open: openStairs, speed: stSpeed, look: stLook },
-                  pst: { run: () => ({ ...pstRun }), pend: () => pstLoad(), plays: pstPlays, stat: pstStat, end: pstEnd }, numTxt };
+                  pst: { run: () => ({ ...pstRun }), pend: () => pstLoad(), plays: pstPlays, stat: pstStat, end: pstEnd }, numTxt,
+                  rv: () => ({ game: RV.game, ph: RV.ph, cd: RV.cd, shown: !!RV.cv && !RV.cv.hidden }) };
 })();
 </script>
 </body>
