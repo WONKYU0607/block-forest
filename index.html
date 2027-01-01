@@ -1378,27 +1378,25 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
 /* small plates: how to start, a new best, the titles' number, share, worn, the head's title */
 .tut-go { padding-top: calc(5px + 0.15em); padding-bottom: calc(5px - 0.15em); }
 #res-new { padding-top: calc(4px + 0.11em); padding-bottom: calc(4px - 0.11em); }
-/* (2027-01-01) the result card's two round buttons either side of its picture: a challenge to a friend, the result shared.
-   Placed by resSides (the picture's middle, halfway between it and the card's edge); out of the card's flow */
+/* (2027-01-01) the result card's round button beside its picture: a challenge to a friend (the share button beside it gone
+   2027-01-01). Placed by resSides (the picture's middle, halfway between it and the card's edge); out of the card's flow */
 .res-side { position: absolute; left: var(--rs-x, 20%); top: var(--rs-y, 160px); z-index: 1; width: 72px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer;
-  display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translate(-50%, -50%); -webkit-tap-highlight-color: transparent; }
-.res-side.rs-share { left: calc(100% - var(--rs-x, 20%)); }
+  display: flex; flex-direction: column; align-items: center; gap: 15px; transform: translate(-50%, -50%); -webkit-tap-highlight-color: transparent; }
 .res-side[hidden] { display: none; }
-.res-side .rs-ic { width: 54px; height: 54px; box-sizing: border-box; border: 3px solid var(--ol); border-radius: 50%; box-shadow: 0 4px 0 var(--ol); display: grid; place-items: center; }
-.res-side .rs-ic svg { width: 34px; height: 34px; display: block; }
-.rs-chal .rs-ic { background: linear-gradient(#ffc27a, #ff8a3d); }
-.rs-share .rs-ic { background: linear-gradient(#9fe2ff, #4aa9ef); }
+/* (2027-01-01 "이모티콘이 구려") a glossy green medallion (the light from the top left, a rim of light above, a shade below) and
+   on it a sealed scroll: rolled ends, lines of writing, a red ribbon with its tail, a wax seal with a leaf pressed in */
+.res-side .rs-ic { width: 54px; height: 54px; box-sizing: border-box; border: 3px solid var(--ol); border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 34% 26%, #8fdc79 0, #4aa845 48%, #2b7a31 100%); box-shadow: 0 4px 0 var(--ol), inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -4px 0 rgba(0, 0, 0, 0.2); }
+.res-side .rs-ic svg { width: 46px; height: 46px; display: block; overflow: visible; }
 .res-side span { font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 14px; line-height: 1.1; color: var(--ol); white-space: nowrap; }
-.res-side:active .rs-ic { transform: translateY(2px); box-shadow: 0 2px 0 var(--ol); }
+.res-side:active .rs-ic { transform: translateY(2px); box-shadow: 0 2px 0 var(--ol), inset 0 3px 0 rgba(255, 255, 255, 0.35), inset 0 -4px 0 rgba(0, 0, 0, 0.2); }
 .res-side[disabled] { opacity: 0.55; pointer-events: none; }
-@media (max-height: 700px) { .res-side .rs-ic { width: 46px; height: 46px; } .res-side .rs-ic svg { width: 29px; height: 29px; } .res-side span { font-size: 13px; } }
+@media (max-height: 700px) { .res-side .rs-ic { width: 46px; height: 46px; } .res-side .rs-ic svg { width: 39px; height: 39px; } .res-side span { font-size: 13px; } }
 .res-chal { margin: 0; align-self: center; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 15px; line-height: 1.25; color: var(--bark); word-break: keep-all; text-wrap: balance; }
 .res-chal[hidden] { display: none; }
 .res-chal.win { color: #e0342a; }
 /* the challenge cards: to send (over the result), one come (over the lobby), the answers to mine (over the lobby) */
-#chalpick, #chalin, #chalres, #sharepick { z-index: 35; }
-.shp-card { width: min(100%, 320px); }
-.btn.shp-kakao { background: linear-gradient(#fff066, #fddc00); }
+#chalpick, #chalin, #chalres { z-index: 35; }
 .chal-sub { margin: 0; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 17px; line-height: 1.3; color: var(--ol); word-break: keep-all; text-wrap: balance; }
 .chal-prize { margin: 0; text-align: center; font-family: 'Jua', 'Do Hyeon', sans-serif; font-size: 14px; line-height: 1.3; color: var(--bark); word-break: keep-all; text-wrap: balance; }
 .chp-card .fr-list { min-height: 120px; }
@@ -2040,8 +2038,7 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
   <div class="card">
     <div class="ribbon"><h2 id="res-name"></h2></div>
     <div class="rk-pic" id="res-pic" aria-hidden="true"></div>
-    <button class="res-side rs-chal" id="btn-res-chal" type="button" hidden><i class="rs-ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 9h26a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3Z" fill="#fff7e0" stroke="#2b1a0e" stroke-width="3" stroke-linejoin="round"/><path d="M5.5 11.5 20 22l14.5-10.5" fill="none" stroke="#2b1a0e" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="22.5" r="6.2" fill="#ff4d4d" stroke="#2b1a0e" stroke-width="2.6"/><path d="m20 18.6 1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3Z" fill="#ffe14d"/></svg></i><span data-t="chalBtn">도전장</span></button>
-    <button class="res-side rs-share" id="btn-res-share" type="button"><i class="rs-ic" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M27.5 11.5 12.5 20l15 8.5" fill="none" stroke="#2b1a0e" stroke-width="3.4" stroke-linecap="round"/><circle cx="28" cy="11" r="6" fill="#fff" stroke="#2b1a0e" stroke-width="3"/><circle cx="12" cy="20" r="6" fill="#fff" stroke="#2b1a0e" stroke-width="3"/><circle cx="28" cy="29" r="6" fill="#fff" stroke="#2b1a0e" stroke-width="3"/></svg></i><span data-t="shareBtn">공유</span></button>
+    <button class="res-side rs-chal" id="btn-res-chal" type="button" hidden><i class="rs-ic" aria-hidden="true"><svg viewBox="0 0 40 40"><defs><linearGradient id="cs-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbef"/><stop offset="1" stop-color="#efd6a2"/></linearGradient><linearGradient id="cs-roll" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d2aa68"/><stop offset=".42" stop-color="#fff3d2"/><stop offset="1" stop-color="#bf8f4c"/></linearGradient><linearGradient id="cs-rib" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a81c18"/><stop offset=".5" stop-color="#ee4a3b"/><stop offset="1" stop-color="#a81c18"/></linearGradient><radialGradient id="cs-wax" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ff8b79"/><stop offset=".45" stop-color="#d62e27"/><stop offset="1" stop-color="#861313"/></radialGradient></defs><g transform="rotate(-10 20 20)" stroke="#2b1a0e" stroke-linejoin="round" stroke-linecap="round"><path d="M18.6 27.5v6.6l1.4-1.3 1.4 1.3v-6.6" fill="url(#cs-rib)" stroke-width="1.5"/><rect x="8.4" y="11.3" width="23.2" height="17.4" fill="url(#cs-paper)" stroke-width="2"/><path d="M11.6 15.2h4.6M11.6 18.4h3.6M11.6 21.6h4.4M11.6 24.8h4M24.1 15.2h4.3M24.6 18.4h3.8M24.1 21.6h4.3M24.6 24.8h3.4" stroke="#8a6a44" stroke-opacity=".5" stroke-width="1.15"/><rect x="18.6" y="11.3" width="2.8" height="17.4" fill="url(#cs-rib)" stroke-width="1.3"/><rect x="3.6" y="9.2" width="5.4" height="21.6" rx="2.7" fill="url(#cs-roll)" stroke-width="2"/><rect x="31" y="9.2" width="5.4" height="21.6" rx="2.7" fill="url(#cs-roll)" stroke-width="2"/><path d="M5.2 12.6v14.8M32.6 12.6v14.8" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><path d="M20 14.9c2 0 3.3.5 4.2 1.7 1.5.4 2.2 1.7 1.9 3.2.9 1.4.5 3.1-.9 3.9-.4 1.6-2 2.5-3.5 2.1-1 .9-2.6.9-3.6 0-1.5.4-3.1-.5-3.5-2.1-1.4-.8-1.8-2.5-.9-3.9-.3-1.5.4-2.8 1.9-3.2.9-1.2 2.4-1.7 4.4-1.7Z" fill="url(#cs-wax)" stroke-width="1.8"/><circle cx="20" cy="20.6" r="3.3" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.1"/><path d="M20 18c1.7.9 2.3 2.1 1.9 3.5-.3.9-1 1.4-1.9 1.7-.9-.3-1.6-.8-1.9-1.7-.4-1.4.2-2.6 1.9-3.5Z" fill="#000" fill-opacity=".22" stroke="none"/><path d="M20 18.9v4.1" stroke="#000" stroke-opacity=".22" stroke-width=".8"/><ellipse cx="17.8" cy="17.3" rx="1.4" ry=".8" fill="#fff" fill-opacity=".65" stroke="none" transform="rotate(-35 17.8 17.3)"/></g></svg></i><span data-t="chalBtn">도전장</span></button>
     <div class="bigscore"><span class="label" data-t="score">점수</span><span id="res-score" class="num">0</span><p class="res-split" id="res-split" hidden><span class="rs-base"><span data-t="resBase">기본</span><b id="res-base">0</b></span><span class="rs-adds"><span class="rs-add" data-k="hero" hidden><i>+</i><span data-t="bnHero">강화</span><b>0</b></span><span class="rs-add" data-k="ttl" hidden><i>+</i><span data-t="bnTtl">칭호</span><b>0</b></span><span class="rs-add" data-k="skin" hidden><i>+</i><span data-t="bnSkin">스킨</span><b>0</b></span></span></p></div>
     <p class="hero-plus" id="res-hero" hidden></p>
     <p id="res-new" class="gap hot" hidden data-t="newBest">새 최고 기록!</p>
@@ -2076,15 +2073,6 @@ html:not([lang="en"]) .hud .stat { position: relative; top: 2px; }   /* (the sco
     <p class="chal-prize" data-t="chalPrize">받은 친구는 참가만 해도 100코인, 이긴 사람은 100코인 더!</p>
     <div class="fr-list" id="chp-list"></div>
     <button class="btn plain" id="btn-chp-close" type="button" data-t="close">닫기</button>
-  </div>
-</section>
-
-<section id="sharepick" class="overlay" hidden aria-label="공유" data-ta="shareBtn">
-  <div class="card shp-card">
-    <div class="ribbon"><h2 data-t="shareBtn">공유</h2></div>
-    <button class="btn shp-kakao" id="btn-shp-kakao" type="button" data-t="shareKakao">카카오톡</button>
-    <button class="btn plain" id="btn-shp-other" type="button" data-t="shareOther">다른 앱</button>
-    <button class="btn plain" id="btn-shp-close" type="button" data-t="close">닫기</button>
   </div>
 </section>
 
@@ -2220,7 +2208,7 @@ const STR = {
     frDrop: '친구 끊기', frDropAsk: '한 번 더 누르면 끊어요', frDropped: n => `${n}님과 친구를 끊었어요`,
     mailHearts: '친구가 보낸 하트', mailHeartsN: (a, n) => (n > 1 ? `${a} 외 ${n - 1}명` : a), mailAsk: '친구 신청', rkFr: '친구', heartGiftFull: n => `친구 하트는 ${n}개까지 쌓여요. 하트를 쓰고 다시 받아 주세요`,
     webOnlyText: '미니게임 포레스트는 안드로이드 앱으로 즐길 수 있어요.', webOnlyGo: 'Google Play에서 받기',
-    chalBtn: '도전장', shareBtn: '공유', chalTitle: '도전장 보내기', chalSub: (g, s) => `${g} ${s}점으로 친구에게 도전해요`,
+    chalBtn: '도전장', chalTitle: '도전장 보내기', chalSub: (g, s) => `${g} ${s}점으로 친구에게 도전해요`,
     chalPrize: '받은 친구는 참가만 해도 100코인, 이긴 사람은 100코인 더!', chalLeft: n => `오늘 ${n}번 더 보낼 수 있어요`, chalNoneLeft: '오늘은 다 보냈어요',
     chalSend: '보내기', chalSentBtn: '다 보냄', chalSent: n => `${n}님에게 도전장을 보냈어요`, chalNoFr: '아직 친구가 없어요. 프로필의 친구에서 친구를 추가해 보세요',
     chalFull: '오늘은 이 친구에게 다 보냈어요', chalFail: '도전장을 못 보냈어요. 잠시 뒤에 다시 해 주세요',
@@ -2229,8 +2217,6 @@ const STR = {
     chalWin: (n, c) => `도전 성공! ${n}님을 이겼어요 · +${c}코인`, chalLose: (n, c) => `${n}님의 점수를 못 넘었어요 · 참가 보상 +${c}코인`,
     chalOff: '연결이 안 돼 결과를 못 보냈어요. 도전장은 그대로 남아 있어요',
     chalRes: '도전 결과', chalResWin: '승리', chalResLose: '패배', chalResTie: '무승부', chalVs: s => `상대 ${s}`,
-    shareMsg: (g, s) => `미니게임 포레스트 ${g}에서 ${s}점! 나를 이길 수 있을까?`, shareCan: '나를 이길 수 있을까?', shareScore: '점수',
-    shareKakao: '카카오톡', shareOther: '다른 앱', kakaoTitle: (g, s) => `${g} ${s}점!`, kakaoDesc: '나를 이길 수 있을까? 미니게임 포레스트', kakaoBtn: '나도 도전하기',
     attNote: '오늘 출석 보상을 아직 안 받았어요. 들어와서 받아 가세요!', attNoteCh: '출석 알림',
      rank: '순위표', myName: '내 닉네임', rankEmpty: '아직 기록이 없어요',
     merge: '과일 합치기', mergeShort: '과일', pebble: '조약돌 깨기', pebbleShort: '조약돌', mushroom: '버섯 정리', mushroomShort: '버섯', owlpost: '부엉이 우체국', owlpostShort: '우체국', chameleon: '카멜레온 찾기', chameleonShort: '카멜레온', beaver: '비버 다리 놓기', beaverShort: '비버', hedgehog: '가시 꽂기', hedgehogShort: '가시', caterpillar: '애벌레 잎 먹기', caterpillarShort: '애벌레', cups: '도토리 컵 찾기', cupsShort: '컵 찾기', dandelion: '민들레 비행', dandelionShort: '민들레', frog: '개구리 징검다리', frogShort: '징검다리', fgLane1: '첫째 줄 돌로', fgLane2: '둘째 줄 돌로', fgLane3: '셋째 줄 돌로', fgLane4: '넷째 줄 돌로', ddMeters: n => `${n}m`, fgStones: n => `돌 ${n}개`, opLose: n => `-${n}초`, msUndo: '되돌리기', msLevel: n => `${n}판`, msBonus: n => `+${n}초`, stairs: '토끼 계단', stairsShort: '계단', stTurn: '방향 바꾸기', acorn: '도토리 받기', acornShort: '도토리', blockGame: '블록 포레스트', rkTop: '1위', rkAllTop: '전체 1위', rkWeekTop: '주간 1위', rkMine: '내 최고', rkPlace: n => `${n}위`, rkUp: '순위 상승!', rkUpFrom: (a, b) => `${a}위 → ${b}위`, rkUpIn: n => `${n}위로 진입!`, mail: '우편함', mailRank: '주간 랭킹', mailInv: '친구 초대 보상', mailInvN: n => `친구 ${n}명이 왔어요`, rkAll: '전체', rkWeek: '주간', rkNone: '아직 없어요', rkTopOf: (nm, sc) => `1위 ${nm} ${sc}`, rkMineOf: sc => `내 최고 ${sc}`, minis: '미니게임', toList: '목록으로', forfeit: '게임 포기', mgBest: n => `최고 ${n}`, go: '시작!', comboN: n => `콤보 ${n}`,
@@ -2308,7 +2294,7 @@ const STR = {
     frDrop: 'Unfriend', frDropAsk: 'Tap again to unfriend', frDropped: n => `You unfriended ${n}`,
     mailHearts: 'Hearts from friends', mailHeartsN: (a, n) => (n > 1 ? `${a} and ${n - 1} more` : a), mailAsk: 'Friend request', rkFr: 'Friends', heartGiftFull: n => `Friends' hearts stack up to ${n}. Use some, then take the rest`,
     webOnlyText: 'Mini Game Forest is played in the Android app.', webOnlyGo: 'Get it on Google Play',
-    chalBtn: 'Challenge', shareBtn: 'Share', chalTitle: 'Challenge a Friend', chalSub: (g, s) => `Challenge a friend to beat ${s} in ${g}`,
+    chalBtn: 'Challenge', chalTitle: 'Challenge a Friend', chalSub: (g, s) => `Challenge a friend to beat ${s} in ${g}`,
     chalPrize: 'Your friend gets 100 coins for playing, and the winner 100 more!', chalLeft: n => `${n} more today`, chalNoneLeft: 'All sent today',
     chalSend: 'Send', chalSentBtn: 'All sent', chalSent: n => `Challenge sent to ${n}`, chalNoFr: 'No friends yet. Add some from Friends in your profile',
     chalFull: "You've sent this friend all of today's challenges", chalFail: "Couldn't send the challenge. Try again in a moment",
@@ -2317,8 +2303,6 @@ const STR = {
     chalWin: (n, c) => `You beat ${n}! +${c} coins`, chalLose: (n, c) => `${n} stays ahead · +${c} coins for playing`,
     chalOff: "No connection: your result wasn't sent. The challenge is still there",
     chalRes: 'Challenge Results', chalResWin: 'Won', chalResLose: 'Lost', chalResTie: 'Draw', chalVs: s => `Them ${s}`,
-    shareMsg: (g, s) => `I scored ${s} in ${g} on Mini Game Forest! Can you beat me?`, shareCan: 'Can you beat me?', shareScore: 'Score',
-    shareKakao: 'KakaoTalk', shareOther: 'Other apps', kakaoTitle: (g, s) => `${s} in ${g}!`, kakaoDesc: 'Can you beat me? Mini Game Forest', kakaoBtn: 'Play Now',
     attNote: "You haven't claimed today's check-in reward yet. Come and get it!", attNoteCh: 'Check-in reminders',
      rank: 'Ranking', myName: 'My nickname', rankEmpty: 'No records yet',
     merge: 'Fruit Merge', mergeShort: 'Fruit', pebble: 'Pebble Break', pebbleShort: 'Pebbles', mushroom: 'Mushroom Sort', mushroomShort: 'Sort', owlpost: 'Owl Post', owlpostShort: 'Post', chameleon: 'Chameleon', chameleonShort: 'Hunt', beaver: 'Beaver Bridge', beaverShort: 'Bridge', hedgehog: 'Quill Toss', hedgehogShort: 'Quills', caterpillar: 'Leaf Munch', caterpillarShort: 'Munch', cups: 'Acorn Cups', cupsShort: 'Cups', dandelion: 'Dandelion Flight', dandelionShort: 'Dandelion', frog: 'Frog Hop', frogShort: 'Stones', fgLane1: 'To the stone in lane 1', fgLane2: 'To the stone in lane 2', fgLane3: 'To the stone in lane 3', fgLane4: 'To the stone in lane 4', ddMeters: n => `${n}m`, fgStones: n => `${n} stones`, opLose: n => `-${n}s`, msUndo: 'Undo', msLevel: n => `Round ${n}`, msBonus: n => `+${n}s`, stairs: 'Bunny Stairs', stairsShort: 'Stairs', stTurn: 'Turn', acorn: 'Acorn Catch', acornShort: 'Acorns', blockGame: 'Block Forest', rkTop: '1st', rkAllTop: 'Overall 1st', rkWeekTop: 'Weekly 1st', rkMine: 'My best', rkPlace: n => `#${n}`, rkUp: 'Up the board!', rkUpFrom: (a, b) => `#${a} → #${b}`, rkUpIn: n => `In at #${n}!`, mail: 'Mailbox', mailRank: 'Weekly ranking', mailInv: 'Invite reward', mailInvN: n => `${n} friend${n > 1 ? 's' : ''} joined`, rkAll: 'Overall', rkWeek: 'Weekly', rkNone: 'None yet', rkTopOf: (nm, sc) => `1st ${nm} ${sc}`, rkMineOf: sc => `My best ${sc}`, minis: 'Mini Games', toList: 'Game list', forfeit: 'Give up', mgBest: n => `Best ${n}`, go: 'GO!', comboN: n => `COMBO ${n}`,
@@ -6007,7 +5991,7 @@ function showResult(game) {
   $('#res-new').hidden = !isBest;
   $('#res-best').textContent = numTxt(Math.max(RK_LOCAL[game](), score));
   $('#res-all').textContent = $('#res-wk').textContent = rkOnline() ? '…' : '-';
-  $('#btn-res-chal').hidden = !(ME && !meOff && NET && NET.chalSend && score > 0);   // (2027-01-01) the challenge and share buttons by the picture
+  $('#btn-res-chal').hidden = !(ME && !meOff && NET && NET.chalSend && score > 0);   // (2027-01-01) the challenge button by the picture
   $('#result').hidden = false;
   fitEnd($('#res-best'));
   resRoll(game, score);
@@ -6036,7 +6020,7 @@ function resFit(on) {
   const r = pic.getBoundingClientRect(), h = Math.max(48, r.height - over);
   pic.style.height = h + 'px'; pic.style.width = (r.width * h / r.height) + 'px';
 }
-// the two round buttons either side of the picture (challenge, share): at its middle, halfway between it and the card's edge
+// the round button beside the picture (the challenge): at its middle, halfway between it and the card's edge
 function resSides() {
   if ($('#result').hidden) return;
   const card = $('#result .card'), pic = $('#res-pic');
@@ -6972,161 +6956,6 @@ async function invShare() {
   } catch (e) { if (!e || e.name !== 'AbortError') await copy(); }
 }
 $('#btn-inv-go').addEventListener('click', invShare);
-
-/* ---------- a result shared (2027-01-01 "결과 이미지 + 설치 링크"): the round button by the result's picture. A picture
-   made here (1080 x 1350: the forest and the game's name over it, the game's character, the score, the nickname, "나를 이길
-   수 있을까?") and the invite link (as the invite card's: installed by it, the friend is counted as invited) to the phone's
-   share sheet (the app: native.js writes the picture to a file; the web: the browser's share with the file where it can,
-   else the link), or the link copied ---------- */
-const SHARE_W = 1080, SHARE_H = 1350;
-// the two layouts: the share sheet's picture (4:5) and KakaoTalk's card (1:1: KakaoTalk crops a picture that is not 1:1,
-// 2:1 or 4:3; the line "can you beat me?" is the card's own text there). bg: where the art is drawn (the logo above the
-// ribbon); P: the panel; pic: the character's box; y: the score's label, the score, the nickname (from the panel's top)
-const SHARE_LAY = {
-  tall: { H: SHARE_H, bg: -70, P: [70, 705, 575], pic: [50, 95, 300, 330], y: [135, 250, 385], can: true },
-  square: { H: 1080, bg: -165, P: [70, 560, 480], pic: [50, 90, 300, 330], y: [130, 240, 370], can: false },
-};
-const shareImg = src => new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
-// the game's character for the card: its glad picture (the skin's with one on), else the games' list picture
-function sharePicSrc(game) {
-  const p = OUTFIT ? [ofPic('p02')] : END[game].pics && END[game].pics();
-  if (p && p[0]) return p[0];
-  const ic = $('#mg-' + itemGame(game) + ' .mg-ic');
-  if (!ic) return null;
-  const im = ic.tagName === 'IMG' ? ic : ic.querySelector('img');
-  if (im) return im.currentSrc || im.src;
-  const sv = ic.tagName === 'svg' || ic.tagName === 'SVG' ? ic : ic.querySelector('svg');
-  return sv ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(sv)) : null;
-}
-function shareRound(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-async function shareCard(game, score, name, square = false) {
-  const gname = chalName(game), sc = numTxt(score), can = tr('shareCan'), L = SHARE_LAY[square ? 'square' : 'tall'];
-  await Promise.all([`64px Jua`, `150px Jua`].map(f => document.fonts.load(f, gname + sc + can + name + tr('shareScore')).catch(() => {})));
-  const [bg, pic] = await Promise.all([shareImg(ART[LANG].wide), (() => { const s = sharePicSrc(game); return s ? shareImg(s).catch(() => null) : null; })()]);
-  const cv = document.createElement('canvas'); cv.width = SHARE_W; cv.height = L.H;
-  const c = cv.getContext('2d');
-  c.fillStyle = '#6fbf5a'; c.fillRect(0, 0, SHARE_W, L.H);
-  const k = SHARE_W / bg.naturalWidth;   // the splash art (the logo at its top) across the width
-  c.drawImage(bg, 0, L.bg, SHARE_W, bg.naturalHeight * k);   // (the logo's sprout clear of the ribbon)
-  // the panel: cream, dark edge and a hard shadow (as the game's cards)
-  const [PX, PY, PH] = L.P, PW = SHARE_W - 2 * PX;
-  c.fillStyle = MOL; shareRound(c, PX, PY + 14, PW, PH, 52); c.fill();
-  c.fillStyle = '#fffaf0'; shareRound(c, PX, PY, PW, PH, 52); c.fill();
-  c.lineWidth = 10; c.strokeStyle = MOL; c.stroke();
-  // the game's name on a red ribbon over the panel's top edge
-  c.font = `64px ${FANCY}`;
-  const RW = Math.min(PW - 40, c.measureText(gname).width + 120), RH = 112;
-  c.save(); c.translate(SHARE_W / 2, PY); c.rotate(-3 * Math.PI / 180);
-  c.fillStyle = MOL; shareRound(c, -RW / 2, -RH / 2 + 11, RW, RH, 30); c.fill();
-  c.fillStyle = '#ff4d6d'; shareRound(c, -RW / 2, -RH / 2, RW, RH, 30); c.fill(); c.lineWidth = 9; c.stroke();
-  const rs = Math.min(64, 64 * (RW - 90) / Math.max(1, c.measureText(gname).width));
-  fancyLive(c, gname, 0, -4, rs, SUB_LOOK, 0, 'center', false);
-  c.restore();
-  // the character on the left, the score and the nickname on the right
-  if (pic) {
-    const [bx, by, bw, bh] = L.pic, s = Math.min(bw / pic.naturalWidth, bh / pic.naturalHeight);
-    const w = pic.naturalWidth * s, h = pic.naturalHeight * s;
-    c.drawImage(pic, PX + bx + (bw - w) / 2, PY + by + (bh - h) / 2, w, h);
-  }
-  const RX = pic ? PX + 360 : PX, RWd = PW - (pic ? 400 : 80), cx = RX + RWd / 2;
-  c.font = `46px ${FANCY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#8a5a2b';
-  c.fillText(tr('shareScore'), cx, PY + L.y[0]);
-  c.font = `150px ${FANCY}`;
-  const ss = Math.min(150, 150 * RWd / Math.max(1, c.measureText(sc).width + 60));
-  fancyLive(c, sc, cx, PY + L.y[1], ss, GOLD_LOOK, 0, 'center', false);
-  if (name) {
-    c.font = `54px ${FANCY}`;
-    const ns = Math.min(54, 54 * RWd / Math.max(1, c.measureText(name).width));
-    c.font = `${ns}px ${FANCY}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = MOL;
-    c.fillText(name, cx, PY + L.y[2]);
-  }
-  // across the bottom: can you beat me?
-  if (L.can) {
-    c.font = `62px ${FANCY}`;
-    const cs = Math.min(62, 62 * (PW - 80) / Math.max(1, c.measureText(can).width));
-    fancyLive(c, can, SHARE_W / 2, PY + PH - 92, cs, { stops: ['#fff3f0', '#ff8a6b', '#e0342a'], edge: '#3a0a04', rim: '#fff', glow: 'rgba(255,80,60,0.6)' }, 0, 'center', false);
-  }
-  return new Promise(res => cv.toBlob(res, 'image/jpeg', square ? 0.88 : 0.92));
-}
-const shareB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); });
-// what a share says: the score, the nickname, the line and the invite link (the link out: who came by it is looked for)
-function shareWhat(game) {
-  const score = END[game].score(), name = ME ? ME.name || '' : '';
-  if (ME && ME.uid) { try { localStorage.setItem(INV_SENT + ':' + ME.uid, '1'); } catch (e) { /* storage unavailable */ } }
-  const url = ME && ME.uid ? `${INV_SITE}/${LANG === 'en' ? 'invite-en' : 'invite'}.html?u=${encodeURIComponent(ME.uid)}` : $('#btn-store').href;
-  return { score, name, url, text: tr('shareMsg', chalName(game), numTxt(score)), title: tr('title') };
-}
-// the phone's share sheet (any app): the picture and the line with the link; else the link copied
-async function shareSheet(game) {
-  const w = shareWhat(game);
-  let blob = null;
-  try { blob = await shareCard(game, w.score, w.name); } catch (e) { blob = null; }
-  const copy = async () => { try { await navigator.clipboard.writeText(w.text + '\n' + w.url); toast(tr('invCopied')); } catch (e) { toast(w.url, 4000); } };
-  const nat = NATIVE();
-  try {
-    if (nat && nat.share) await nat.share({ title: w.title, text: w.text, url: w.url, image: blob ? { data: await shareB64(blob), name: 'forest-result.jpg' } : null });
-    else {
-      const file = blob ? new File([blob], 'forest-result.jpg', { type: 'image/jpeg' }) : null;
-      if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: w.title, text: w.text + '\n' + w.url, files: [file] });
-      else if (navigator.share) await navigator.share({ title: w.title, text: w.text, url: w.url });
-      else await copy();
-    }
-  } catch (e) { if (!e || e.name !== 'AbortError') await copy(); }
-}
-/* KakaoTalk (2027-01-01): given a picture and a line together by the share sheet, KakaoTalk sends only the picture (the
-   link is lost), so KakaoTalk gets Kakao's own sharing (the Kakao JavaScript SDK, loaded the first time): a card with the
-   square picture (uploaded to Kakao), the game and score, "can you beat me?" and a button to the invite link. The app only
-   (its ForestIntent plugin opens KakaoTalk from the web view), with KakaoTalk installed and the key set: the share button
-   then asks which (KakaoTalk, or another app through the share sheet). Anything going wrong on the way: the share sheet */
-const KAKAO_JS_KEY = '593e98b2796f3427e89257457d60678c';   // 카카오디벨로퍼스 [앱] > [플랫폼 키] > [JavaScript 키] (공개 키: JavaScript SDK 도메인에 등록한 곳에서만 동작). 비어 있으면 카카오톡 공유 없음
-const KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js';
-let kakaoP = null;
-function kakaoLoad() {
-  if (!kakaoP) kakaoP = new Promise((res, rej) => {
-    if (window.Kakao) { res(window.Kakao); return; }
-    const sc = document.createElement('script');
-    sc.src = KAKAO_SDK; sc.crossOrigin = 'anonymous'; sc.async = true;
-    sc.onload = () => (window.Kakao ? res(window.Kakao) : rej(new Error('kakao')));
-    sc.onerror = () => rej(new Error('kakao'));
-    document.head.append(sc);
-  }).then(K => { if (!K.isInitialized()) K.init(KAKAO_JS_KEY); return K; }).catch(e => { kakaoP = null; throw e; });
-  return kakaoP;
-}
-const kakaoOn = async () => { const n = NATIVE(); return !!(KAKAO_JS_KEY && n && n.kakao && typeof n.kakao.installed === 'function') && (await Promise.resolve().then(() => n.kakao.installed()).catch(() => false)) === true; };
-async function shareKakao(game) {
-  const w = shareWhat(game);
-  const [K, blob] = await Promise.all([kakaoLoad(), shareCard(game, w.score, w.name, true)]);
-  const dt = new DataTransfer(); dt.items.add(new File([blob], 'forest-result.jpg', { type: 'image/jpeg' }));   // (uploadImage takes a file list, as an input's)
-  const up = await K.Share.uploadImage({ file: dt.files }), img = up && up.infos && up.infos.original && up.infos.original.url;
-  if (!img) throw new Error('upload');
-  const link = { mobileWebUrl: w.url, webUrl: w.url };
-  K.Share.sendDefault({ objectType: 'feed',
-    content: { title: tr('kakaoTitle', chalName(game), numTxt(w.score)), description: tr('kakaoDesc'), imageUrl: img, imageWidth: 800, imageHeight: 800, link },
-    buttons: [{ title: tr('kakaoBtn'), link }] });
-}
-let sharing = false, shareGame = null;
-async function shareRun(fn) {
-  if (sharing) return;
-  sharing = true; $('#btn-res-share').disabled = true;
-  try { await fn(); } finally { sharing = false; $('#btn-res-share').disabled = false; }
-}
-function resShare() {
-  const game = endGame;
-  if (!game || sharing) return;
-  sfx('pick');
-  shareRun(async () => {
-    if (await kakaoOn()) { shareGame = game; $('#sharepick').hidden = false; return; }
-    await shareSheet(game);
-  });
-}
-$('#btn-res-share').addEventListener('click', resShare);
-$('#btn-shp-kakao').addEventListener('click', () => {
-  sfx('pick'); $('#sharepick').hidden = true;
-  const g = shareGame;
-  if (g) shareRun(() => shareKakao(g).catch(() => shareSheet(g)));
-});
-$('#btn-shp-other').addEventListener('click', () => { sfx('pick'); $('#sharepick').hidden = true; const g = shareGame; if (g) shareRun(() => shareSheet(g)); });
-$('#btn-shp-close').addEventListener('click', () => { sfx('back'); $('#sharepick').hidden = true; });
 
 /* ---------- friends (net.js: each player's mail document). From the profile: ask by nickname, answer the asks, the
    friends (each one's card: their records and games played; a heart a day to each), the asks still waiting. In the mailbox
@@ -15446,10 +15275,10 @@ const BK_MINI = [['mini', 'mini'], ['stairs', 'st'], ['merge', 'fm'], ['pebble',
 function bkWant() {
   if (bkVis('splash')) return 0;
   const end = bkVis('cont') || bkVis('result');   // a game's end (any game)
-  for (const [scr, k] of BK_MINI) if (bkVis(scr)) return (bkVis(k + '-menu') || end || bkVis('rkintro') || bkVis('tut')) ? 5 + (bkVis('rkb') || bkVis('heartnone') || bkVis('rkup') || bkVis('chalpick') || bkVis('sharepick') ? 1 : 0) : 4;   // over the list
+  for (const [scr, k] of BK_MINI) if (bkVis(scr)) return (bkVis(k + '-menu') || end || bkVis('rkintro') || bkVis('tut')) ? 5 + (bkVis('rkb') || bkVis('heartnone') || bkVis('rkup') || bkVis('chalpick') ? 1 : 0) : 4;   // over the list
   if (bkVis('minis')) return (bkVis('settings') || bkVis('bfpick') || bkVis('rkb') || bkVis('shop')) ? 3 + (bkVis('bfpick') && (bkVis('rkb') || bkVis('heartnone')) || bkVis('skinask') ? 1 : 0) : 2;
   if (bkVis('hub')) return (bkVis('settings') || bkVis('shop') || bkVis('profile') || bkVis('daily') || bkVis('heroes') || bkVis('mailbox') || bkVis('chalin') || bkVis('chalres')) ? 2 + (bkVis('delacct') || bkVis('nick') || bkVis('evolve') || bkVis('avpick') || bkVis('skinask') || bkVis('titles') || bkVis('friends') ? 1 : 0) + (bkVis('frcard') ? 1 : 0) : 1;   // the first screen (the profile's titles, its friends and a friend's card over them)
-  return 3 + ((bkVis('menu') || end || bkVis('tut')) ? 1 : 0) + (bkVis('settings') || (end && (bkVis('rkb') || bkVis('rkup') || bkVis('chalpick') || bkVis('sharepick'))) ? 1 : 0);
+  return 3 + ((bkVis('menu') || end || bkVis('tut')) ? 1 : 0) + (bkVis('settings') || (end && (bkVis('rkb') || bkVis('rkup') || bkVis('chalpick'))) ? 1 : 0);
 }
 function bkSync() {
   if (!BK.act || BK.ignore) return;
@@ -15476,7 +15305,6 @@ function bkBack() {
   if (bkVis('rkb')) return press('btn-rkb-close');
   if (bkVis('rkup')) return press('btn-rkup-ok');
   if (bkVis('chalpick')) return press('btn-chp-close');
-  if (bkVis('sharepick')) return press('btn-shp-close');
   if (bkVis('skinask')) return press('btn-sk-no');
   if (bkVis('shop')) return press('btn-shop-close');
   if (bkVis('daily')) return press('btn-daily-close');
@@ -15535,7 +15363,7 @@ for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener
 setInterval(bkSync, 300);   // cards that open by themselves (a game ending) get their entry too
 
 // read-only hooks for automated checks (only on the test machine's address, never on the site or in the app)
-if (location.hostname === '127.0.0.1') window.__rise = { miniStar, tr, share: { card: (g, s, n, q) => shareCard(g, s, n, q).then(b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); })) }, note: { plan: () => attNotePlan(), ask: () => attNoteAsk() }, chal: { CH, mine: () => chalMine(), pull: f => chalPull(f) }, acct: { srv: () => srvNow(), wal: () => JSON.parse(JSON.stringify(WAL)), dirty: () => walDirty }, bots: { on: botsOn, week: () => rkWeek(), weekAt: botWeekAt }, bonus: (g, X) => { HERO_ADD[g] = 0; heroScore(g, X); const pt = BONUS_OF[g]; HERO_ADD[g] = 0; BONUS_OF[g] = {}; return pt; }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, DD_ART, DD_POSE, FG_ART, FG_POSE, FG_TALL, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
+if (location.hostname === '127.0.0.1') window.__rise = { miniStar, tr, note: { plan: () => attNotePlan(), ask: () => attNoteAsk() }, chal: { CH, mine: () => chalMine(), pull: f => chalPull(f) }, acct: { srv: () => srvNow(), wal: () => JSON.parse(JSON.stringify(WAL)), dirty: () => walDirty }, bots: { on: botsOn, week: () => rkWeek(), weekAt: botWeekAt }, bonus: (g, X) => { HERO_ADD[g] = 0; heroScore(g, X); const pt = BONUS_OF[g]; HERO_ADD[g] = 0; BONUS_OF[g] = {}; return pt; }, outfit: { wear: id => outfitWear(id), now: () => OUTFIT, cpOf: () => !!cpOf, dump: () => JSON.stringify({ SQ_ART, SQD, SQH, SQA, RB_ART, RB_AT, RB_H, FM_ART, FM_RAC, FM_RAC_H, FM_RAC_TOP, PB_ART, PB_OT, PB_PAW, PB_OT_H, PB_OT_REACH, MS_ART, MS_MOLE, MS_SOLE, MS_TALL, OP_ART, OP_OWL, OP_OWL_H, CM_ART, BV_ART, BV_POSE, BV_TALL, HH_ART, HH_POSE, HH_TALL, CU_FOX, CU_K, DD_ART, DD_POSE, FG_ART, FG_POSE, FG_TALL, mask: SQ_MASK.bits ? Array.from(SQ_MASK.bits).join('') : null }) }, fr: { load: f => frLoad(f), mine: () => frMine(), hearts: () => heartsNow().n, setHearts: n => walletPut(w => { w.hearts = { n, t: 0 }; }) }, ttl: { fit: () => ttlFit(), check: () => ttlCheck(), data: () => ttlData(), pct: () => ttlPct(), wal: o => walletPut(w => Object.assign(w, o)), heroScore: (g, x) => { const X = { score: x }; HERO_ADD[g] = 0; heroScore(g, X); return X.score; } }, shieldArm: () => { if (IT && IT.st.shield) { IT.st.shield = 'on'; itemDockUI(); } }, SND, sfxSynth, evTm: () => EV.tm, G, shapeOf, sprite, geom: () => ({ bx, by, cu, BW, BH, trayY, trayH, slotW, sideX, sideW, itemY }),
   bitems: { IT: () => IT, targets: (k, c, r) => itemTargets(k, c, r).marks.size, aim: () => bAim, checkNoFit, touch: touchGrid }, acorn: { MG, geo: miniGeo }, nextBox, moveIv, dims: () => ({ COLS, ROWS, BURST }),
                   busy: () => G.phase !== 'idle' || !!anim || !!pending, turned, rotBtn, checkNoFit, fx, THEMES, applyTheme, burstNeed,
                   deal: () => dealPiece(), touch: () => touchGrid(), die: r => die(r), drop: (i, c) => dropPiece(i, c), landing: (s, c) => landing(G.grid, SHAPE_BY_NAME[s], c), findBursts: g => { const b = findBursts(g); return { n: b.marks.size, rows: b.rows }; }, levelAt, levelRule, addScore: n => addScore(n), nextMission: () => nextMission(true), mini: { MG, geo: miniGeo, step: dt => miniStep(dt), draw: t => miniDraw(t), spawn: miniSpawn, open: openMini, pics: () => miniPics() }, feverGoal: () => feverGoal(), banner: (a, b) => banner(a, b, GOLD_LOOK, 4000), tr, screens: { covered: () => covered, lang: () => LANG },
